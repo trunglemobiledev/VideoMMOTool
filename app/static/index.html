@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VideoMMO Studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">▶</span> VideoMMO <b>Studio</b><span class="tag">YouTube → Remake · OmniVoice</span></div>
+  <a class="ghost hvlink" id="hvLink" href="/hv/" title="Dựng cảnh bằng HTML/CSS/SVG (nhân vật, bối cảnh code) rồi xuất video">🎬 Cảnh HTML</a>
+  <button class="ghost" id="btnSettings" title="Cài đặt">⚙ Cài đặt</button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <button class="primary full" id="btnNew">＋ Dự án mới</button>
+    <div class="side-title">Dự án</div>
+    <div id="jobList" class="job-list"></div>
+  </aside>
+
+  <main id="main">
+    <!-- new project -->
+    <section id="viewNew" class="view">
+      <div class="hero">
+        <h1>Remake video từ một link YouTube</h1>
+        <p class="muted">Tải video → tách transcript, chương, cảnh và khung hình → vẽ lại đồ họa → lồng tiếng mới bằng OmniVoice → xuất MP4.</p>
+        <form id="formNew" class="card">
+          <label>Link YouTube
+            <input id="inUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." required>
+          </label>
+          <div class="row">
+            <label>Ngôn ngữ phụ đề
+              <select id="inLang"><option value="vi">Tiếng Việt</option><option value="en">English</option><option value="auto">Tự nhận</option></select>
+            </label>
+            <label>Độ phân giải tải về
+              <select id="inHeight"><option value="720">720p (khuyên dùng)</option><option value="1080">1080p</option><option value="480">480p</option></select>
+            </label>
+            <label>Xóa chữ cứng trên khung
+              <select id="inClean"><option value="inpaint">Xóa phụ đề + watermark</option><option value="crop">Cắt dải phụ đề</option><option value="none">Giữ nguyên</option></select>
+            </label>
+          </div>
+          <label class="check"><input type="checkbox" id="inAi" checked> Phân tích AI ngay sau đó (truyện, nhân vật, sửa kịch bản, prompt từng cảnh, gợi ý giọng) <span id="inAiHint" class="muted"></span></label>
+          <button class="primary big" type="submit">Phân tích video</button>
+          <p class="hint">Chỉ dùng với nội dung bạn có quyền sử dụng. Xem lưu ý bản quyền trong tab Xuất video.</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- project -->
+    <section id="viewJob" class="view hidden">
+      <div class="job-head" id="jobHead"></div>
+      <nav class="tabs" id="tabs">
+        <button data-tab="data" class="active">1 · Dữ liệu</button>
+        <button data-tab="graphics">2 · Đồ họa</button>
+        <button data-tab="voice">3 · Giọng đọc</button>
+        <button data-tab="export">4 · Xuất video</button>
+      </nav>
+      <div id="tabBody" class="tab-body"></div>
+    </section>
+  </main>
+</div>
+
+<div id="taskBar" class="taskbar hidden">
+  <div class="task-info"><b id="taskName"></b> <span id="taskMsg" class="muted"></span></div>
+  <div class="progress"><div id="taskProg"></div></div>
+  <span id="taskPct" class="mono"></span>
+  <button class="ghost small" id="btnLogs">Nhật ký</button>
+  <button class="danger small" id="btnCancel">Hủy</button>
+  <pre id="taskLogs" class="logs hidden"></pre>
+</div>
+
+<dialog id="dlgSettings">
+  <form method="dialog" id="formSettings" class="settings">
+    <h2>Cài đặt</h2>
+    <fieldset><legend>AI phân tích (OpenCode Go / OpenAI-compatible)</legend>
+      <label>API key<input name="llm_api_key" type="password" autocomplete="off" placeholder="OpenCode Go API key"></label>
+      <div class="row">
+        <label>Model<input name="llm_model" placeholder="deepseek-v4.1-flash"></label>
+        <label style="flex:2 1 260px">Base URL<input name="llm_base_url" placeholder="https://opencode.ai/inference/go/openai/v1"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="llm_vision"> Cho AI xem khung hình (viết prompt cảnh chính xác hơn)</label>
+      <label class="check"><input type="checkbox" name="llm_auto"> Tự chạy phân tích AI ngay sau khi tách dữ liệu video</label>
+      <div class="row"><button type="button" id="btnTestLlm">Kiểm tra kết nối</button><span id="llmTest" class="muted"></span></div>
+    </fieldset>
+    <fieldset><legend>OmniVoice</legend>
+      <label>Model (Hugging Face)<input name="omnivoice_model" placeholder="k2-fsa/OmniVoice"></label>
+      <label>Thiết bị
+        <select name="omnivoice_device"><option value="auto">Tự chọn (GPU ≥ 6 GB, nếu không thì CPU)</option><option value="cpu">CPU</option><option value="cuda">CUDA GPU</option></select>
+      </label>
+      <label>OmniVoice URL (server GPU từ xa, để trống = chạy trên máy này)<input name="omnivoice_url" placeholder="https://xxxx.trycloudflare.com"></label>
+    </fieldset>
+    <fieldset><legend>Vẽ lại bằng AI</legend>
+      <label>Gemini API key<input name="gemini_api_key" type="password" autocomplete="off"></label>
+      <label>Gemini model<input name="gemini_model"></label>
+      <label>OpenAI-compatible API key<input name="openai_api_key" type="password" autocomplete="off"></label>
+      <label>Base URL<input name="openai_base_url"></label>
+      <label>Image model<input name="openai_model"></label>
+    </fieldset>
+    <fieldset><legend>Nhận dạng giọng nói (khi video không có phụ đề)</legend>
+      <label>Whisper model<input name="whisper_model"></label>
+    </fieldset>
+    <p class="hint">Khóa API chỉ lưu trong <code>settings.json</code> trên máy này.</p>
+    <div class="row end"><button value="cancel" class="ghost">Đóng</button><button id="btnSaveSettings" class="primary" value="default">Lưu</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgImage" class="dlg-image">
+  <div id="imgCompare"></div>
+  <form method="dialog"><button class="ghost">Đóng</button></form>
+</dialog>
+
+<div id="toast" class="toast hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>

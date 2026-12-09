@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>hv-render</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}#root{position:absolute;inset:0}</style>
+<script src="chars.js"></script>
+<script src="sets.js"></script>
+<script src="player.js"></script>
+</head>
+<body><div id="root"></div>
+<script>
+  // Used by the headless renderer: window.__load(plan, w, h) then await HV.seek(t) per frame.
+  window.__load = (plan, w, h) => { const d = HV.init(plan, document.getElementById("root")); HV.fit(w, h); return d; };
+</script>
+</body>
+</html>

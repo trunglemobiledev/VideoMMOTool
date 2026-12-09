@@ -1,0 +1,10 @@
+.venv/
+workspace/
+settings.json
+__pycache__/
+*.pyc
+.env
+*.local.json
+.claude/settings.local.json
+*.log
+hv_tmp/

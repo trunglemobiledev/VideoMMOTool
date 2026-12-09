@@ -1,0 +1,13 @@
+# PyTorch is installed separately by run.ps1 (CPU build by default; see README for GPU)
+omnivoice>=0.2
+yt-dlp>=2026.1
+fastapi
+uvicorn[standard]
+python-multipart
+opencv-python-headless
+numpy
+pillow
+soundfile
+num2words
+requests
+playwright  # HTML-scene renderer (uses the installed Chrome/Edge, no browser download)

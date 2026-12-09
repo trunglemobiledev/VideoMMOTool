@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cảnh HTML · VideoMMO</title>
+<link rel="stylesheet" href="editor.css">
+<script src="chars.js"></script>
+<script src="sets.js"></script>
+<script src="player.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="back" href="/" title="Về Studio">◀</a>
+  <div class="brand">🎬 Cảnh <b>HTML</b></div>
+  <select id="jobSel" title="Dự án"></select>
+  <span id="srcBadge" class="badge"></span>
+  <div class="grow"></div>
+  <label class="eng" title="Nút Xuất video ở Studio sẽ dùng engine này">Engine xuất:
+    <select id="engine"><option value="image">Ảnh (vẽ lại)</option><option value="html">HTML (cảnh code)</option></select></label>
+</header>
+
+<main class="layout">
+  <section class="left">
+    <div class="stagebox" id="stagebox"><div id="stage"></div><div id="stageMsg" class="msg">Đang tải…</div></div>
+    <div class="transport">
+      <button id="btnPlay" class="primary">▶</button>
+      <span id="tNow" class="mono">0:00</span>
+      <input type="range" id="scrub" min="0" max="1" step="0.01" value="0">
+      <span id="tDur" class="mono">0:00</span>
+      <span id="sceneLbl" class="muted"></span>
+    </div>
+    <div class="strip" id="strip"></div>
+  </section>
+  <aside class="right">
+    <nav class="tabs" id="tabs">
+      <button data-t="scene" class="on">Cảnh</button><button data-t="cast">Nhân vật</button><button data-t="sets">Bối cảnh</button><button data-t="build">Dàn cảnh &amp; xuất</button>
+    </nav>
+    <div id="panel" class="panel"></div>
+  </aside>
+</main>
+
+<div id="taskbar" class="taskbar hidden">
+  <b id="tkName"></b> <span id="tkMsg" class="muted"></span>
+  <div class="prog"><div id="tkProg"></div></div><span id="tkPct" class="mono"></span>
+  <button id="tkLog" class="ghost small">Nhật ký</button><button id="tkCancel" class="danger small">Hủy</button>
+  <pre id="tkLogs" class="logs hidden"></pre>
+</div>
+<div id="toast" class="toast hidden"></div>
+<audio id="audio" preload="auto"></audio>
+<script src="editor.js"></script>
+</body>
+</html>
