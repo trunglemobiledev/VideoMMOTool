@@ -67,6 +67,20 @@ Toàn bộ chữ trên giao diện và thông báo lỗi viết bằng **tiếng
 
 `do_analyze` (tải, phụ đề/Whisper, dò cảnh, làm sạch) → `do_ai` (nếu có key) → `do_translate` (nếu chọn ngôn ngữ khác) → người dùng vẽ lại (`do_restyle`/`do_restyle_html`) → `do_voice` → `do_render`.
 
+**Cảnh HTML "chỉ từ lời kể"** (`graphics.html_source = "story"`, mặc định) dùng cho dự án video. Mục đích: hình mới khác hẳn video gốc.
+- `do_restyle` chuyển sang `do_fresh` khi vẽ lại tất cả và dự án chưa được chia cảnh mới, hoặc khi `recut` bật.
+- `do_fresh` làm các bước:
+  1. `storyboard.lines_from_segments`: lấy câu từ lời kể.
+  2. `plain_story`: bỏ mọi `look_en` và `visual_style_en`, vì phân tích AI có thể đã tả hình gốc.
+  3. `direct_lines` → `retime_shots`: cảnh mới, điểm cắt nằm giữa hai câu, cảnh ngắn hơn 1,5 s nhập vào cảnh trước. Cảnh mới có `fresh: true`.
+  4. `ensure_direction(..., fresh=True)` → `ensure_speakers` → `do_restyle_html` với `fresh: True`.
+- Khi `fresh`, `code_background` dùng prompt "ORIGINAL illustration, no reference picture" và không gửi ảnh, bảng màu hay bố cục gốc.
+- Cách chia cảnh gốc được giữ ở `shots_src`/`hv_src`:
+  - `restore_source_cut` trả lại khi chọn "Bố cục video gốc" hoặc khi `do_fresh` lỗi giữa chừng;
+  - `do_shots` xóa bản lưu này.
+- Cảnh mới dùng chính ảnh HTML làm `frame`/`clean`/`thumb`. Cảnh nào chụp lỗi thì mượn ảnh của cảnh bên cạnh, **không bao giờ** dùng khung gốc.
+- `kind: "text"` luôn chạy `fresh`, nhưng không chia cảnh lại ở bước Đồ họa (nút "Chia cảnh lại…" nằm ở bước Dữ liệu).
+
 **Truyện chữ** (`POST /api/jobs/text`, tác vụ `text`, hàm `do_text`):
 1. `storyboard.split_story`: lời trong ngoặc “…” "…" «…» và dòng bắt đầu bằng “- …” là thoại; câu dưới 28 ký tự được gộp, câu dài được cắt ở dấu phẩy.
 2. `read_story`: AI đọc cả truyện, lấy nhân vật, bối cảnh và nhịp truyện. Không có key thì dùng `local_story`.
@@ -126,6 +140,13 @@ Các bước con dùng `_Span(ctx, a, b)` để tiến độ của tác vụ cha
    - `node --check app/studio/js/*.js app/hv/*.js`;
    - `python -c "import py_compile,glob; [py_compile.compile(f, doraise=True) for f in glob.glob('app/**/*.py', recursive=True)]"`.
 2. **Đầu-cuối, không cần key hay GPU**: `python -X utf8 .claude/skills/videommo-app-dev/scripts/e2e_story.py` (thêm `--keep` để giữ dự án mở bằng Studio).
+   - `e2e_fresh.py` tạo một dự án video giả, có "khung gốc" và mô tả gắn dấu `SOURCE-LOOK`, rồi kiểm tra:
+     - không prompt nào chứa dấu đó hay ảnh;
+     - cảnh được chia mới;
+     - người nói có mặt trong cảnh của họ;
+     - vẽ lại vài cảnh không chia lại cảnh;
+     - lỗi giữa chừng thì trả lại cảnh gốc;
+     - chuyển "Bố cục video gốc" thì quay về được.
    - Script thay `srv.ai_client` bằng FakeLLM, thay `vc.get_engine` bằng giọng giả, thay `srv._start` để tác vụ chạy đồng bộ.
    - Nó dựng hết luồng truyện chữ rồi kiểm tra: thoại `mute`, mọi câu nằm trên timeline, người nói có mặt trong cảnh, video đúng thời lượng, bong bóng hiện thật.
    - Khi thêm một bước AI, thêm nhánh `name == "submit_…"` vào `FakeLLM.structured`.

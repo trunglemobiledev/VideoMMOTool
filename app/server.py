@@ -122,6 +122,8 @@ def do_shots(job: Job, ctx: TaskCtx, opts: dict, segments=None, transcript_sourc
             p["transcript_source"] = transcript_source
             p.pop("timeline", None)
         p["shots"] = shots
+        for k in ("shots_src", "hv_src"):
+            p.pop(k, None)
         if p.get("ai"):
             p["ai"]["prompts_done"] = 0
         p["analysis"] = {"threshold": thr, "min_shot": min_shot, "clean_mode": mode, "stats": stats,
@@ -150,6 +152,20 @@ def do_restyle(job: Job, ctx: TaskCtx, opts: dict) -> None:
     targets = [shots[i] for i in ids if i in shots and not (only_missing and shots[i].get("styled"))]
     targets = [s for s in targets if not s.get("custom")]
     if provider == "html":
+        if proj.get("kind") == "text":  # a story project has no source picture at all
+            return do_restyle_html(job, ctx, {**opts, "vision": False, "fresh": True}, targets, settings)
+        is_fresh = any(s.get("fresh") for s in proj["shots"])
+        if opts.get("html_source", "story") == "story":
+            whole = not opts.get("shot_ids") and not only_missing
+            if whole and (not is_fresh or opts.get("recut")):
+                return do_fresh(job, ctx, opts)
+            return do_restyle_html(job, ctx, {**opts, "vision": False, "fresh": True}, targets, settings)
+        if is_fresh and proj.get("shots_src"):  # back to the source cut before following its layout
+            restore_source_cut(job)
+            ctx.log("Trả lại cách chia cảnh của video gốc để vẽ theo bố cục gốc")
+            proj = job.load()
+            shots = {s["id"]: s for s in proj["shots"]}
+            targets = [s for s in proj["shots"] if not s.get("custom") and (not opts.get("shot_ids") or s["id"] in opts["shot_ids"])]
         return do_restyle_html(job, ctx, opts, targets, settings)
 
     # one render per similar-frame group
@@ -239,6 +255,121 @@ def do_restyle_html(job: Job, ctx: TaskCtx, opts: dict, targets: list[dict], set
         u = llm.usage
         msg += f" · AI {u['calls']} lượt, {u['prompt_tokens']:,}→{u['completion_tokens']:,} token"
     ctx.log(msg + ". Xuất video sẽ dùng chế độ “Cảnh HTML chuyển động”.")
+
+
+def restore_source_cut(job: Job) -> None:
+    """Undo a "fresh" cut: the source video's shots and direction come back (their pictures must be redrawn,
+    the new scenes reused the same file names)."""
+    def upd(p):
+        if not p.get("shots_src"):
+            return
+        p["shots"] = p.pop("shots_src")
+        hv = p.pop("hv_src", None)
+        if hv:
+            p["hv"] = hv
+        else:
+            p.pop("hv", None)
+        for s in p["shots"]:
+            if not s.get("custom"):
+                for k in ("styled", "styled_thumb", "prompt", "html", "v"):
+                    s.pop(k, None)
+        assign_text(p)
+        p.setdefault("analysis", {})["groups"] = len({s.get("group") for s in p["shots"]})
+    job.mutate(upd)
+
+
+def do_fresh(job: Job, ctx: TaskCtx, opts: dict) -> None:
+    """HTML scenes from the narration only: the script is cut into NEW shots (own cut points, places, time of day,
+    camera), the cast and sets are designed from the story text, and every background is coded without looking at
+    the source video — no frame, colour, layout or character look is taken from it."""
+    from .pipeline import html_scene, storyboard as sb
+    settings = load_settings()
+    proj = job.load()
+    t0 = time.time()
+    lines, used = sb.lines_from_segments(proj.get("segments") or [])
+    if not lines:
+        raise RuntimeError("Chưa có lời kể để dựng cảnh mới. Hãy tách lời kể ở bước Dữ liệu trước.")
+    llm = ai_client(job, ctx) if opts.get("html_ai", True) and settings.get("llm_api_key") else None
+    ctx.log(f"Dựng cảnh mới hoàn toàn từ lời kể ({len(lines)} câu), không dùng hình, màu hay bố cục của video gốc")
+
+    # 1. story bible from the text only (the analysis may have described the source pictures: those parts are dropped)
+    story = (proj.get("ai") or {}).get("story")
+    if llm is not None and not story:
+        ctx.progress(0.02, "AI đọc lời kể…")
+        try:
+            title = ((proj.get("meta") or {}).get("title") or "").strip()
+            story = sb.read_story(llm, title, lines, sb.detect_lang(" ".join(x["text"] for x in lines[:80])), ctx)
+            for b in story.get("beats") or []:
+                b["start"] = round(used[b["line"]]["start"], 2)
+            job.mutate(lambda p: p.setdefault("ai", {}).update(story=story, updated=time.time(), model=llm.model))
+        except core.Cancelled:
+            raise
+        except Exception as e:  # noqa: BLE001
+            ctx.log(f"AI đọc lời kể lỗi ({e}) → thiết kế theo từ khóa")
+            story = None
+    design = sb.plain_story(story or sb.local_story(lines, ""))
+
+    # 2. a new cut of the video: places, time of day, camera, who is on screen
+    if llm is not None:
+        speakers, sb_shots = sb.direct_lines(llm, lines, design, ctx, progress=(0.04, 0.2))
+    else:
+        ctx.log("Chưa có API key AI → chia cảnh mới tự động (2 câu một cảnh), bối cảnh mẫu")
+        speakers, sb_shots = sb.local_direct(lines)
+    duration = max((proj.get("meta") or {}).get("duration") or 0, proj["shots"][-1]["end"] if proj.get("shots") else 0)
+    new = sb.retime_shots(sb_shots, used, duration, design)
+    names = [c.get("name") for c in design.get("characters") or [] if c.get("name")]
+
+    def cut(p):
+        if not any(s.get("fresh") for s in p["shots"]):  # keep the source cut to come back to
+            p["shots_src"] = p["shots"]
+            p["hv_src"] = p.get("hv")
+        p["shots"] = new
+        p.pop("hv", None)
+        pos = {u.get("id"): k for k, u in enumerate(used)}
+        for g in p.get("segments") or []:  # who speaks: fill in lines the analysis left without a speaker
+            sp = speakers.get(pos.get(g.get("id"), -1))
+            if "speaker" not in g and sp and sp.lower() not in ("narrator", "người kể"):
+                g["speaker"] = sb.match_name(sp, names)
+        assign_text(p)
+        an = p.setdefault("analysis", {})
+        an["stats"] = {**(an.get("stats") or {}), "count": len(new), "avg": round(duration / max(1, len(new)), 1)}
+        an["groups"] = len({s["group"] for s in new})
+
+    job.mutate(cut)
+    ctx.log(f"Chia cảnh mới: {len(new)} cảnh (video gốc {len(proj.get('shots_src') or proj['shots'])} cảnh), {len({s['group'] for s in new})} bối cảnh")
+
+    try:
+        # 3. cast + direction designed from the story, speakers placed in their shots
+        span = _Span(ctx, 0.2, 0.3)
+        hv = html_scene.ensure_direction(job, span, llm, False, design, fresh=True)
+        segs = job.load()["segments"]
+        talk = [{"start": g["start"], "speaker": g.get("speaker") or "",
+                 "kind": "dialog" if (g.get("speaker") or "narrator") not in ("narrator", "mixed") else "narr"} for g in segs]
+        added = sb.ensure_speakers(hv, new, talk)
+        job.mutate(lambda p: p.update(hv=hv))
+        if added:
+            ctx.log(f"Thêm {added} nhân vật vào cảnh có lời thoại của họ")
+
+        # 4. backgrounds coded from the story, captured by Chrome
+        gopts = {**opts, "provider": "html", "html_source": "story", "vision": False, "fresh": True, "dedupe": True}
+        gopts.pop("recut", None)
+        do_restyle_html(job, _Span(ctx, 0.3, 1.0), gopts, job.load()["shots"], settings)
+    except Exception:
+        restore_source_cut(job)  # nothing half-made: the source cut comes back
+        raise
+
+    def pictured(p):
+        last = next((s for s in p["shots"] if s.get("styled")), None)
+        for s in p["shots"]:  # the new picture is also the shot's base picture (nothing comes from the source)
+            if s.get("styled"):
+                last = s
+            src = s if s.get("styled") else last  # a scene that failed shows its neighbour, never the source
+            if src:
+                s["frame"] = s["clean"] = src["styled"]
+                s["thumb"] = src.get("styled_thumb") or src["styled"]
+    job.mutate(pictured)
+    rebuild_timeline(job)
+    ctx.log(f"Xong cảnh mới sau {(time.time() - t0) / 60:.1f} phút. Video gốc chỉ còn đóng góp lời kể.")
 
 
 class _Span:
@@ -340,7 +471,7 @@ def do_text(job: Job, ctx: TaskCtx, opts: dict) -> None:
     if added:
         ctx.log(f"Thêm {added} nhân vật vào cảnh có lời thoại của họ")
     gopts = {"provider": "html", "style": tops.get("style") or "flat", "custom_style": tops.get("custom_style") or "",
-             "extra_prompt": tops.get("extra_prompt") or "", "html_ai": True, "vision": False, "html_per": "group",
+             "extra_prompt": tops.get("extra_prompt") or "", "html_ai": True, "vision": False, "fresh": True, "html_per": "group",
              "html_actors": True, "dedupe": True}
     do_restyle_html(job, span, gopts, job.load()["shots"], settings)
 

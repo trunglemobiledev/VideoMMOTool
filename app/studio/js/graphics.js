@@ -24,7 +24,7 @@
     { id: 'local', name: 'Bộ lọc nhanh', sub: 'Miễn phí · chạy ngay trên máy · giữ nguyên bố cục', icon: 'sparkle' },
     { id: 'gemini', name: 'Gemini', sub: 'AI vẽ lại hẳn · cần API key', icon: 'brush', key: 'gemini_api_key' },
     { id: 'openai', name: 'OpenAI', sub: 'AI vẽ lại hẳn · cần API key', icon: 'brush', key: 'openai_api_key' },
-    { id: 'html', name: 'Cảnh HTML động', sub: 'AI đọc ảnh → code cảnh mới bằng HTML/SVG → chụp thành ảnh · có chuyển động', icon: 'layers', key: 'llm_api_key', soft: true },
+    { id: 'html', name: 'Cảnh HTML động', sub: 'AI code cảnh mới bằng HTML/SVG → chụp thành ảnh · có chuyển động · có thể khác hẳn video gốc', icon: 'layers', key: 'llm_api_key', soft: true },
   ];
 
   let root, side, grid, bar, initedFor = null;
@@ -47,6 +47,8 @@
       html_actors: g.html_actors !== false,
       html_per: g.html_per || 'group',
       vision: g.vision !== false,
+      html_source: g.html_source || 'story',
+      recut: false,
     };
     sel = new Set();
     pending.clear();
@@ -55,7 +57,7 @@
   App.graphicsOptions = () => {
     if (initedFor !== S.jid) initState();
     const body = { provider: G.provider, style: G.style === 'custom' ? 'custom' : G.style, use_ref: G.use_ref, mirror: G.mirror, dedupe: G.dedupe, extra_prompt: G.extra_prompt, use_ai_prompt: G.use_ai_prompt };
-    if (G.provider === 'html') Object.assign(body, { html_ai: G.html_ai, html_actors: G.html_actors, html_per: G.html_per, vision: G.vision });
+    if (G.provider === 'html') Object.assign(body, { html_ai: G.html_ai, html_actors: G.html_actors, html_per: G.html_per, vision: G.vision, html_source: G.html_source, recut: G.recut });
     if (G.style === 'custom') body.custom_style = G.custom_style;
     return body;
   };
@@ -96,6 +98,7 @@
     const targets = shots.filter((s) => !s.custom && (!sel.size || sel.has(s.id)));
     const groups = new Set(targets.map((s) => s.group)).size;
     const nImg = G.provider === 'html' && G.html_per === 'location' ? Math.min(groups, 12) : G.dedupe ? groups : targets.length;
+    const recut = willRecut();
     const custom = shots.filter((s) => s.custom).length;
     const missing = shots.filter((s) => !s.styled).length;
     const busy = App.isBusy();
@@ -136,26 +139,42 @@
         toggle('Lật ngang hình', G.mirror, (v) => (G.mirror = v), 'Đổi chiều trái–phải của khung hình')),
 
       h('div', { class: 'side-actions' },
-        h('div', { class: 'hint' }, sel.size ? `Đã chọn ${sel.size} cảnh` : `${targets.length} cảnh`, ` → sẽ tạo ${nImg} ảnh`, custom ? ` · giữ nguyên ${custom} ảnh riêng` : ''),
+        recut ? h('div', { class: 'hint' }, 'AI chia cảnh lại từ lời kể rồi vẽ mỗi nơi chốn + giờ trong ngày một bối cảnh mới', custom ? ` · ${custom} ảnh riêng sẽ được thay` : '')
+          : h('div', { class: 'hint' }, sel.size ? `Đã chọn ${sel.size} cảnh` : `${targets.length} cảnh`, ` → sẽ tạo ${nImg} ảnh`, custom ? ` · giữ nguyên ${custom} ảnh riêng` : ''),
         h('button', { class: 'btn primary lg block', disabled: busy || !targets.length, onclick: () => run(sel.size ? { shot_ids: [...sel] } : {}, nImg) },
-          icon('sparkle', 18), sel.size ? `Vẽ lại ${sel.size} cảnh đã chọn` : 'Vẽ lại tất cả'),
+          icon('sparkle', 18), sel.size ? `Vẽ lại ${sel.size} cảnh đã chọn` : recut ? 'Dựng cảnh mới từ lời kể' : 'Vẽ lại tất cả'),
         !sel.size && missing && missing < shots.length
           ? h('button', { class: 'btn block', disabled: busy, onclick: () => run({ only_missing: true }, missing) }, `Chỉ vẽ ${missing} cảnh còn thiếu`) : null,
         busy ? h('div', { class: 'hint' }, `Đang chạy: ${App.busyName()}…`) : null));
     side.scrollTop = keep;
   }
 
+  /** "From the narration only" on a video project: the whole run cuts the video into new scenes. */
+  function willRecut() {
+    if (G.provider !== 'html' || App.isText() || G.html_source !== 'story' || sel.size) return false;
+    return !(S.project.shots || []).some((x) => x.fresh) || G.recut;
+  }
+
   function htmlOptions() {
     const shots = S.project.shots || [];
     const read = shots.filter((x) => x.ai_prompt).length;
+    const story = App.isText() || G.html_source === 'story';
+    const fresh = shots.some((x) => x.fresh);
     return h('div', { class: 'side-group' },
       h('div', { class: 'section-title' }, 'Cảnh HTML'),
-      h('div', { class: 'hint' }, 'AI đọc mô tả + bảng màu của từng cảnh gốc, tự viết code SVG cho bối cảnh mới (cây đung đưa, khói bay, đèn chập chờn…), đặt nhân vật từ thư viện vào, rồi trình duyệt chụp lại thành ảnh. Khi xuất video, cảnh sẽ chuyển động.'),
-      read < shots.length ? h('div', { class: 'notice' }, icon('info', 17), h('div', null, `AI mới đọc ${read}/${shots.length} cảnh. Chạy “AI phân tích → Mô tả từng cảnh” ở bước Dữ liệu để cảnh mới sát nội dung gốc hơn.`)) : null,
+      App.isText() ? null : field('Ý tưởng hình lấy từ', seg([{ value: 'story', label: 'Chỉ lời kể' }, { value: 'frame', label: 'Bố cục video gốc' }], G.html_source, (v) => { G.html_source = v; renderSide(); }, 'block'),
+        G.html_source === 'story'
+          ? 'Khác hẳn video gốc: AI chia cảnh lại từ lời kể, tự thiết kế nhân vật, bối cảnh, màu và bố cục; không xem hình, màu hay nhân vật của video gốc.'
+          : 'AI xem mô tả và bảng màu (và khung hình nếu model nhận ảnh) của từng cảnh gốc, vẽ bối cảnh mới nhưng giữ bố cục gần giống.'),
+      story && !App.isText() && fresh && !sel.size ? toggle('Chia cảnh lại từ đầu', G.recut, (v) => { G.recut = v; renderSide(); },
+        G.recut ? 'Cắt cảnh, nhân vật và bối cảnh đều làm mới lại' : 'Giữ cách chia cảnh và nhân vật hiện tại, chỉ vẽ lại bối cảnh') : null,
+      h('div', { class: 'hint' }, 'AI tự viết code SVG cho bối cảnh (cây đung đưa, khói bay, đèn chập chờn…), đặt nhân vật từ thư viện vào, rồi trình duyệt chụp lại thành ảnh. Khi xuất video, cảnh sẽ chuyển động.'),
+      !story && read < shots.length ? h('div', { class: 'notice' }, icon('info', 17), h('div', null, `AI mới đọc ${read}/${shots.length} cảnh. Chạy “AI phân tích → Mô tả từng cảnh” ở bước Dữ liệu để cảnh mới sát nội dung gốc hơn.`)) : null,
+      !story && fresh ? h('div', { class: 'notice' }, icon('info', 17), h('div', null, 'Đang dùng cảnh chia mới từ lời kể. Vẽ theo bố cục gốc sẽ trả lại cách chia cảnh của video gốc và vẽ lại toàn bộ.')) : null,
       toggle('AI code lại bối cảnh', G.html_ai, (v) => { G.html_ai = v; renderSide(); }, 'Tắt = dựng nhanh từ bối cảnh mẫu, không gọi AI'),
-      G.html_ai ? field('Mỗi hình mới cho', seg([{ value: 'group', label: 'Từng nhóm cảnh' }, { value: 'location', label: 'Từng địa điểm' }], G.html_per, (v) => { G.html_per = v; renderSide(); }, 'block'),
-        G.html_per === 'group' ? 'Sát từng cảnh gốc nhất, gọi AI nhiều hơn' : 'Nhanh, các cảnh cùng nơi dùng chung một bối cảnh') : null,
-      G.html_ai ? toggle('AI xem khung gốc', G.vision, (v) => (G.vision = v), 'Chỉ dùng khi model nhận ảnh; DeepSeek dùng mô tả + bảng màu') : null,
+      G.html_ai ? field('Mỗi hình mới cho', seg([{ value: 'group', label: story ? 'Từng nơi + giờ' : 'Từng nhóm cảnh' }, { value: 'location', label: 'Từng địa điểm' }], G.html_per, (v) => { G.html_per = v; renderSide(); }, 'block'),
+        G.html_per === 'group' ? (story ? 'Mỗi nơi chốn ở mỗi giờ trong ngày một bối cảnh riêng' : 'Sát từng cảnh gốc nhất, gọi AI nhiều hơn') : 'Nhanh, các cảnh cùng nơi dùng chung một bối cảnh') : null,
+      G.html_ai && !story ? toggle('AI xem khung gốc', G.vision, (v) => (G.vision = v), 'Chỉ dùng khi model nhận ảnh; DeepSeek dùng mô tả + bảng màu') : null,
       toggle('Có nhân vật', G.html_actors, (v) => (G.html_actors = v), 'Nhân vật vẽ từ thư viện, giữ nguyên ngoại hình ở mọi cảnh'),
       field('Yêu cầu thêm', h('textarea', { class: 'textarea', rows: 2, placeholder: 'vd: nhà tranh vách đất, trăng tròn, nhiều đom đóm', value: G.extra_prompt, oninput: (e) => (G.extra_prompt = e.target.value) })),
       h('a', { class: 'btn sm ghost', href: '/hv/?job=' + encodeURIComponent(S.jid), target: '_blank', rel: 'noopener' }, icon('external', 14), 'Sửa nhân vật / bối cảnh trong Cảnh HTML'));
@@ -166,7 +185,11 @@
     if (G.provider === 'html') {
       if (G.style === 'custom' && !G.custom_style.trim()) { toast('Hãy mô tả phong cách bạn muốn.', 'err'); return; }
       const ai = G.html_ai && (S.settings || {}).llm_api_key;
-      if (ai) {
+      if (willRecut() && !extra.only_missing) {
+        const ok = await confirmDialog('Dựng cảnh mới từ lời kể?', (ai ? `AI (${(S.settings || {}).llm_model || 'DeepSeek'}) sẽ chia video thành cảnh mới theo lời kể, tự thiết kế nhân vật và bối cảnh rồi code các bối cảnh SVG, tính vào hạn mức API của bạn. `
+          : 'Chưa có API key AI: cảnh mới được chia tự động và dựng từ bối cảnh mẫu. ') + 'Không dùng khung hình, màu hay nhân vật của video gốc. Hình đã vẽ trước đó sẽ được thay; có thể quay lại bố cục gốc bất cứ lúc nào.', { ok: 'Dựng cảnh mới' });
+        if (!ok) return;
+      } else if (ai) {
         const ok = await confirmDialog('Dựng cảnh HTML bằng AI?', `AI (${(S.settings || {}).llm_model || 'DeepSeek'}) sẽ code khoảng ${nImg} bối cảnh SVG, tính vào hạn mức API của bạn. Ảnh được chụp ngay trên máy bằng Chrome/Edge.`, { ok: 'Bắt đầu' });
         if (!ok) return;
       }

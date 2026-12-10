@@ -367,6 +367,76 @@ def layout(lines: list[dict], speakers: dict[int, str], shots: list[dict], story
     return segs, out, total
 
 
+# ================================================================ a video's own script → brand-new shots
+MIN_SHOT = 1.5
+
+
+def lines_from_segments(segs: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Script of a video project → numbered storyboard lines (empty/removed lines left out).
+    Returns (lines, the segments they come from, in the same order)."""
+    used = [g for g in segs if (g.get("src_text") or g.get("text") or "").strip()]
+    lines = []
+    for i, g in enumerate(used):
+        sp = (g.get("speaker") or "narrator").strip()
+        kind = "dialog" if g.get("kind") == "dialog" or sp not in ("narrator", "mixed", "") else "narr"
+        lines.append({"id": i, "text": (g.get("src_text") or g.get("text")).strip(), "kind": kind, "para": 0})
+    return lines, used
+
+
+def plain_story(story: dict | None) -> dict:
+    """The story bible without anything that describes how the SOURCE video looks (look_en, visual style),
+    so the new cast and sets are designed from the story alone."""
+    s = dict(story or {})
+    s["characters"] = [{k: c[k] for k in ("name", "role", "gender", "age") if c.get(k)} for c in s.get("characters") or [] if c.get("name")]
+    s["locations"] = [{"name": loc["name"]} for loc in s.get("locations") or [] if loc.get("name")]
+    s.pop("visual_style_en", None)
+    return s
+
+
+def retime_shots(shots: list[dict], used: list[dict], duration: float, story: dict) -> list[dict]:
+    """Storyboard shots (start_id = line index) → shots on the video's own timeline. Cuts fall in the pause
+    between two sentences; a shot shorter than MIN_SHOT joins the one before."""
+    names = [c.get("name") for c in story.get("characters") or [] if c.get("name")]
+    n = len(used)
+    if not n:
+        return []
+    by_start: dict[int, dict] = {}
+    for sh in shots:
+        try:
+            k = max(0, min(n - 1, int(sh.get("start_id", 0))))
+        except (TypeError, ValueError):
+            continue
+        by_start.setdefault(k, sh)
+    clean = [{**by_start[k], "start_id": k} for k in sorted(by_start)] or [{"start_id": 0}]
+    clean[0]["start_id"] = 0
+
+    def cut(k: int) -> float:
+        if k == 0:
+            return 0.0
+        a, b = used[k - 1]["end"], used[k]["start"]
+        return round((a + b) / 2 if b >= a else b, 3)
+
+    groups: dict[tuple, int] = {}
+    out: list[dict] = []
+    for sh in clean:
+        t = cut(sh["start_id"])
+        if out and t - out[-1]["start"] < MIN_SHOT:
+            continue
+        key = (fold(sh.get("location") or f"shot{len(out)}"), sh.get("time") or "")
+        g = groups.setdefault(key, len(groups))
+        meta = {"characters": [match_name(c, names) for c in sh.get("characters") or []][:4],
+                "location": sh.get("location") or "", "mood": sh.get("mood") or "", "camera": sh.get("camera") or "",
+                "time": sh.get("time") if sh.get("time") in TIMES else "", "layout": sh.get("layout") or ""}
+        out.append({"id": len(out), "start": t, "end": 0.0, "group": g, "first_line": sh["start_id"],
+                    "ai_prompt": (sh.get("prompt_en") or "").strip(), "ai_meta": {k: v for k, v in meta.items() if v},
+                    "fresh": True, "frame": "", "clean": "", "thumb": ""})
+    end = max(float(duration or 0), used[-1]["end"])
+    for k, s in enumerate(out):
+        s["end"] = out[k + 1]["start"] if k + 1 < len(out) else round(end, 3)
+        s["last_line"] = (out[k + 1]["first_line"] - 1) if k + 1 < len(out) else n - 1
+    return out
+
+
 # ================================================================ direction: speakers on screen
 def ensure_speakers(hv: dict, shots: list[dict], segs: list[dict]) -> int:
     """Every character who talks in a shot must stand in it, or the bubble has nobody to point at."""

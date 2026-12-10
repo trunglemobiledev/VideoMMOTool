@@ -265,7 +265,7 @@ SHOT_SCHEMA = {
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 
-def ai_design(llm, proj: dict, ctx: TaskCtx) -> tuple[dict, dict]:
+def ai_design(llm, proj: dict, ctx: TaskCtx, fresh: bool = False) -> tuple[dict, dict]:
     story = (proj.get("ai") or {}).get("story") or {}
     chars = "\n".join(f"- {c['name']} ({c.get('role', '')}; {c.get('gender', '')}; {c.get('age', '')}): {c.get('look_en', '')}" for c in story.get("characters", []))
     locs = "\n".join(f"- {l['name']}: {l.get('description', '')} / {l.get('look_en', '')}" for l in story.get("locations", []))
@@ -287,6 +287,9 @@ Return:
 - sets: one entry per location. template from the enum (room = traditional house interior; ward = modern hospital/nursing room;
   stage = theatre stage; temple = pagoda/communal house). For room/ward/bedroom choose props (altar for ancestor altars, bench for the
   wooden plank bed 'bộ ván', lamp for oil lamp ...). time = time of day the location mostly appears in. wall/floor hex colours optional."""
+    if fresh:
+        user += ("\n\nThere is NO reference picture: design every character and place yourself from the story alone — your own "
+                 "hair styles, clothes and colours, your own choice of template and props — so the result is an original look.")
     ctx.log("AI: thiết kế nhân vật và bối cảnh…")
     res = llm.structured([{"role": "system", "content": system}, {"role": "user", "content": user}],
                          "submit_art_direction", CAST_SCHEMA, "Cast and sets", effort="high", temperature=0.4,

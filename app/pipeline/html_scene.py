@@ -177,10 +177,23 @@ def _shot_brief(rep: dict, group: list[dict], story: dict, proj: dict) -> dict:
             "look": look_text(rep.get("look")), "narration": narr[:400]}
 
 
-def code_background(llm, brief: dict, style_text: str, prefix: str, image: Path | None = None) -> tuple[str, int]:
+def code_background(llm, brief: dict, style_text: str, prefix: str, image: Path | None = None,
+                    fresh: bool = False) -> tuple[str, int]:
     from .llm import image_part
     moves = "\n".join(f"   - {k}: {v}" for k, v in MOTION.items())
-    user = f"""Redraw the SETTING of this shot as a NEW illustration: the same kind of place and a similar composition,
+    if fresh:  # nothing from the source video: the picture is invented from the story
+        head = f"""Paint the SETTING for this moment of the story as an ORIGINAL illustration. There is no reference picture:
+invent the composition, viewpoint, shapes and palette yourself, guided only by the story.
+
+SCENE: {brief['scene'] or '(not described — infer from the narration)'}
+PLACE: {brief['place'] or '?'}{(' — ' + brief['place_look']) if brief['place_look'] else ''}
+TIME OF DAY: {brief['time'] or 'infer'}   MOOD: {brief['mood'] or 'infer'}
+LAYOUT IDEA: {brief['layout'] or 'your choice'}
+STYLE: {style_text}
+NARRATION (context only): {brief['narration'] or '(none)'}
+"""
+    else:
+        head = f"""Redraw the SETTING of this shot as a NEW illustration: the same kind of place and a similar composition,
 but your own design, shapes and details. It must not look like a copy of the original frame.
 
 SCENE (what the original shot shows): {brief['scene'] or '(not described — infer from the narration)'}
@@ -190,7 +203,8 @@ ORIGINAL LIGHT AND COLOURS: {brief['look'] or 'unknown'} (use a related but clea
 LAYOUT: {brief['layout'] or 'infer'}
 STYLE: {style_text}
 NARRATION (Vietnamese, context only): {brief['narration'] or '(none)'}
-
+"""
+    user = head + f"""
 Rules:
 1. Background only: NO people, NO human figures or silhouettes, NO text, letters, numbers or logos. Characters are
    composited on top later and stand on the floor line y≈990, so keep the zone x 320–1600, y 560–1080 free of tall
@@ -204,7 +218,7 @@ Rules:
 4. <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">. Keep the code under 14 KB.
 Reply with the SVG code only."""
     content: list | str = user
-    if image is not None:
+    if image is not None and not fresh:
         content = [{"type": "text", "text": user + "\n\nThe ORIGINAL frame (for composition only, do not copy it):"},
                    image_part(image, 512)]
     msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": content}]
@@ -223,17 +237,20 @@ Reply with the SVG code only."""
 
 
 # ================================================================ direction
-def ensure_direction(job, ctx: TaskCtx, llm, vision: bool) -> dict:
+def ensure_direction(job, ctx: TaskCtx, llm, vision: bool, story: dict | None = None, fresh: bool = False) -> dict:
     """Cast + per-shot direction (who stands where, expression, camera, effects).
-    Keeps an existing direction (it may have been edited by hand in /hv/)."""
+    Keeps an existing direction (it may have been edited by hand in /hv/).
+    story: the bible to design from (default: the project's); fresh: no source picture, design from the story alone."""
     proj = job.load()
     hv = proj.get("hv") or {}
     if hv.get("shots") and hv.get("sets"):
         return hv
+    if story is not None:
+        proj = {**proj, "ai": {**(proj.get("ai") or {}), "story": story}}
     story = (proj.get("ai") or {}).get("story")
     if llm is not None and story:
         ctx.progress(0.03, "AI thiết kế nhân vật và bối cảnh…")
-        cast, sets = hp.ai_design(llm, proj, ctx)
+        cast, sets = hp.ai_design(llm, proj, ctx, fresh=fresh)
         dirs = hp.ai_direct(llm, proj, job.dir, cast, sets, vision, ctx, progress=(0.05, 0.25))
         src = "ai"
     else:
@@ -360,10 +377,14 @@ def text_pngs(items: list[tuple], W: int, H: int, out_dir: Path) -> list[Path]:
 # ================================================================ provider entry
 def remake(job, ctx: TaskCtx, opts: dict, targets: list[dict], settings: dict, llm=None) -> list[tuple]:
     """Remake `targets` (shot dicts) as HTML scenes. Returns the per-shot updates for the caller."""
+    from .storyboard import plain_story
     proj = job.load()
+    fresh = bool(opts.get("fresh"))  # invent everything from the story: no source frame, colours or looks
     story = (proj.get("ai") or {}).get("story") or {}
+    if fresh:
+        story = plain_story(story)
     use_ai = llm is not None and bool(opts.get("html_ai", True))
-    vision = bool(opts.get("vision", settings.get("llm_vision", True)))
+    vision = bool(opts.get("vision", settings.get("llm_vision", True))) and not fresh
     style_key = opts.get("style") if opts.get("style") in HTML_STYLES else "flat"
     style_text = (opts.get("custom_style") or "").strip() or HTML_STYLES[style_key][1]
     if (opts.get("extra_prompt") or "").strip():
@@ -371,7 +392,7 @@ def remake(job, ctx: TaskCtx, opts: dict, targets: list[dict], settings: dict, l
     per = opts.get("html_per") if opts.get("html_per") in ("group", "location") else "group"
     actors_on = bool(opts.get("html_actors", True))
 
-    hv = ensure_direction(job, ctx, llm if use_ai else None, vision)
+    hv = ensure_direction(job, ctx, llm if use_ai else None, vision, story if fresh else None, fresh)
     cast, sets, dirs = hv["cast"], hv["sets"], hv["shots"]
     (job.dir / "hv" / "sets").mkdir(parents=True, exist_ok=True)
 
@@ -391,22 +412,25 @@ def remake(job, ctx: TaskCtx, opts: dict, targets: list[dict], settings: dict, l
         jobs[sid] = (rep, grp)
 
     if use_ai:
-        if not any(s.get("ai_prompt") for s in targets):
+        if not fresh and not any(s.get("ai_prompt") for s in targets):
             ctx.log("Mẹo: chạy “AI phân tích → Mô tả từng cảnh” trước để AI đọc ảnh, cảnh HTML sẽ sát hình gốc hơn")
         n = len(jobs)
-        ctx.log(f"AI code {n} bối cảnh SVG có chuyển động ({'mỗi nhóm cảnh giống nhau một hình' if per == 'group' else 'mỗi địa điểm một hình'}) · {llm.model}")
+        ctx.log(f"AI code {n} bối cảnh SVG có chuyển động ({'mỗi nhóm cảnh giống nhau một hình' if per == 'group' else 'mỗi địa điểm một hình'}"
+                f"{', thiết kế mới chỉ từ lời kể, không xem hình gốc' if fresh else ''}) · {llm.model}")
         done, fails = 0, 0
         a, z = 0.25, 0.85
 
         def one(sid):
             rep, grp = jobs[sid]
             brief = _shot_brief(rep, grp, story, proj)
+            if fresh:
+                brief["look"] = ""
             if per == "location":
                 sdef = sets.get(sid) or {}
                 brief["place"] = sdef.get("name") or brief["place"]
                 brief["place_look"] = sdef.get("look_en") or brief["place_look"]
             img = job.p(rep["clean"]) if vision and llm.vision and rep.get("clean") else None
-            svg, motion = code_background(llm, brief, style_text, prefix=sid, image=img)
+            svg, motion = code_background(llm, brief, style_text, prefix=sid, image=img, fresh=fresh)
             rel = f"hv/sets/{sid}.svg"
             job.p(rel).write_text(svg, encoding="utf-8")
             return sid, rel, motion

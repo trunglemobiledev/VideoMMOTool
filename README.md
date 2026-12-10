@@ -44,6 +44,7 @@ Hướng dẫn phát triển chính tool (kiến trúc, cách thêm tính năng,
   - tiêu đề, mô tả và tags YouTube mới.
 - **Làm hình mới**, có hai cách:
   1. **Vẽ lại ảnh từng cảnh**: bộ lọc OpenCV (miễn phí, chạy offline) hoặc AI vẽ ảnh (Gemini, OpenAI-compatible).
+  - Với Cảnh HTML, chế độ mặc định **Chỉ lời kể** cho hình khác hẳn video gốc: AI chia cảnh lại, tự thiết kế nhân vật và bối cảnh, không xem hình gốc. Có thể chuyển sang **Bố cục video gốc** để vẽ sát bố cục cũ.
   2. **Cảnh HTML**: dựng lại cảnh bằng code HTML/CSS/SVG. Nhân vật và bối cảnh được vẽ từ thông số, có máy quay và hiệu ứng, và được dàn cảnh tự động hoặc bằng AI. Cách này gần nhất với kiểu hình vector phẳng của video gốc, và nhân vật giữ nguyên ở mọi cảnh.
 - **Lồng tiếng bằng OmniVoice**
   - Tạo giọng mới theo giới tính/tuổi/cao độ, hoặc dùng giọng mẫu của bạn.

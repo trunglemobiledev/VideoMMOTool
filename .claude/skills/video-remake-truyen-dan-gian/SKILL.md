@@ -69,6 +69,11 @@ Chạy: `./run.ps1` rồi mở http://127.0.0.1:8780
    - **Dàn tự động** theo từ khóa (miễn phí), hoặc **AI dàn cảnh** (cần đã chạy Phân tích AI; AI xem khung gốc + lời kể).
    - Lồng tiếng đủ trước khi xuất, vì cảnh tự co giãn theo giọng mới.
    - Xuất: xem trước 45 s trước, rồi xuất đầy đủ. Hoặc đặt *Engine xuất = HTML* để nút xuất ở Studio dùng cảnh HTML.
+7. **Khác hẳn video gốc** (Đồ họa → Cảnh HTML động → *Ý tưởng hình lấy từ: Chỉ lời kể*, mặc định).
+   - AI chia video thành cảnh mới chỉ từ lời kể: điểm cắt, nơi chốn, giờ trong ngày, góc máy đều mới.
+   - AI tự thiết kế nhân vật và bối cảnh, rồi code từng bối cảnh. Nó không xem khung hình, màu, bố cục hay ngoại hình nhân vật của video gốc.
+   - Muốn vẽ sát bố cục gốc thì chọn *Bố cục video gốc*. Tool trả lại cách chia cảnh gốc và vẽ lại toàn bộ.
+   - Hình mới không còn là bản sao, nhưng **lời kể vẫn là truyện của kênh gốc**. Muốn an toàn bản quyền thì viết lại truyện (đổi tình tiết, tên, lời văn) hoặc dùng truyện của bạn qua tab *Từ truyện chữ*.
 
 ### 2b. Truyện chữ → video thành phẩm
 
