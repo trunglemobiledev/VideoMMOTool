@@ -646,7 +646,7 @@
       const c = clips.find((x) => x.id === sel.id);
       if (!c) { sel = null; return renderInspector(); }
       const g = c.seg, st = vstatus[c.id];
-      const badge = c.skip ? ['Đã bỏ', ''] : !voiced ? ['Chưa lồng tiếng', ''] : !c.placed || st === 'missing' ? ['Chưa đọc', ''] : st === 'stale' ? ['Cần đọc lại', 'warn'] : ['Đã đọc', 'ok'];
+      const badge = c.skip ? ['Đã bỏ', ''] : st === 'mute' ? ['Chỉ hiện chữ', ''] : !voiced ? ['Chưa lồng tiếng', ''] : !c.placed || st === 'missing' ? ['Chưa đọc', ''] : st === 'stale' ? ['Cần đọc lại', 'warn'] : ['Đã đọc', 'ok'];
       title(`Câu #${c.n + 1}`, h('span', { class: 'badge ' + badge[1] }, badge[0]));
       const ta = autosize(h('textarea', { class: 'textarea', value: g.text || '', spellcheck: false, placeholder: 'Để trống = bỏ câu này khỏi video',
         oninput: () => { saveBtn.disabled = ta.value.trim() === (g.text || '').trim(); cnt.textContent = ta.value.trim().split(/\s+/).filter(Boolean).length + ' từ'; },

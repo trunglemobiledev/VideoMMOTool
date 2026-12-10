@@ -1,0 +1,44 @@
+/* VideoMMO motion library for AI-coded SVG scenes ("Cảnh HTML" remake).
+   The AI wraps moving parts of a background in <g class="mv-…">. Every period divides 4 s,
+   so any 4-second window loops seamlessly. The player pauses these CSS animations and sets
+   their currentTime from the video clock, so each captured frame is deterministic. */
+.mv-sway, .mv-sway-fast, .mv-float, .mv-bob, .mv-drift, .mv-drift-rev, .mv-flicker, .mv-glow, .mv-pulse,
+.mv-twinkle, .mv-rise, .mv-fall, .mv-shimmer, .mv-spin, .mv-breathe, .mv-blink {
+  transform-box: fill-box; transform-origin: 50% 50%; animation-iteration-count: infinite;
+}
+.mv-sway { animation: mv-sway 4s ease-in-out infinite; transform-origin: 50% 100%; }
+.mv-sway-fast { animation: mv-sway-fast 2s ease-in-out infinite; transform-origin: 50% 100%; }
+.mv-float { animation: mv-float 4s ease-in-out infinite; }
+.mv-bob { animation: mv-bob 2s ease-in-out infinite; }
+.mv-drift { animation: mv-drift 4s ease-in-out infinite alternate; }
+.mv-drift-rev { animation: mv-drift 4s ease-in-out infinite alternate-reverse; }
+.mv-flicker { animation: mv-flicker 1s steps(1, end) infinite; }
+.mv-glow { animation: mv-glow 2s ease-in-out infinite; }
+.mv-pulse { animation: mv-pulse 2s ease-in-out infinite; }
+.mv-twinkle { animation: mv-twinkle 1s ease-in-out infinite; }
+.mv-twinkle:nth-child(3n+1) { animation-delay: -.33s; }
+.mv-twinkle:nth-child(3n+2) { animation-delay: -.66s; }
+.mv-rise { animation: mv-rise 2s linear infinite; transform-origin: 50% 100%; }
+.mv-rise:nth-child(2n) { animation-delay: -1s; }
+.mv-fall { animation: mv-fall 1s linear infinite; }
+.mv-fall:nth-child(2n) { animation-delay: -.5s; }
+.mv-shimmer { animation: mv-shimmer 2s ease-in-out infinite; }
+.mv-spin { animation: mv-spin 4s linear infinite; }
+.mv-breathe { animation: mv-breathe 4s ease-in-out infinite; transform-origin: 50% 0%; }
+.mv-blink { animation: mv-blink 4s steps(1, end) infinite; }
+
+@keyframes mv-sway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
+@keyframes mv-sway-fast { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes mv-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+@keyframes mv-bob { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(6px) rotate(1deg); } }
+@keyframes mv-drift { from { transform: translateX(-36px); } to { transform: translateX(36px); } }
+@keyframes mv-flicker { 0% { opacity: 1; } 18% { opacity: .82; } 31% { opacity: .97; } 47% { opacity: .74; } 63% { opacity: 1; } 81% { opacity: .86; } }
+@keyframes mv-glow { 0%, 100% { opacity: .62; } 50% { opacity: 1; } }
+@keyframes mv-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes mv-twinkle { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes mv-rise { 0% { transform: translateY(0) scale(.85); opacity: 0; } 20% { opacity: .7; } 100% { transform: translateY(-90px) scale(1.25); opacity: 0; } }
+@keyframes mv-fall { 0% { transform: translateY(-60px); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(90px); opacity: 0; } }
+@keyframes mv-shimmer { 0%, 100% { transform: translateX(-6px); opacity: .55; } 50% { transform: translateX(6px); opacity: 1; } }
+@keyframes mv-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes mv-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.018); } }
+@keyframes mv-blink { 0%, 62% { opacity: 1; } 64% { opacity: .35; } 66%, 100% { opacity: 1; } }

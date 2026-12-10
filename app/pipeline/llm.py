@@ -14,6 +14,7 @@ import re
 import threading
 import time
 import uuid
+from collections import OrderedDict
 from pathlib import Path
 
 import requests
@@ -43,16 +44,44 @@ def parse_json(text: str):
     return json.loads(chunk)
 
 
-def image_part(path: Path | str, max_side: int = 512) -> dict:
-    """Small JPEG data-URL part for vision models."""
+_IMG_CACHE: "OrderedDict[tuple, str]" = OrderedDict()
+_IMG_LOCK = threading.Lock()
+
+
+def image_url(path: Path | str, max_side: int = 512, quality: int = 78) -> str:
+    """Small JPEG data URL of an image for vision models. Cached per (file, mtime, size) so a
+    keyframe sent in several requests (story, shot prompts, scene direction, HTML remake) is
+    decoded and encoded only once; large frames are decoded at half resolution."""
     import cv2
-    img = cv2.imread(str(path))
+    p = Path(path)
+    st = p.stat()
+    key = (str(p), st.st_mtime_ns, st.st_size, max_side, quality)
+    with _IMG_LOCK:
+        hit = _IMG_CACHE.get(key)
+        if hit:
+            _IMG_CACHE.move_to_end(key)
+            return hit
+    img = cv2.imread(str(p), cv2.IMREAD_REDUCED_COLOR_2)
+    if img is None or max(img.shape[:2]) < max_side:
+        img = cv2.imread(str(p))
+    if img is None:
+        raise ValueError(f"không đọc được ảnh {p.name}")
     h, w = img.shape[:2]
     s = min(1.0, max_side / max(h, w))
     if s < 1:
         img = cv2.resize(img, (int(w * s), int(h * s)), interpolation=cv2.INTER_AREA)
-    data = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 80])[1].tobytes()
-    return {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + base64.b64encode(data).decode()}}
+    data = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, quality])[1].tobytes()
+    url = "data:image/jpeg;base64," + base64.b64encode(data).decode()
+    with _IMG_LOCK:
+        _IMG_CACHE[key] = url
+        while len(_IMG_CACHE) > 400:
+            _IMG_CACHE.popitem(last=False)
+    return url
+
+
+def image_part(path: Path | str, max_side: int = 512) -> dict:
+    """Image content part (OpenAI chat format) for vision models."""
+    return {"type": "image_url", "image_url": {"url": image_url(path, max_side)}}
 
 
 class LLM:
@@ -108,7 +137,7 @@ class LLM:
             if r.status_code == 400:
                 low = r.text.lower()
                 dropped = False
-                for p in ("reasoning_effort", "temperature"):
+                for p in ("reasoning_effort", "temperature", "max_tokens"):
                     if p in payload and p.replace("_", " ") in low.replace("_", " "):
                         self.drop.add(p)
                         dropped = True

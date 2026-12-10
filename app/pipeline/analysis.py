@@ -2,7 +2,9 @@
 
 story    – summary, beats, characters + locations "bible", hook, style, publishing ideas
 script   – fix speech-recognition errors and punctuation per sentence, tag who speaks
-prompts  – one English scene description per shot (the model also looks at the keyframe)
+prompts  – one English scene description per shot ("image reading"): the model looks at one
+           keyframe per group of near-identical shots and gets the locally measured palette and
+           light of every shot, so text-only models (DeepSeek) still know the colours and time of day
 voice    – OmniVoice instruct + speed suggestion for the narrator
 """
 from __future__ import annotations
@@ -15,6 +17,7 @@ from pathlib import Path
 
 from ..core import TaskCtx
 from .llm import LLM, image_part
+from .shots import look_text
 
 BEAT_FUNCS = ["hook", "inciting", "escalation", "reveal", "mentor", "evidence", "journey", "climax", "resolution", "other"]
 AGES = ["child", "teenager", "young adult", "middle-aged", "elderly"]
@@ -53,13 +56,20 @@ SCRIPT_SCHEMA = {
     "required": ["lines"],
 }
 
+TIMES_OF_DAY = ["day", "dawn", "dusk", "night"]
 PROMPT_SCHEMA = {
     "type": "object",
     "properties": {"shots": {"type": "array", "items": {"type": "object", "properties": {
-        "id": {"type": "integer"}, "prompt_en": S, "characters": SA, "location": S, "mood": S, "camera": S},
+        "id": {"type": "integer"}, "prompt_en": S, "characters": SA, "location": S, "mood": S, "camera": S,
+        "time": {"type": "string", "enum": TIMES_OF_DAY}, "layout": S},
         "required": ["id", "prompt_en"]}}},
     "required": ["shots"],
 }
+
+
+def src_text(g: dict) -> str:
+    """Narration in the source language (the Vietnamese text kept when the script was translated)."""
+    return g.get("src_text") or g.get("text") or g.get("orig_text") or ""
 
 
 def _ts(t: float) -> str:
@@ -103,7 +113,13 @@ YÊU CẦU:
     content: list | str = text
     if use_images and llm.vision and proj.get("shots"):
         shots = proj["shots"]
-        picks = [shots[int(i * (len(shots) - 1) / 5)] for i in range(6)]
+        cands, seen = [], set()
+        for i in range(12):  # evenly spaced, skipping repeats of the same background
+            sh_ = shots[int(i * (len(shots) - 1) / 11)]
+            if sh_.get("group") not in seen:
+                seen.add(sh_.get("group"))
+                cands.append(sh_)
+        picks = [cands[round(i * (len(cands) - 1) / 5)] for i in range(6)] if len(cands) > 6 else cands
         content = [{"type": "text", "text": text + "\n\nKèm 6 khung hình mẫu của video gốc (theo thứ tự thời gian):"}]
         content += [image_part(job_dir / p["clean"], 448) for p in picks]
 
@@ -180,31 +196,65 @@ def clean_script(llm: LLM, proj: dict, story: dict | None, ctx: TaskCtx, batch: 
     return results, rejected
 
 
-# ------------------------------------------------------------ shot prompts
+# ------------------------------------------------------------ shot prompts ("image reading")
+def pack_batches(shots: list[dict], with_img: bool, max_img: int = 8, max_shots: int = 16,
+                 text_shots: int = 28) -> list[list[dict]]:
+    """Consecutive shots per request. With pictures a batch holds at most `max_img` DISTINCT
+    pictures (shots of the same similar-frame group share one), so repeated backgrounds no
+    longer cost an image each; without pictures batches are simply larger."""
+    if not with_img:
+        return [shots[i:i + text_shots] for i in range(0, len(shots), text_shots)]
+    batches, cur, groups = [], [], set()
+    for s in shots:
+        g = s.get("group", ("s", s["id"]))
+        if cur and (len(cur) >= max_shots or (g not in groups and len(groups) >= max_img)):
+            batches.append(cur)
+            cur, groups = [], set()
+        cur.append(s)
+        groups.add(g)
+    if cur:
+        batches.append(cur)
+    return batches
+
+
 def shot_prompts(llm: LLM, proj: dict, story: dict | None, job_dir: Path, use_images: bool, ctx: TaskCtx,
-                 progress=(0.0, 1.0)) -> list[dict]:
-    shots = proj["shots"]
+                 progress=(0.0, 1.0), only: set[int] | None = None) -> list[dict]:
+    shots = [s for s in proj["shots"] if only is None or s["id"] in only]
     segs = proj["segments"]
     with_img = use_images and llm.vision
-    size = 8 if with_img else 24
     bible = _bible(story or {})
     system = ("You are a storyboard artist. For each shot write ONE English scene description for an image model: "
               "who is visible (use the exact character looks from the bible, keep them consistent), where, what they "
               "are doing, emotion, lighting, camera framing. Describe CONTENT only — never mention an art style, "
-              "text, subtitles, logos or watermarks. 35–70 words per shot.")
+              "text, subtitles, logos or watermarks. 35–70 words per shot. Also give time of day and a short "
+              "'layout' (where the main subjects and objects sit in the frame: left/centre/right, foreground/back). "
+              "Each shot lists the measured light level and dominant colours of the original frame; use them for "
+              "lighting and time of day.")
     if story:
         system += f"\n\nSTORY: {story.get('logline', '')}\n{bible}"
 
     def text_for(s):
-        parts = [g.get("text") or g["orig_text"] for g in segs if g["end"] > s["start"] + 0.15 and g["start"] < s["end"] - 0.15]
+        parts = [src_text(g) for g in segs if g["end"] > s["start"] + 0.15 and g["start"] < s["end"] - 0.15]
         return " ".join(parts) or "(no narration – music/transition)"
 
-    def run(b):
+    def run(b, images: bool):
         content: list = [{"type": "text", "text": "Shots in order (Vietnamese narration heard during each shot):"}]
+        first_of: dict = {}
+        n_img = 0
         for s in b:
-            content.append({"type": "text", "text": f"\nSHOT {s['id']} [{_ts(s['start'])}–{_ts(s['end'])}]: {text_for(s)}"})
-            if with_img:
-                content.append(image_part(job_dir / s["clean"], 384))
+            look = look_text(s.get("look"))
+            line = f"\nSHOT {s['id']} [{_ts(s['start'])}–{_ts(s['end'])}]: {text_for(s)}" + (f"\n  ({look})" if look else "")
+            g = s.get("group", ("s", s["id"]))
+            if images and g in first_of:
+                line += f"\n  (same picture as SHOT {first_of[g]})"
+            content.append({"type": "text", "text": line})
+            if images and g not in first_of:
+                first_of[g] = s["id"]
+                try:
+                    content.append(image_part(job_dir / s["clean"], 384))
+                    n_img += 1
+                except (OSError, ValueError):
+                    pass
         ids = {s["id"] for s in b}
 
         def check(o):
@@ -213,22 +263,52 @@ def shot_prompts(llm: LLM, proj: dict, story: dict | None, job_dir: Path, use_im
                 raise ValueError("thiếu shot")
 
         msgs = [{"role": "system", "content": system},
-                {"role": "user", "content": content if with_img else "\n".join(p["text"] for p in content)}]
+                {"role": "user", "content": content if n_img else "\n".join(p["text"] for p in content)}]
         return llm.structured(msgs, "submit_shot_prompts", PROMPT_SCHEMA, "Scene description per shot",
                               effort="low", temperature=0.4, check=check)
 
-    batches = [shots[i:i + size] for i in range(0, len(shots), size)]
-    out = []
+    got: dict[int, dict] = {}
+    want = {s["id"] for s in shots}
+
+    def collect(res):
+        for x in res.get("shots", []):
+            try:
+                sid = int(x["id"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if sid in want and (x.get("prompt_en") or "").strip():
+                got[sid] = x
+
+    batches = pack_batches(shots, with_img)
+    n_pics = len({s.get("group", ("s", s["id"])) for s in shots}) if with_img else 0
+    ctx.log(f"AI đọc ảnh: {len(shots)} cảnh → {len(batches)} lượt gọi" + (f", {n_pics} ảnh (gộp cảnh giống nhau)" if with_img else ", chỉ dùng chữ + bảng màu"))
+    a, z = progress
     done = 0
     with ThreadPoolExecutor(4) as ex:
-        futs = [ex.submit(run, b) for b in batches]
+        futs = [ex.submit(run, b, with_img) for b in batches]
         for f in as_completed(futs):
             ctx.check()
-            out += f.result().get("shots", [])
+            try:
+                collect(f.result())
+            except Exception as e:  # noqa: BLE001 - one bad batch must not lose the others
+                ctx.log(f"Một lô mô tả cảnh lỗi: {e}")
             done += 1
-            a, b = progress
-            ctx.progress(a + (b - a) * done / len(batches), f"AI viết prompt cảnh {done}/{len(batches)} lô")
-    return out
+            ctx.progress(a + (z - a) * 0.9 * done / len(batches), f"AI viết prompt cảnh {done}/{len(batches)} lô")
+
+    missing = [s for s in shots if s["id"] not in got]
+    if missing and len(missing) < len(shots):  # second pass for shots the model skipped, smaller batches
+        ctx.log(f"Viết bù {len(missing)} cảnh AI bỏ sót")
+        with ThreadPoolExecutor(4) as ex:
+            for f in as_completed([ex.submit(run, b, with_img) for b in pack_batches(missing, with_img, 4, 6, 10)]):
+                ctx.check()
+                try:
+                    collect(f.result())
+                except Exception as e:  # noqa: BLE001
+                    ctx.log(f"Viết bù lỗi: {e}")
+    elif missing:
+        raise RuntimeError("AI không viết được mô tả cảnh nào")
+    ctx.progress(z, f"AI viết prompt cảnh: {len(got)}/{len(shots)}")
+    return list(got.values())
 
 
 # ------------------------------------------------------------ voice

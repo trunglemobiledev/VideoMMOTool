@@ -23,6 +23,16 @@
     text-shadow:0 0 4px #000,0 0 4px #000,2px 2px 0 #000,-2px 2px 0 #000,2px -2px 0 #000,-2px -2px 0 #000,0 3px 8px rgba(0,0,0,.8)}
   #hvsub.dlg{color:#ffd44d}
   #hvspk{position:absolute;padding:4px 14px 5px;background:rgba(22,15,10,.88);color:#ffd44d;font-weight:700;border-radius:5px;border-left:4px solid #ffd44d;white-space:nowrap;transform:translateX(-50%)}
+  #hvbub{position:absolute;left:0;top:0;display:none;max-width:${W * 0.42}px;padding:${H * 0.017}px ${H * 0.03}px ${H * 0.019}px;
+    background:#fffdf5;color:#1b1712;border:4px solid #1b1712;border-radius:${H * 0.032}px;font-weight:700;line-height:1.24;text-align:center;text-wrap:balance;
+    box-shadow:0 7px 0 rgba(0,0,0,.2),0 14px 34px rgba(0,0,0,.32);transform-origin:var(--ox,50%) var(--oy,100%)}
+  #hvbub .n,#hvbox .n{position:absolute;left:${H * 0.024}px;top:0;transform:translateY(-62%);padding:2px 16px 4px;border-radius:999px;color:#fff;
+    font-size:.62em;font-weight:800;letter-spacing:.02em;border:3px solid #1b1712;white-space:nowrap}
+  .hvtl{position:absolute;left:0;top:0;width:${W}px;height:${H}px;overflow:visible;display:none;pointer-events:none}
+  #hvbox{position:absolute;left:${W * 0.1}px;right:${W * 0.1}px;bottom:${H * 0.045}px;min-height:${H * 0.12}px;box-sizing:border-box;display:none;
+    padding:${H * 0.034}px ${W * 0.03}px ${H * 0.028}px;background:rgba(14,12,22,.86);border:2px solid rgba(255,255,255,.2);border-radius:${H * 0.022}px;
+    color:#fff;font-weight:600;line-height:1.3;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+  #hvbox .n{left:${W * 0.03}px;border-color:rgba(0,0,0,.35)}
   #hvwm{position:absolute;right:${W * 0.025}px;top:${H * 0.03}px;color:rgba(255,255,255,.72);font-weight:800;letter-spacing:.08em;text-align:right;text-shadow:0 1px 3px rgba(0,0,0,.6)}
   #hvcard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(0,0,0,.55),rgba(0,0,0,.82));color:#f4ead2;text-align:center}
   #hvcard .k{font-size:${H * 0.03}px;letter-spacing:.35em;color:#d9a441;font-weight:700;margin-bottom:${H * 0.02}px}
@@ -34,11 +44,16 @@
     PLAN = plan;
     ROOT = root || document.body;
     ROOT.innerHTML = `<style>${css}</style><div id="hvstage"><div id="hvscenes"></div><div id="hvcard" style="display:none"></div>
-      <div id="hvsubwrap"><div id="hvspk" style="display:none"></div><div id="hvsub"></div></div><div id="hvwm"></div></div>`;
+      <div id="hvsubwrap"><div id="hvspk" style="display:none"></div><div id="hvsub"></div><div id="hvbox"></div>
+      <svg class="hvtl" id="hvtl1"><polygon fill="#fffdf5" stroke="#1b1712" stroke-width="4" stroke-linejoin="round"/></svg>
+      <div id="hvbub"></div><svg class="hvtl" id="hvtl2"><polygon fill="#fffdf5"/></svg></div><div id="hvwm"></div></div>`;
     const st = PLAN.style || {};
     const fs = (st.sub_size || 0.046) * H;
     $("#hvsub").style.fontSize = fs + "px";
     $("#hvspk").style.fontSize = fs * 0.52 + "px";
+    $("#hvbub").style.fontSize = fs * 0.8 + "px";
+    $("#hvbox").style.fontSize = fs * 0.82 + "px";
+    BUB = null;
     $("#hvwm").textContent = PLAN.watermark || "";
     $("#hvwm").style.fontSize = H * 0.026 + "px";
     SETS = {}; LIVE.forEach((v) => v.el.remove()); LIVE = new Map();
@@ -184,6 +199,18 @@
     }
   }
 
+  /* ------------------------------------------------------------ coded-scene motion (motion.css) */
+  // AI-coded SVG backgrounds animate with CSS classes (mv-sway, mv-rise…). They are paused and
+  // driven by the scene clock so every frame is a pure function of t, like the rest of the player.
+  function tickMotion(L, lt) {
+    if (!L.anims) {
+      L.anims = L.el.getAnimations ? L.el.getAnimations({ subtree: true }).filter((a) => String(a.animationName || "").startsWith("mv-")) : [];
+    }
+    if (!L.anims.length) return;
+    const ms = (lt + 400) * 1000; // +400 s keeps the time positive during the cross-fade before the scene starts
+    for (const a of L.anims) { if (a.playState !== "paused") a.pause(); a.currentTime = ms; }
+  }
+
   /* ------------------------------------------------------------ camera */
   function camState(L, lt, dur) {
     const sc = L.sc, c = sc.camera || {}, preset = c.preset || "push_in";
@@ -249,17 +276,93 @@
   }
 
   /* ------------------------------------------------------------ overlays */
+  /* Dialogue as text: a speech bubble whose tail points at the mouth of the speaking puppet
+     (falls back to a visual-novel box when the speaker is not on screen), or a box for every line. */
+  const SPK_COLORS = ["#d9483b", "#2f7fd0", "#2f9e57", "#a656cc", "#d9821a", "#159d9d", "#cf3f78", "#6f8424"];
+  const spkColor = (name) => SPK_COLORS[(HV.hash ? HV.hash(String(name || "")) : String(name || "").length) % SPK_COLORS.length];
+  let BUB = null;
+  function showBox(c, turn) {
+    const box = $("#hvbox");
+    box.innerHTML = (c.label ? `<span class="n" style="background:${spkColor(c.label)}">${esc(c.label)}</span>` : "") + esc(c.text);
+    box.style.display = "block"; // the stylesheet hides it by default
+  }
+  function hideTail() { $("#hvtl1").style.display = "none"; $("#hvtl2").style.display = "none"; }
+  function talker(c, t) {
+    let best = null;
+    for (const L of LIVE.values()) {
+      const cur = t >= L.sc.start && t < L.sc.end;
+      for (const it of L.actors) {
+        if ((it.a.talk || []).some(([s, e]) => e > c.start && s < c.end) && (!best || cur)) best = it;
+      }
+      if (best && cur) break;
+    }
+    return best;
+  }
+  function placeBubble(t) {
+    const { c } = BUB, bub = $("#hvbub");
+    const it = talker(c, t);
+    if (!it || !it.el.isConnected) { // speaker not in the picture → box at the bottom
+      bub.style.display = "none"; hideTail(); showBox(c, BUB.turn); BUB = null; return;
+    }
+    const st = $("#hvstage").getBoundingClientRect(), k = st.width / W || 1;
+    const r = it.el.getBoundingClientRect();
+    const ax = (r.left + r.width / 2 - st.left) / k, top = (r.top - st.top) / k, ah = r.height / k, aw = r.width / k;
+    const mx = ax + aw * 0.03, my = top + ah * 0.17; // mouth
+    if (bub.style.display !== "block") { bub.style.visibility = "hidden"; bub.style.display = "block"; }
+    const bw = bub.offsetWidth, bh = bub.offsetHeight, pad = 26;
+    bub.style.visibility = "";
+    let x, y, n;
+    if (top - 46 - bh >= pad) { // above the head, nudged toward the middle of the frame
+      x = clamp(ax - bw / 2 + (ax < W / 2 ? 1 : -1) * bw * 0.18, pad, W - bw - pad); y = top - 46 - bh; n = [0, 1];
+    } else {
+      const right = ax + aw * 0.24 + 40, left = ax - aw * 0.24 - 40 - bw;
+      if (right + bw <= W - pad) { x = right; n = [-1, 0]; } else if (left >= pad) { x = left; n = [1, 0]; }
+      else { x = clamp(ax - bw / 2, pad, W - bw - pad); n = [0, 1]; }
+      y = n[1] ? pad : clamp(my - bh * 0.6, pad, H - bh - pad);
+    }
+    const lt = t - c.start, pop = BUB.turn ? ease(lt / 0.18) : 1, out = ease((c.end - t) / 0.12);
+    bub.style.left = x.toFixed(1) + "px"; bub.style.top = y.toFixed(1) + "px";
+    // tail: base on the bubble edge facing the speaker, tip ~55% of the way to the mouth
+    let bx, by;
+    if (n[1]) { bx = clamp(mx, x + 44, x + bw - 44); by = y + bh - 3; }
+    else { bx = n[0] < 0 ? x + 3 : x + bw - 3; by = clamp(my, y + 34, y + bh - 34); }
+    let dx = mx - bx, dy = my - by, len = Math.hypot(dx, dy) || 1;
+    if ((dx * n[0] + dy * n[1]) / len < 0.3) { dx = n[0]; dy = n[1]; len = 1; }
+    const tl = clamp(len * 0.55, 34, 120), px = bx + (dx / len) * tl, py = by + (dy / len) * tl;
+    const tx = -n[1], ty = n[0], w = 24;
+    const pts = (a) => a.map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" ");
+    const o = $("#hvtl1"), f = $("#hvtl2");
+    o.firstElementChild.setAttribute("points", pts([[bx + tx * w, by + ty * w], [px, py], [bx - tx * w, by - ty * w]]));
+    f.firstElementChild.setAttribute("points", pts([[bx + tx * (w - 4) - n[0] * 8, by + ty * (w - 4) - n[1] * 8], [bx + (px - bx) * 0.3, by + (py - by) * 0.3],
+      [bx - tx * (w - 4) - n[0] * 8, by - ty * (w - 4) - n[1] * 8]]));
+    const op = Math.min(pop, out).toFixed(3), sc = (0.86 + 0.14 * pop).toFixed(4);
+    bub.style.setProperty("--ox", ((bx - x) / bw * 100).toFixed(1) + "%"); bub.style.setProperty("--oy", ((by - y) / bh * 100).toFixed(1) + "%");
+    bub.style.transform = `scale(${sc})`; bub.style.opacity = op; o.style.opacity = op; f.style.opacity = op;
+    bub.style.display = "block"; o.style.display = "block"; f.style.display = "block";
+  }
+
   let lastCue = -2, lastCard = -2;
   function tickOverlays(t) {
     const cues = PLAN.cues || [];
     let ci = -1;
     for (let lo = 0, hi = cues.length - 1; lo <= hi;) { const mid = (lo + hi) >> 1; if (cues[mid].start <= t) { ci = mid; lo = mid + 1; } else hi = mid - 1; }
     if (ci >= 0 && t >= cues[ci].end) ci = -1;
+    const ds = (PLAN.style || {}).dialog || "sub";
     if (ci !== lastCue) {
       lastCue = ci;
       const sub = $("#hvsub"), spk = $("#hvspk");
+      $("#hvbub").style.display = "none"; $("#hvbox").style.display = "none"; hideTail(); BUB = null;
       if (ci < 0) { sub.textContent = ""; spk.style.display = "none"; }
-      else {
+      else if (cues[ci].dialog && ds !== "sub") {
+        const c = cues[ci], prev = ci > 0 ? cues[ci - 1] : null;
+        const turn = !prev || !prev.dialog || prev.label !== c.label || c.start - prev.end > 0.4;
+        sub.textContent = ""; spk.style.display = "none";
+        if (ds === "box") showBox(c, turn);
+        else {
+          $("#hvbub").innerHTML = (turn && c.label ? `<span class="n" style="background:${spkColor(c.label)}">${esc(c.label)}</span>` : "") + esc(c.text);
+          BUB = { c, turn };
+        }
+      } else {
         const c = cues[ci], dlg = !!c.dialog && (PLAN.style || {}).dialog_color !== false;
         sub.textContent = c.text; sub.className = dlg ? "dlg" : "";
         if (dlg && c.label) {
@@ -271,6 +374,7 @@
         } else spk.style.display = "none";
       }
     }
+    if (BUB) placeBubble(t);
     const cards = PLAN.cards || [];
     const k = cards.findIndex((c) => t >= c.start && t < c.end);
     const card = $("#hvcard");
@@ -303,6 +407,7 @@
       const lt = t - s.start, dur = s.end - s.start;
       L.el.style.opacity = n === 0 ? 1 : ease((t - (s.start - xf / 2)) / Math.max(xf, 0.01)).toFixed(3);
       L.cam.style.transform = camState(L, lt + xf / 2, dur + xf);
+      tickMotion(L, lt);
       tickActors(L, t, lt, dur);
       tickFx(L, t, lt);
     });

@@ -62,6 +62,11 @@ def low(s: str) -> str:
     return unicodedata.normalize("NFC", (s or "").lower())
 
 
+def vtext(g: dict) -> str:
+    """Narration in the source language: Vietnamese keyword rules keep working after translation."""
+    return g.get("src_text") or g.get("text") or g.get("orig_text") or ""
+
+
 # Vietnamese keyword rules – matched on lower-cased text WITH diacritics (folding merges chùa/chưa, sông/sống…)
 KIN = [  # regex → spec
     (r"\bthầy (cúng|pháp|bùa|tư|đồ|bói)\b|\bông thầy\b", {"name": "Thầy", "gender": "male", "age": "elderly", "hair": "khan", "top": "robe", "top_color": "#25242c", "bottom_color": "#e8e2d0", "extras": ["mustache", "long_beard"], "hair_color": "#3a3530"}),
@@ -150,7 +155,7 @@ def auto_design(proj: dict) -> tuple[dict, dict]:
             spec["keys"] = [low(c.get("name", ""))]
             cast[cid] = spec
     else:
-        text = low(" ".join(s.get("text") or s["orig_text"] for s in proj["segments"]))
+        text = low(" ".join(vtext(s) for s in proj["segments"]))
         counts = []
         for i, (rx, spec) in enumerate(KIN):
             n = len(re.findall(rx, text))
@@ -188,7 +193,7 @@ def auto_direct(proj: dict, cast: dict, sets: dict) -> dict:
     first_set = next(iter(sets))
     for i, s in enumerate(shots):
         over = [g for g in segs if g["end"] > s["start"] + 0.15 and g["start"] < s["end"] - 0.15]
-        text = " ".join(g.get("text") or g["orig_text"] for g in over)
+        text = " ".join(vtext(g) for g in over)
         tf = low(text)
         set_id = None
         for sid, st in sets.items():
@@ -331,15 +336,23 @@ def ai_direct(llm, proj: dict, job_dir: Path, cast: dict, sets: dict, vision: bo
         parts = []
         for g in over:
             sp = g.get("speaker")
-            parts.append((f"[{sp}] " if sp and sp not in ("narrator",) else "") + (g.get("text") or g["orig_text"]))
+            parts.append((f"[{sp}] " if sp and sp not in ("narrator",) else "") + vtext(g))
         return " ".join(parts) or "(no narration)"
 
     def run(b):
         content = [{"type": "text", "text": "Shots in order. Each has the narration heard during it" +
                     (" and the ORIGINAL frame (match its composition with our sets/cast, do not copy text/logos)" if with_img else "") + ":"}]
+        first_of: dict = {}
         for s in b:
-            content.append({"type": "text", "text": f"\nSHOT {s['id']} ({s['end'] - s['start']:.1f}s): {text_for(s)}"})
-            if with_img:
+            g = s.get("group", ("s", s["id"]))
+            line = f"\nSHOT {s['id']} ({s['end'] - s['start']:.1f}s): {text_for(s)}"
+            if s.get("ai_prompt"):
+                line += f"\n  seen: {s['ai_prompt'][:300]}"
+            if with_img and g in first_of:
+                line += f"\n  (same picture as SHOT {first_of[g]})"
+            content.append({"type": "text", "text": line})
+            if with_img and g not in first_of:
+                first_of[g] = s["id"]
                 content.append(image_part(job_dir / s["clean"], 320))
         ids = {s["id"] for s in b}
 
@@ -353,7 +366,8 @@ def ai_direct(llm, proj: dict, job_dir: Path, cast: dict, sets: dict, vision: bo
         return llm.structured(msgs, "submit_shot_direction", SHOT_SCHEMA, "Direction per shot", effort="low",
                               temperature=0.5, check=check)
 
-    batches = [shots[i:i + batch] for i in range(0, len(shots), batch)]
+    from .analysis import pack_batches
+    batches = pack_batches(shots, with_img, max_img=8, max_shots=batch + 4, text_shots=batch + 6)
     raw, done = {}, 0
     with ThreadPoolExecutor(4) as ex:
         futs = [ex.submit(run, b) for b in batches]
@@ -449,6 +463,68 @@ def _timeline(proj: dict, job_dir: Path) -> tuple[dict, bool]:
                                                        for s in proj["segments"] if (s.get("text") or "").strip()], "total": D}, False
 
 
+STUDIO_CAM = {"in": "push_in", "out": "pull_out", "left": "pan_left", "right": "pan_right", "still": "static"}
+ROTATE_CAM = ("push_in", "pan_right", "pull_out", "pan_left")  # same rotation as the image renderer (render.MOTIONS)
+
+
+def _plan_set(job_dir: Path, d: dict) -> dict:
+    svg_rel = d.get("svg")
+    if d.get("use_svg") and svg_rel and (job_dir / svg_rel).exists():
+        return {"svg": (job_dir / svg_rel).read_text(encoding="utf-8"), "floor": 990, "scale": 1.15}
+    return {"template": d.get("template", "room"), "params": d.get("params") or {}}
+
+
+def _plan_scene(job_dir: Path, s: dict, i: int, dirs: dict, cast: dict, sets_def: dict, sets: dict, url,
+                studio: bool) -> dict:
+    """One player scene for shot `s`; adds the sets it needs to `sets`.
+    studio=True (export from the Studio): shots remade by the HTML provider play their coded scene,
+    every other shot shows its picture (redrawn, uploaded or cleaned frame) like the image renderer,
+    and the camera follows the motion chosen per shot in the Studio editor."""
+    d = dirs.get(str(s["id"])) or {}
+    set_id = d.get("set") if d.get("set") in sets_def else None
+    as_image = d.get("set") == "image" or not set_id or (studio and not s.get("html"))
+    if as_image:
+        set_id = f"img{s['id']}"
+        img = s.get("styled") or s.get("clean") or s.get("frame")
+        sets[set_id] = {"image": url(img), "floor": 1000, "scale": 1.15}
+    elif set_id not in sets:
+        sets[set_id] = _plan_set(job_dir, sets_def[set_id])
+    actors = []
+    for ac in ([] if as_image and studio else d.get("actors") or []):
+        if ac.get("cast") not in cast:
+            continue
+        x, depth = SLOTS.get(ac.get("slot") or "center", (0.5, 0))
+        actors.append({"cast": ac["cast"], "x": ac.get("x", x), "depth": ac.get("depth", depth), "expr": ac.get("expr", "neutral"),
+                       "action": ac.get("action", "idle"), "pose": ac.get("pose", "stand"), "arms": ac.get("arms"), "talk": []})
+    camera = dict(d.get("camera") or {"preset": "push_in"})
+    fx = list(d.get("fx") or [])
+    if studio:
+        if s.get("motion") in STUDIO_CAM:
+            camera = {"preset": STUDIO_CAM[s["motion"]], "focus": camera.get("focus")}
+        elif as_image:
+            camera = {"preset": ROTATE_CAM[i % len(ROTATE_CAM)]}
+        if as_image:
+            fx = []
+    return {"id": f"s{s['id']}", "shot": s["id"], "set": set_id, "actors": actors, "camera": camera, "fx": fx}
+
+
+def still_plan(job_dir: Path, proj: dict, shot_ids: list[int], url, slot: float = 10.0) -> dict:
+    """Player plan that lays the given shots one after another (`slot` seconds each, no cross-fade,
+    no subtitles) so html → image can capture one still per shot at scene start + still_at."""
+    hv = proj.get("hv") or {}
+    cast, sets_def, dirs = hv.get("cast") or {}, hv.get("sets") or {}, hv.get("shots") or {}
+    by = {s["id"]: (i, s) for i, s in enumerate(proj["shots"])}
+    sets: dict = {}
+    scenes = []
+    for k, sid in enumerate(i for i in shot_ids if i in by):
+        i, s = by[sid]
+        sc = _plan_scene(job_dir, {**s, "html": True}, i, dirs, cast, sets_def, sets, url, studio=False)
+        sc.update(start=k * slot, end=(k + 1) * slot, still_at=2.0, camera={"preset": "static"})
+        scenes.append(sc)
+    return {"duration": len(scenes) * slot, "fps": 25, "xfade": 0, "cast": cast, "sets": sets, "scenes": scenes,
+            "cues": [], "cards": [], "watermark": "", "style": {}, "voiced": False}
+
+
 def build_plan(job_dir: Path, proj: dict, opts: dict, url) -> dict:
     """url(rel_path) → URL the browser can load (http /ws/... for the editor, file:// for the renderer)."""
     from .render import subtitle_cues
@@ -462,34 +538,16 @@ def build_plan(job_dir: Path, proj: dict, opts: dict, url) -> dict:
     if opts.get("preview"):
         total = min(total, float(opts.get("preview_seconds") or 45))
 
-    sets = {}
-    for sid, d in sets_def.items():
-        svg_rel = d.get("svg")
-        if d.get("use_svg") and svg_rel and (job_dir / svg_rel).exists():
-            sets[sid] = {"svg": (job_dir / svg_rel).read_text(encoding="utf-8"), "floor": 990, "scale": 1.15}
-        else:
-            sets[sid] = {"template": d.get("template", "room"), "params": d.get("params") or {}}
-
+    studio = bool(opts.get("studio"))
+    sets: dict = {}
     scenes = []
-    for s in proj["shots"]:
+    for i, s in enumerate(proj["shots"]):
         a, b = warp(s["start"], tl), warp(s["end"], tl)
         if b - a < 0.04:
             continue
-        d = dirs.get(str(s["id"])) or {}
-        set_id = d.get("set") if d.get("set") in sets else None
-        if d.get("set") == "image" or not set_id:
-            set_id = f"img{s['id']}"
-            img = s.get("styled") or s.get("clean") or s.get("frame")
-            sets[set_id] = {"image": url(img), "floor": 1000, "scale": 1.15}
-        actors = []
-        for ac in d.get("actors") or []:
-            if ac.get("cast") not in cast:
-                continue
-            x, depth = SLOTS.get(ac.get("slot") or "center", (0.5, 0))
-            actors.append({"cast": ac["cast"], "x": ac.get("x", x), "depth": ac.get("depth", depth), "expr": ac.get("expr", "neutral"),
-                           "action": ac.get("action", "idle"), "pose": ac.get("pose", "stand"), "arms": ac.get("arms"), "talk": []})
-        scenes.append({"id": f"s{s['id']}", "shot": s["id"], "start": round(a, 3), "end": round(b, 3), "set": set_id, "actors": actors,
-                       "camera": d.get("camera") or {"preset": "push_in"}, "fx": d.get("fx") or []})
+        sc = _plan_scene(job_dir, s, i, dirs, cast, sets_def, sets, url, studio)
+        sc.update(start=round(a, 3), end=round(b, 3))
+        scenes.append(sc)
     if not scenes:
         raise RuntimeError("Không có cảnh nào để dựng")
     scenes[0]["start"] = 0.0
@@ -499,6 +557,8 @@ def build_plan(job_dir: Path, proj: dict, opts: dict, url) -> dict:
     scenes = [s for s in scenes if s["start"] < total]
 
     # subtitles + who is talking
+    from .translate import localized
+    loc = localized(proj)
     cues = subtitle_cues(proj["segments"], tl["segments"]) if opts.get("subtitles", True) else []
     names = {cid: fold(c.get("name", "")) for cid, c in cast.items()}
     starts = [s["start"] for s in scenes]
@@ -508,7 +568,7 @@ def build_plan(job_dir: Path, proj: dict, opts: dict, url) -> dict:
         c["dialog"] = sp not in ("narrator", "mixed", "")
         if not c["dialog"]:
             continue
-        c["label"] = sp
+        c["label"] = loc.get("names", {}).get(sp) or sp
         spf = fold(sp)
         i = max(0, bisect.bisect_right(starts, c["start"]) - 1)
         for sc in scenes[i:i + 3]:
@@ -525,15 +585,20 @@ def build_plan(job_dir: Path, proj: dict, opts: dict, url) -> dict:
     cards = []
     story = (proj.get("ai") or {}).get("story") or {}
     if opts.get("cards", True) and story.get("beats"):
+        titles = loc.get("beats") or []
+        kicker = loc.get("kicker") or "PHẦN"
         for n, bt in enumerate(story["beats"]):
             t0 = 0.0 if n == 0 else warp(bt["start"], tl)
             if t0 < total - 3:
-                cards.append({"start": round(t0, 3), "end": round(t0 + 3.2, 3), "kicker": f"PHẦN {n + 1}", "title": bt.get("title", "")})
+                title = titles[n] if n < len(titles) and titles[n] else bt.get("title", "")
+                cards.append({"start": round(t0, 3), "end": round(t0 + 3.2, 3), "kicker": f"{kicker} {n + 1}", "title": title})
     return {
         "duration": round(total, 3), "fps": int(opts.get("fps") or 25), "xfade": float(opts.get("xfade", 0.5) or 0),
         "cast": cast, "sets": sets, "scenes": scenes, "cues": cues, "cards": cards,
         "watermark": (opts.get("watermark") or "").strip(),
-        "style": {"sub_size": float(opts.get("sub_size") or 0.046), "dialog_color": opts.get("dialog_color", True)},
+        "style": {"sub_size": float(opts.get("sub_size") or 0.046), "dialog_color": opts.get("dialog_color", True),
+                  # dialogue as speech bubbles next to the speaker / visual-novel box / yellow subtitle
+                  "dialog": opts.get("dialog_style") if opts.get("dialog_style") in ("bubble", "box", "sub") else "sub"},
         "voiced": voiced,
     }
 

@@ -32,6 +32,7 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "llm_model": "deepseek-v4.1-flash",
     "llm_vision": True,  # let the model look at keyframes
     "llm_auto": True,  # run AI analysis right after video analysis
+    "tr_model": "",  # model for translation (empty = llm_model, DeepSeek by default)
 }
 SECRET_KEYS = ("gemini_api_key", "openai_api_key", "llm_api_key")
 ENV_ALIASES = {"llm_api_key": ("LLM_API_KEY", "OPENCODE_API_KEY")}

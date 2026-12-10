@@ -17,11 +17,14 @@
     puppet: 'radial-gradient(circle at 50% 60%,#ffb347,#7a2e12 60%,#160b06)', oil: 'linear-gradient(135deg,#3a2414,#a8642a 50%,#e8c98a)',
     '3d': 'linear-gradient(135deg,#6ee7ff,#8b7cf6 55%,#ff8fb1)', lacquer: 'linear-gradient(135deg,#1a0d0b,#8f1d1d 50%,#d9a441)',
     custom: 'repeating-linear-gradient(135deg,#242d3d 0 8px,#1b2230 8px 16px)',
+    flat: 'linear-gradient(160deg,#8ec5e8 0 45%,#f2d49b 45% 62%,#6f9a6a 62%)', eerie: 'radial-gradient(circle at 70% 30%,#c9d6c3 0 6%,#3c5652 20%,#101a1d 75%)',
+    papercut: 'repeating-linear-gradient(170deg,#f3c38d 0 14px,#e09b62 14px 28px,#a95f3a 28px 42px)', lacquer: 'linear-gradient(135deg,#1a0d0b,#8f1d1d 50%,#d9a441)',
   };
   const PROVIDERS = [
     { id: 'local', name: 'Bộ lọc nhanh', sub: 'Miễn phí · chạy ngay trên máy · giữ nguyên bố cục', icon: 'sparkle' },
     { id: 'gemini', name: 'Gemini', sub: 'AI vẽ lại hẳn · cần API key', icon: 'brush', key: 'gemini_api_key' },
     { id: 'openai', name: 'OpenAI', sub: 'AI vẽ lại hẳn · cần API key', icon: 'brush', key: 'openai_api_key' },
+    { id: 'html', name: 'Cảnh HTML động', sub: 'AI đọc ảnh → code cảnh mới bằng HTML/SVG → chụp thành ảnh · có chuyển động', icon: 'layers', key: 'llm_api_key', soft: true },
   ];
 
   let root, side, grid, bar, initedFor = null;
@@ -40,6 +43,10 @@
       mirror: !!g.mirror,
       dedupe: g.dedupe !== false,
       use_ai_prompt: g.use_ai_prompt !== false,
+      html_ai: g.html_ai !== false,
+      html_actors: g.html_actors !== false,
+      html_per: g.html_per || 'group',
+      vision: g.vision !== false,
     };
     sel = new Set();
     pending.clear();
@@ -48,6 +55,7 @@
   App.graphicsOptions = () => {
     if (initedFor !== S.jid) initState();
     const body = { provider: G.provider, style: G.style === 'custom' ? 'custom' : G.style, use_ref: G.use_ref, mirror: G.mirror, dedupe: G.dedupe, extra_prompt: G.extra_prompt, use_ai_prompt: G.use_ai_prompt };
+    if (G.provider === 'html') Object.assign(body, { html_ai: G.html_ai, html_actors: G.html_actors, html_per: G.html_per, vision: G.vision });
     if (G.style === 'custom') body.custom_style = G.custom_style;
     return body;
   };
@@ -72,6 +80,7 @@
   function styleList() {
     const st = S.settings || {};
     if (G.provider === 'local') return Object.entries(st.local_styles || {}).map(([k, v]) => [k, v]);
+    if (G.provider === 'html') return Object.entries(st.html_styles || {}).map(([k, v]) => [k, v]).concat([['custom', 'Tự mô tả…']]);
     return Object.keys(st.ai_styles || {}).map((k) => [k, AI_NAMES[k] || k]).concat([['custom', 'Tự mô tả…']]);
   }
 
@@ -86,7 +95,7 @@
     const shots = (S.project.shots || []);
     const targets = shots.filter((s) => !s.custom && (!sel.size || sel.has(s.id)));
     const groups = new Set(targets.map((s) => s.group)).size;
-    const nImg = G.dedupe ? groups : targets.length;
+    const nImg = G.provider === 'html' && G.html_per === 'location' ? Math.min(groups, 12) : G.dedupe ? groups : targets.length;
     const custom = shots.filter((s) => s.custom).length;
     const missing = shots.filter((s) => !s.styled).length;
     const busy = App.isBusy();
@@ -97,8 +106,9 @@
         h('div', { class: 'opt-cards' }, PROVIDERS.map((p) =>
           h('button', { class: 'opt-card' + (G.provider === p.id ? ' on' : ''), onclick: () => { G.provider = p.id; renderSide(); } },
             h('span', { class: 'oc-ic' }, icon(p.icon, 18)), h('span', null, h('b', null, p.name), h('small', null, p.sub))))),
-        prov.key && !st[prov.key] ? h('div', { class: 'notice warn' }, icon('alert', 17),
-          h('div', null, `Chưa có ${prov.name} API key. `, h('a', { href: '#', onclick: (e) => { e.preventDefault(); App.openSettings(); } }, 'Mở Cài đặt'), ' để nhập.')) : null),
+        prov.key && !st[prov.key] ? h('div', { class: 'notice ' + (prov.soft ? '' : 'warn') }, icon(prov.soft ? 'info' : 'alert', 17),
+          h('div', null, prov.soft ? 'Chưa có API key AI phân tích: cảnh sẽ dựng từ bối cảnh mẫu, không có AI code. ' : `Chưa có ${prov.name} API key. `,
+            h('a', { href: '#', onclick: (e) => { e.preventDefault(); App.openSettings(); } }, 'Mở Cài đặt'), ' để nhập.')) : null),
 
       h('div', { class: 'side-group' },
         h('div', { class: 'section-title' }, 'Phong cách'),
@@ -110,7 +120,9 @@
           : null,
         G.provider !== 'local' && G.style !== 'custom' ? h('div', { class: 'hint' }, (st.ai_styles || {})[G.style] || '') : null),
 
-      G.provider !== 'local' ? h('div', { class: 'side-group' },
+      G.provider === 'html' ? htmlOptions() : null,
+
+      G.provider !== 'local' && G.provider !== 'html' ? h('div', { class: 'side-group' },
         h('div', { class: 'section-title' }, 'Tùy chọn AI'),
         toggle('Bám theo bố cục khung gốc', G.use_ref, (v) => (G.use_ref = v), 'Tắt = vẽ mới hoàn toàn chỉ từ lời kể'),
         (S.project.shots || []).some((x) => x.ai_prompt)
@@ -133,9 +145,32 @@
     side.scrollTop = keep;
   }
 
+  function htmlOptions() {
+    const shots = S.project.shots || [];
+    const read = shots.filter((x) => x.ai_prompt).length;
+    return h('div', { class: 'side-group' },
+      h('div', { class: 'section-title' }, 'Cảnh HTML'),
+      h('div', { class: 'hint' }, 'AI đọc mô tả + bảng màu của từng cảnh gốc, tự viết code SVG cho bối cảnh mới (cây đung đưa, khói bay, đèn chập chờn…), đặt nhân vật từ thư viện vào, rồi trình duyệt chụp lại thành ảnh. Khi xuất video, cảnh sẽ chuyển động.'),
+      read < shots.length ? h('div', { class: 'notice' }, icon('info', 17), h('div', null, `AI mới đọc ${read}/${shots.length} cảnh. Chạy “AI phân tích → Mô tả từng cảnh” ở bước Dữ liệu để cảnh mới sát nội dung gốc hơn.`)) : null,
+      toggle('AI code lại bối cảnh', G.html_ai, (v) => { G.html_ai = v; renderSide(); }, 'Tắt = dựng nhanh từ bối cảnh mẫu, không gọi AI'),
+      G.html_ai ? field('Mỗi hình mới cho', seg([{ value: 'group', label: 'Từng nhóm cảnh' }, { value: 'location', label: 'Từng địa điểm' }], G.html_per, (v) => { G.html_per = v; renderSide(); }, 'block'),
+        G.html_per === 'group' ? 'Sát từng cảnh gốc nhất, gọi AI nhiều hơn' : 'Nhanh, các cảnh cùng nơi dùng chung một bối cảnh') : null,
+      G.html_ai ? toggle('AI xem khung gốc', G.vision, (v) => (G.vision = v), 'Chỉ dùng khi model nhận ảnh; DeepSeek dùng mô tả + bảng màu') : null,
+      toggle('Có nhân vật', G.html_actors, (v) => (G.html_actors = v), 'Nhân vật vẽ từ thư viện, giữ nguyên ngoại hình ở mọi cảnh'),
+      field('Yêu cầu thêm', h('textarea', { class: 'textarea', rows: 2, placeholder: 'vd: nhà tranh vách đất, trăng tròn, nhiều đom đóm', value: G.extra_prompt, oninput: (e) => (G.extra_prompt = e.target.value) })),
+      h('a', { class: 'btn sm ghost', href: '/hv/?job=' + encodeURIComponent(S.jid), target: '_blank', rel: 'noopener' }, icon('external', 14), 'Sửa nhân vật / bối cảnh trong Cảnh HTML'));
+  }
+
   async function run(extra, nImg) {
     const body = { ...App.graphicsOptions(), ...extra };
-    if (G.provider !== 'local') {
+    if (G.provider === 'html') {
+      if (G.style === 'custom' && !G.custom_style.trim()) { toast('Hãy mô tả phong cách bạn muốn.', 'err'); return; }
+      const ai = G.html_ai && (S.settings || {}).llm_api_key;
+      if (ai) {
+        const ok = await confirmDialog('Dựng cảnh HTML bằng AI?', `AI (${(S.settings || {}).llm_model || 'DeepSeek'}) sẽ code khoảng ${nImg} bối cảnh SVG, tính vào hạn mức API của bạn. Ảnh được chụp ngay trên máy bằng Chrome/Edge.`, { ok: 'Bắt đầu' });
+        if (!ok) return;
+      }
+    } else if (G.provider !== 'local') {
       if (G.style === 'custom' && !G.custom_style.trim()) { toast('Hãy mô tả phong cách bạn muốn.', 'err'); return; }
       const name = PROVIDERS.find((p) => p.id === G.provider).name;
       const ok = await confirmDialog(`Vẽ bằng ${name}?`, `Sẽ gửi khoảng ${nImg} yêu cầu tạo ảnh tới ${name} và tính phí theo tài khoản API của bạn. Khung hình${G.use_ref ? '' : ' không'} được gửi kèm làm tham chiếu.`, { ok: 'Bắt đầu vẽ' });
@@ -198,7 +233,7 @@
     return h('div', { class: 'shot-card' + (sel.has(s.id) ? ' sel' : ''), onclick: () => (sel.size ? togglePick(s.id) : lightbox(s.id)) },
       h('div', { class: 'shot-img' },
         h('img', { src: useNew ? App.shotImg(s, true) : App.origImg(s, true), loading: 'lazy', alt: '' }),
-        s.styled && show === 'new' ? h('span', { class: 'badge tag ' + (s.custom ? 'violet' : 'ok') }, s.custom ? 'Ảnh riêng' : 'Mới') : null,
+        s.styled && show === 'new' ? h('span', { class: 'badge tag ' + (s.custom ? 'violet' : 'ok') }, s.custom ? 'Ảnh riêng' : s.html ? 'HTML động' : 'Mới') : null,
         h('span', { class: 'pick', onclick: (e) => { e.stopPropagation(); togglePick(s.id); }, title: 'Chọn cảnh này' }, icon('check', 14)),
         h('span', { class: 'n' }, '#' + (i + 1)),
         h('span', { class: 't' }, fmtTime(s.start) + ' · ' + (s.end - s.start).toFixed(1) + 's'),

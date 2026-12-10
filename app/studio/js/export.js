@@ -64,7 +64,8 @@
       const f = (ic, name, sub, rel, dl) => h('div', { class: 'file-row' }, h('span', { class: 'f-ic' }, icon(ic, 17)),
         h('div', { class: 'grow' }, h('b', { style: 'font-weight:560' }, name), h('div', { class: 'hint' }, sub)),
         h('a', { class: 'btn sm', href: api.ws(S.jid, rel, r.output.v || 0), download: dl }, icon('download', 15), 'Tải về'));
-      const base = ((S.project.meta || {}).video_id || 'video') + '-remake';
+      const vid = (S.project.meta || {}).video_id;
+      const base = vid ? vid + '-remake' : 'truyen-' + S.jid.replace(/^txt/, '').slice(0, 8);
       add(stage, h('div', { class: 'card' }, h('div', { class: 'card-head' }, h('h3', null, 'Tệp đã xuất')), h('div', { class: 'file-list' },
         f('film', 'Video hoàn chỉnh (.mp4)', `${r.output.width}×${r.output.height} · ${fmtTime(r.output.duration)}`, r.output.file, base + '.mp4'),
         f('subtitle', 'Phụ đề (.srt)', 'Dùng để tải lên YouTube làm phụ đề rời', 'output/subtitles.srt', base + '.srt'),
@@ -86,6 +87,8 @@
     const unstyled = (p.shots || []).filter((s) => !s.styled).length;
     if (unstyled) notes.push(h('div', { class: 'notice' }, icon('info', 17), h('div', null, `${unstyled} cảnh vẫn dùng khung hình gốc (đã xóa chữ). `, h('a', { href: '#', onclick: (e) => { e.preventDefault(); App.go(S.jid, 'graphics'); } }, 'Vẽ lại'))));
 
+    const nHtml = (p.shots || []).filter((x) => x.html).length;
+    const engine = r.engine === 'html' ? 'html' : 'image';
     const summary = [
       ['Phụ đề', r.subtitles !== false ? 'Bật' : 'Tắt'], ['Watermark', (r.watermark || '').trim() || 'Không'],
       ['Nhạc nền', r.bgm ? `${r.bgm_name || 'Có'} · ${Math.round((+r.bgm_volume || 0) * 100)}%` : 'Không'],
@@ -99,6 +102,14 @@
         h('div', { class: 'card-body col', style: 'gap:14px' },
           field('Độ phân giải', seg([{ value: '1080', label: '1080p' }, { value: '720', label: '720p' }], String(r.resolution), (v) => set('resolution', v), 'block')),
           field('Khung hình / giây', seg([{ value: 24, label: '24' }, { value: 25, label: '25' }, { value: 30, label: '30' }], +r.fps, (v) => set('fps', +v), 'block')),
+          field('Kiểu dựng', seg([{ value: 'image', label: 'Ảnh + Ken Burns' }, { value: 'html', label: 'Cảnh HTML động' }], engine, async (v) => { await set('engine', v); renderSide(); }, 'block'),
+            engine === 'html'
+              ? (nHtml ? `${nHtml} cảnh HTML chuyển động (bối cảnh, nhân vật, máy quay); cảnh khác dùng ảnh. Chrome/Edge chụp từng khung hình.` : 'Chưa có cảnh nào làm bằng “Cảnh HTML động” ở bước Đồ họa — mọi cảnh sẽ dùng ảnh.')
+              : (nHtml ? `${nHtml} cảnh HTML sẽ thành ảnh tĩnh. Chọn “Cảnh HTML động” để giữ chuyển động.` : 'Ảnh tĩnh, phóng/lia nhẹ từng cảnh.')),
+          engine === 'html' ? field('Lời thoại hiện thành', seg([{ value: 'bubble', label: 'Bong bóng' }, { value: 'box', label: 'Khung thoại' }, { value: 'sub', label: 'Phụ đề' }],
+            r.dialog_style || 'sub', async (v) => { await set('dialog_style', v); renderSide(); }, 'block'),
+            (r.dialog_style || 'sub') === 'bubble' ? 'Bong bóng chữ cạnh nhân vật đang nói, đuôi chỉ vào người nói; người nói không có trong cảnh thì hiện khung thoại.'
+              : (r.dialog_style || 'sub') === 'box' ? 'Khung thoại có tên người nói ở cuối màn hình, kiểu visual novel.' : 'Phụ đề màu vàng kèm tên người nói.') : null,
           field('Bộ mã hóa', h('select', { class: 'select', onchange: (e) => set('encoder', e.target.value) },
             [['libx264', 'CPU (libx264) — chạy được trên mọi máy'], ['h264_nvenc', 'GPU NVIDIA (NVENC) — nhanh hơn']].map(([v, l]) => h('option', { value: v, selected: (r.encoder || 'libx264') === v }, l)))),
           h('div', { class: 'divider' }),
@@ -128,6 +139,8 @@
   async function start(preview) {
     const r = cfg(), body = {};
     Object.keys(RDEF).forEach((k) => (body[k] = r[k]));
+    body.engine = r.engine === 'html' ? 'html' : 'image';
+    body.studio = true; // HTML engine: shots not remade as HTML scenes keep their picture
     if (preview) { body.preview = true; body.preview_seconds = 45; }
     const ok = await App.runTask(() => api.post(J() + '/render', body));
     if (ok) { which = preview ? 'preview' : 'output'; render(); }

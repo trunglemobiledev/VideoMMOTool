@@ -1,6 +1,6 @@
 ---
 name: video-remake-truyen-dan-gian
-description: Công thức sản xuất và remake video "truyện kể dân gian/tâm linh" dạng hoạt hình 2D + giọng kể (kiểu kênh truyện audio 20–25 phút), kèm quy trình dùng tool VideoMMO Studio (nhập link YouTube → tách transcript/cảnh/khung hình → làm lại đồ họa → lồng tiếng OmniVoice → xuất video). Dùng khi người dùng muốn phân tích một video truyện kể, lên kịch bản/storyboard cùng thể loại, viết prompt vẽ lại cảnh, chọn giọng OmniVoice, hoặc vận hành tool trong thư mục này.
+description: Công thức sản xuất và remake video "truyện kể dân gian/tâm linh" dạng hoạt hình 2D + giọng kể (kiểu kênh truyện audio 20–25 phút), kèm quy trình dùng tool VideoMMO Studio (nhập link YouTube → tách transcript/cảnh/khung hình → làm lại đồ họa → lồng tiếng OmniVoice → xuất video; hoặc dán truyện chữ → video thành phẩm có bong bóng thoại; dịch sang tiếng Thái). Dùng khi người dùng muốn phân tích một video truyện kể, viết truyện/kịch bản/storyboard cùng thể loại, viết prompt vẽ lại cảnh, chọn giọng OmniVoice, hoặc vận hành tool trong thư mục này. Sửa/thêm tính năng cho chính tool thì dùng skill videommo-app-dev.
 ---
 
 # Video truyện kể dân gian — công thức & quy trình remake
@@ -69,6 +69,36 @@ Chạy: `./run.ps1` rồi mở http://127.0.0.1:8780
    - **Dàn tự động** theo từ khóa (miễn phí), hoặc **AI dàn cảnh** (cần đã chạy Phân tích AI; AI xem khung gốc + lời kể).
    - Lồng tiếng đủ trước khi xuất, vì cảnh tự co giãn theo giọng mới.
    - Xuất: xem trước 45 s trước, rồi xuất đầy đủ. Hoặc đặt *Engine xuất = HTML* để nút xuất ở Studio dùng cảnh HTML.
+
+### 2b. Truyện chữ → video thành phẩm
+
+Ở trang chủ, chọn tab **Từ truyện chữ**, dán truyện hoặc mở file `.txt`, rồi bấm **Dựng video**.
+
+Tool tự làm các bước sau:
+1. AI đọc truyện.
+2. Chia cảnh, mỗi cảnh 1–3 câu.
+3. Gán người nói cho từng câu thoại.
+4. Vẽ bối cảnh HTML có chuyển động, đặt nhân vật vào cảnh.
+5. Lồng tiếng.
+6. Xuất MP4.
+
+- **Viết truyện để tool nhận đúng lời thoại**:
+  - thoại đặt trong ngoặc kép `“…”` hoặc ở đầu dòng có gạch ngang `- …`;
+  - ghi tên người nói ngay trước hoặc sau câu, ví dụ `- Con về đi. - Bà nói.`;
+  - mỗi đoạn văn một ý.
+- **Giọng đọc**, chọn một trong ba chế độ:
+  - *Đọc lời kể, thoại hiện chữ* (mặc định): kiểu truyện tranh động;
+  - *Đọc tất cả*;
+  - *Không đọc, chỉ chữ*: chữ hiện theo tốc độ đọc khoảng 15 ký tự/giây, mỗi khung phụ đề hiện tối đa 7 giây.
+
+  Có thể đổi chế độ sau khi dựng, ở mục **Giọng đọc → Lời thoại**.
+- **Lời thoại hiện thành** (đổi lại được ở Xuất video):
+  - *bong bóng* cạnh nhân vật, đuôi chỉ vào người nói;
+  - *khung thoại* có tên, kiểu visual novel;
+  - *phụ đề vàng*.
+- Truyện tiếng Việt có thể chọn **Dịch sang tiếng Thái (AI DeepSeek)** ngay khi tạo. Truyện viết sẵn bằng tiếng Thái hoặc tiếng Anh thì giữ nguyên ngôn ngữ. Chữ Thái được vẽ bằng Chrome nên không lỗi font.
+- Chưa có API key thì tool vẫn dựng được video, nhưng chia cảnh theo đoạn văn và dùng bối cảnh mẫu. Có key DeepSeek thì AI tự viết code bối cảnh theo từng địa điểm và giờ trong ngày.
+- Thời lượng ước tính: khoảng 1 phút video cho mỗi 700–900 ký tự truyện.
 
 ## 3. Prompt vẽ lại cảnh
 

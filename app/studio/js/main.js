@@ -17,7 +17,7 @@
     { id: 'export', label: 'Xuất video', icon: 'export', tip: 'Dựng và tải video' },
   ];
   App.STEPS = STEPS;
-  App.TASK_NAMES = { analyze: 'Tải & phân tích', shots: 'Dò lại cảnh', ai: 'AI phân tích truyện', restyle: 'Vẽ lại hình', preview: 'Đọc thử giọng', voice: 'Lồng tiếng', render: 'Dựng video' };
+  App.TASK_NAMES = { text: 'Dựng video từ truyện', analyze: 'Tải & phân tích', shots: 'Dò lại cảnh', ai: 'AI phân tích truyện', restyle: 'Vẽ lại hình', translate: 'AI dịch video', hv: 'Dàn cảnh HTML', preview: 'Đọc thử giọng', voice: 'Lồng tiếng', render: 'Dựng video' };
   App.STAGES = { new: ['Đang chuẩn bị', ''], downloaded: ['Đã tải', ''], analyzed: ['Đã phân tích', 'accent'], voiced: ['Đã lồng tiếng', 'teal'], rendered: ['Đã xuất video', 'ok'] };
 
   // ---------------------------------------------------------------- events
@@ -40,7 +40,8 @@
     const hash = jid ? `#/p/${encodeURIComponent(jid)}/${view || 'data'}` : '#/';
     if (location.hash === hash) route(); else location.hash = hash;
   };
-  App.analyzed = () => !!(S.project && (S.project.shots || []).length);
+  App.analyzed = () => !!(S.project && (S.project.shots || []).length && S.project.stage !== 'new');
+  App.isText = () => !!(S.project && S.project.kind === 'text');
 
   let routing = 0;
   async function route() {

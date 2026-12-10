@@ -51,6 +51,30 @@ def normalize_vi(text: str) -> str:
     return re.sub(r"\s+", " ", t).strip()
 
 
+PERCENT = {"th": " เปอร์เซ็นต์", "en": " percent"}
+
+
+def normalize(text: str, lang: str = "vi") -> str:
+    """Text → what OmniVoice reads, for the language of the new video."""
+    if (lang or "vi") == "vi":
+        return normalize_vi(text)
+    t = html.unescape(text or "")
+    t = re.sub(r"\[[^\]]{1,30}\]", lambda m: m.group(0) if m.group(0).lower() in NONVERBAL else " ", t)
+    t = t.replace(">>", " ").replace("“", "").replace("”", "").replace('"', "")
+    t = re.sub(r"(\d+)\s*%", lambda m: m.group(1) + PERCENT.get(lang, " %"), t)
+    t = re.sub(r"(?<=\d)[.,](?=\d{3}\b)", "", t)  # 1,000,000
+
+    def num(m):
+        try:
+            from num2words import num2words
+            return " " + num2words(int(m.group(0)), lang=lang) + " "
+        except Exception:  # noqa: BLE001 - unsupported language: OmniVoice reads the digits
+            return m.group(0)
+
+    t = re.sub(r"\d+", num, t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
 # ------------------------------------------------------------ engines
 class LocalEngine:
     _inst: "LocalEngine | None" = None
@@ -185,11 +209,20 @@ def to_ref_wav(src: Path, dst: Path, max_sec: float = 15.0) -> float:
 
 # ------------------------------------------------------------ timeline
 def build_timeline(segments: list[dict], duration: float, timing: str = "natural",
-                   pause_scale: float = 1.0) -> dict:
+                   pause_scale: float = 1.0, lang: str = "vi", read_unvoiced: bool = False) -> dict:
     """Place every voiced segment on a new timeline and return anchor pairs so the
     picture track can be warped to stay in sync (np.interp(orig_t, orig, new))."""
+    def voiced(s):
+        return not s.get("mute") and s.get("tts") and s["tts"].get("dur")
+
+    def length(s):  # text-only lines ("mute": shown as captions / speech bubbles) hold for their reading time
+        if voiced(s):
+            return s["tts"]["dur"]
+        from .storyboard import read_secs
+        return read_secs(s.get("text") or "", s.get("kind") or "narr", lang)
+
     active = [s for s in sorted(segments, key=lambda s: s["start"])
-              if (s.get("text") or "").strip() and s.get("tts") and s["tts"].get("dur")]
+              if (s.get("text") or "").strip() and (voiced(s) or s.get("mute") or read_unvoiced)]
     orig, new = [0.0], [0.0]
     t_new, prev_end = 0.0, 0.0
     placed = []
@@ -203,7 +236,7 @@ def build_timeline(segments: list[dict], duration: float, timing: str = "natural
         else:
             g = min(max(gap * pause_scale, 0.15), 3.0)
         start = t_new + g
-        dur = s["tts"]["dur"]
+        dur = length(s)
         o_end = max(s["end"], o_start + 0.05)
         orig += [o_start, o_end]
         new += [start, start + dur]
@@ -224,7 +257,10 @@ def mix_narration(job_dir: Path, segments: list[dict], tl: dict, out: Path) -> N
     buf = np.zeros(int(tl["total"] * SR) + SR, dtype=np.float32)
     by_id = {s["id"]: s for s in segments}
     for p in tl["segments"]:
-        f = job_dir / by_id[p["id"]]["tts"]["file"]
+        s = by_id[p["id"]]
+        if s.get("mute") or not (s.get("tts") or {}).get("file") or not (job_dir / s["tts"]["file"]).exists():
+            continue  # text-only line (or not read yet): silence while it is on screen
+        f = job_dir / s["tts"]["file"]
         a, sr = sf.read(str(f), dtype="float32")
         i = int(p["start"] * SR)
         buf[i:i + len(a)] += a[: max(0, len(buf) - i)]

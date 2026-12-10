@@ -32,6 +32,7 @@
       h('div', { class: 'full' }, field('Base URL', inp('llm_base_url', 'https://opencode.ai/inference/go/openai/v1'), 'Bất kỳ dịch vụ chat nào tương thích OpenAI.')),
       sw('llm_auto', 'Tự chạy sau khi phân tích video', 'Tóm tắt truyện, sửa lỗi lời kể, viết mô tả cảnh'),
       sw('llm_vision', 'Cho AI xem khung hình', 'Mô tả cảnh sát hình hơn, tốn thêm token'),
+      h('div', { class: 'full' }, field('Model dịch (Thái / Anh)', inp('tr_model', 'để trống = dùng model ở trên (DeepSeek)'), 'Dịch lời kể, tên nhân vật, chương và bộ đăng YouTube. Dùng cùng API key và Base URL.')),
       h('div', { class: 'full row' }, testBtn, testOut),
 
       h('div', { class: 'settings-sec' }, h('div', { class: 'section-title' }, App.ui.icon('mic', 15), 'Giọng đọc OmniVoice')),

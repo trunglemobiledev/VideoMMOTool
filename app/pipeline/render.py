@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import bisect
 import math
+import re
 import subprocess
+import unicodedata
 from pathlib import Path
 
 import cv2
@@ -73,10 +75,38 @@ def text_overlay(text: str, W: int, H: int, size: int, *, pos: str = "bottom", c
     return Overlay(rgba, x, y)
 
 
+COMPLEX = re.compile(r"[฀-໿က-႟ក-៿ऀ-෿]")  # Thai, Lao, Myanmar, Khmer, Indic
+THAI_LEAD = set("เแโใไ")
+THAI_FOLLOW = set("ะาำๅๆ")
+
+
+def vlen(text: str) -> int:
+    """Visible length: combining marks (Thai vowels above/below, tone marks) take no width."""
+    return sum(1 for c in text if not unicodedata.combining(c) and unicodedata.category(c) != "Mn")
+
+
+def _split_long(word: str, max_chars: int) -> list[str]:
+    """Break a token with no spaces (Thai writes words together) at a position that does not
+    separate a consonant from its vowel/tone marks."""
+    out, cur = [], ""
+    for i, c in enumerate(word):
+        prev = word[i - 1] if i else ""
+        ok = (cur and unicodedata.category(c) != "Mn" and c not in THAI_FOLLOW and prev not in THAI_LEAD)
+        if ok and vlen(cur) >= max_chars:
+            out.append(cur)
+            cur = ""
+        cur += c
+    if cur:
+        out.append(cur)
+    return out
+
+
 def wrap(text: str, max_chars: int) -> list[str]:
-    words, lines, cur = text.split(), [], ""
+    words, lines, cur = [], [], ""
+    for w in text.split():
+        words += _split_long(w, max_chars) if vlen(w) > max_chars else [w]
     for w in words:
-        if cur and len(cur) + 1 + len(w) > max_chars:
+        if cur and vlen(cur) + 1 + vlen(w) > max_chars:
             lines.append(cur)
             cur = w
         else:
@@ -84,6 +114,18 @@ def wrap(text: str, max_chars: int) -> list[str]:
     if cur:
         lines.append(cur)
     return lines or [""]
+
+
+def needs_html_text(texts) -> bool:
+    """True when some text needs complex shaping that Pillow cannot do without libraqm
+    (Thai marks would overlap) → subtitles are drawn by Chrome instead (html → image)."""
+    try:
+        from PIL import features
+        if features.check("raqm"):
+            return False
+    except Exception:  # noqa: BLE001
+        pass
+    return any(COMPLEX.search(t or "") for t in texts)
 
 
 def subtitle_cues(segments: list[dict], placed: list[dict], max_chars: int = 42) -> list[dict]:
@@ -111,8 +153,18 @@ def _mmss(t: float) -> str:
 
 
 def publish_kit(proj: dict, tl: dict) -> str:
-    """Titles, description, chapters re-timed to the new video, tags (from the AI analysis)."""
-    story = (proj.get("ai") or {}).get("story") or {}
+    """Titles, description, chapters re-timed to the new video, tags (from the AI analysis;
+    the translated kit when the video was translated)."""
+    from .translate import localized
+    story = dict((proj.get("ai") or {}).get("story") or {})
+    loc = localized(proj)
+    if loc:
+        for k in ("title_ideas", "description", "tags"):
+            if loc.get(k):
+                story[k] = loc[k]
+        titles = loc.get("beats") or []
+        story["beats"] = [{**b, "title": titles[i] if i < len(titles) and titles[i] else b.get("title")}
+                          for i, b in enumerate(story.get("beats") or [])]
     marks = [(b["start"], b["title"]) for b in story.get("beats", []) if b.get("title")]
     if not marks:
         marks = [(c["start"], c["title"]) for c in proj.get("meta", {}).get("chapters") or []]
@@ -131,6 +183,19 @@ def publish_kit(proj: dict, tl: dict) -> str:
     if story.get("tags"):
         out += ["# TAGS", ", ".join(story["tags"])]
     return "\n".join(out).strip() + "\n"
+
+
+def _cue_color(c: dict, opts: dict) -> tuple:
+    spk = c.get("speaker") or "narrator"
+    dialog = opts.get("dialog_color", True) and spk not in ("narrator", "mixed", "")
+    return (255, 214, 90, 1.0) if dialog else (255, 255, 255, 1.0)
+
+
+def _png_overlay(path: Path) -> Overlay:
+    """Overlay from a PNG made by html_scene.text_pngs (position encoded in the file name)."""
+    rgba = np.array(Image.open(path).convert("RGBA"))
+    x, y = (int(v) for v in path.stem.split("_")[-2:])
+    return Overlay(rgba, x, y)
 
 
 # ------------------------------------------------------------ picture track
@@ -219,10 +284,21 @@ def render(job_dir: Path, proj: dict, opts: dict, ctx: TaskCtx) -> dict:
     # overlays
     sub_size = int(H * float(opts.get("sub_size", 0.048)))
     cues = subtitle_cues(segments, tl["segments"]) if opts.get("subtitles", True) else []
+    if preview:
+        cues = [c for c in cues if c["start"] < total]
     cue_starts = [c["start"] for c in cues]
+    wm_text = (opts.get("watermark") or "").strip()
+    html_subs: list[Path] | None = None
+    if needs_html_text([c["text"] for c in cues] + [wm_text]):
+        from .html_scene import text_pngs
+        ctx.log(f"Phụ đề chữ {'Thái' if any(COMPLEX.search(c['text']) for c in cues) else 'phức tạp'} → vẽ chữ bằng Chrome")
+        items = [(c["text"], _cue_color(c, opts), sub_size, "bottom") for c in cues]
+        if wm_text:
+            items.append((wm_text, (255, 255, 255, 0.75), int(H * 0.03), "top-right"))
+        html_subs = text_pngs(items, W, H, out_dir / "subs_tmp")
     wm = None
-    if (opts.get("watermark") or "").strip():
-        wm = text_overlay(opts["watermark"].strip(), W, H, int(H * 0.03), pos="top-right", alpha=190, max_chars=60)
+    if wm_text:
+        wm = _png_overlay(html_subs[-1]) if html_subs else text_overlay(wm_text, W, H, int(H * 0.03), pos="top-right", alpha=190, max_chars=60)
     (out_dir / "subtitles.srt").write_text(to_srt(cues), encoding="utf-8")
     script = "\n".join(s["text"] for s in segments if (s.get("text") or "").strip())
     (out_dir / "script.txt").write_text(script, encoding="utf-8")
@@ -314,10 +390,10 @@ def render(job_dir: Path, proj: dict, opts: dict, ctx: TaskCtx) -> dict:
                     ci = bisect.bisect_right(cue_starts, t) - 1
                     if ci >= 0 and t < cues[ci]["end"]:
                         if not cue_cache or cue_cache[0] != ci:
-                            spk = cues[ci].get("speaker") or "narrator"
-                            dialog = opts.get("dialog_color", True) and spk not in ("narrator", "mixed", "")
-                            cue_cache = (ci, text_overlay(cues[ci]["text"], W, H, sub_size,
-                                                          color=(255, 214, 90) if dialog else (255, 255, 255)))
+                            if html_subs:
+                                cue_cache = (ci, _png_overlay(html_subs[ci]))
+                            else:
+                                cue_cache = (ci, text_overlay(cues[ci]["text"], W, H, sub_size, color=_cue_color(cues[ci], opts)[:3]))
                         cue_cache[1].apply(frame)
                 if wm:
                     wm.apply(frame)
@@ -329,6 +405,9 @@ def render(job_dir: Path, proj: dict, opts: dict, ctx: TaskCtx) -> dict:
         except BaseException:
             proc.kill()
             raise
+    if html_subs:
+        import shutil
+        shutil.rmtree(out_dir / "subs_tmp", ignore_errors=True)
     if rc != 0:
         raise RuntimeError("ffmpeg lỗi: " + log_path.read_text(encoding="utf-8", errors="replace")[-1500:])
     dur = probe_duration(out)

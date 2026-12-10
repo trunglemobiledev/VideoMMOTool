@@ -30,9 +30,9 @@ STUDIO = Path(__file__).parent / "studio"
 MIN_SHOT = 0.3  # seconds, on the original timeline
 MOTIONS = ("in", "right", "out", "left", "still")
 RENDER_KEYS = ("resolution", "fps", "kenburns", "xfade", "subtitles", "sub_size", "watermark",
-               "bgm_volume", "ducking", "encoder")
-STYLED_KEYS = ("styled", "styled_thumb", "custom", "prompt")
-BLOCKING_TASKS = ("analyze", "shots", "restyle")
+               "bgm_volume", "ducking", "encoder", "engine", "dialog_style")
+STYLED_KEYS = ("styled", "styled_thumb", "custom", "prompt", "html")
+BLOCKING_TASKS = ("analyze", "shots", "restyle", "translate", "text")
 
 # jid -> {"undo": [shots], "redo": [shots], "stamp": float}
 _HIST: dict[str, dict] = {}
@@ -360,6 +360,10 @@ def use_image(jid: str, sid: int, body: dict = Body(...)):
 def render_config(jid: str, body: dict = Body(...)):
     job = _job(jid)
     patch = {k: body[k] for k in RENDER_KEYS if k in body}
+    if "engine" in patch and patch["engine"] not in ("image", "html"):
+        raise HTTPException(400, "engine?")
+    if "dialog_style" in patch and patch["dialog_style"] not in ("bubble", "box", "sub"):
+        raise HTTPException(400, "dialog_style?")
     return job.mutate(lambda p: (p.setdefault("render", {}).update(patch), p["render"])[1])
 
 
@@ -378,13 +382,15 @@ def voice_status(jid: str):
         tts = s.get("tts") or {}
         if not text:
             status[s["id"]] = "skip"
+        elif s.get("mute"):
+            status[s["id"]] = "mute"  # text only: speech bubble / caption, not read aloud
         elif not tts.get("file") or not job.p(tts["file"]).exists():
             status[s["id"]] = "missing"
         else:
             target = round(s["end"] - s["start"], 2) if timing == "match" else None
-            h = hashlib.sha1(f"{sig}|{vc.normalize_vi(text)}|{target}".encode()).hexdigest()[:16]
+            h = hashlib.sha1(f"{sig}|{vc.normalize(text, v.get('language') or 'vi')}|{target}".encode()).hexdigest()[:16]
             status[s["id"]] = "ok" if tts.get("hash") == h else "stale"
-    counts = {k: sum(1 for x in status.values() if x == k) for k in ("ok", "stale", "missing", "skip")}
+    counts = {k: sum(1 for x in status.values() if x == k) for k in ("ok", "stale", "missing", "skip", "mute")}
     return {"status": status, "counts": counts}
 
 

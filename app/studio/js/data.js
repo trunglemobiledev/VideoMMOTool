@@ -7,7 +7,7 @@
   const add = App.ui.add;
   const S = App.state;
 
-  let root, tab = 'shots', wasAnalyzed = false;
+  let root, tab = 'shots', wasAnalyzed = false, trPick = null;
 
   /** Before/after slider used by the data and graphics views. */
   App.compare = (aUrl, bUrl, aLabel, bLabel) => {
@@ -38,25 +38,28 @@
     const t = S.task;
     const p = S.project || {};
     const box = h('div', { class: 'stage-wait' });
+    const txt = p.kind === 'text';
     if (t && t.state === 'running') {
-      add(box, 
+      add(box,
         h('span', { class: 'spinner lg' }),
-        h('h2', null, 'Đang tải và phân tích video…'),
+        h('h2', null, txt ? 'Đang dựng video từ truyện…' : 'Đang tải và phân tích video…'),
         h('p', { class: 'muted', id: 'wait-msg' }, t.message || 'Đang bắt đầu…'),
         h('div', { class: 'progress' }, h('i', { id: 'wait-bar', style: { width: t.progress * 100 + '%' } })),
-        h('div', { class: 'stage-steps' }, ['Tải video', 'Tách lời kể', 'Dò cảnh', 'Làm sạch khung hình'].map((x) => h('span', { class: 'badge' }, x))),
-        h('p', { class: 'hint' }, 'Video 20 phút thường mất vài phút. Bạn có thể để tab này mở, tiến độ được lưu ở máy chủ.'),
+        h('div', { class: 'stage-steps' }, (txt ? ['AI đọc truyện', 'Chia cảnh & lời thoại', 'Vẽ cảnh HTML', 'Lồng tiếng', 'Xuất video']
+          : ['Tải video', 'Tách lời kể', 'Dò cảnh', 'Làm sạch khung hình']).map((x) => h('span', { class: 'badge' }, x))),
+        h('p', { class: 'hint' }, txt ? 'Truyện 20 phút thường mất 10–30 phút (lâu nhất là lồng tiếng và xuất video). Bạn có thể để tab này mở, tiến độ được lưu ở máy chủ.'
+          : 'Video 20 phút thường mất vài phút. Bạn có thể để tab này mở, tiến độ được lưu ở máy chủ.'),
         h('button', { class: 'btn', onclick: App.cancelTask }, icon('x', 16), 'Hủy'));
     } else {
       const err = t && t.state === 'error';
       add(box, 
         h('div', { class: 'empty-ic', style: 'width:60px;height:60px;border-radius:18px;display:grid;place-items:center;background:var(--bg-3);color:' + (err ? 'var(--red)' : 'var(--tx-3)') }, icon(err ? 'alert' : 'video', 28)),
-        h('h2', null, err ? 'Phân tích chưa thành công' : 'Video chưa được phân tích xong'),
+        h('h2', null, err ? (txt ? 'Dựng video từ truyện chưa thành công' : 'Phân tích chưa thành công') : (txt ? 'Truyện chưa được dựng xong' : 'Video chưa được phân tích xong')),
         err ? h('div', { class: 'notice err', style: 'text-align:left;width:100%' }, icon('alert', 17), h('div', { style: 'word-break:break-word' }, t.error)) :
           h('p', { class: 'muted' }, 'Tác vụ trước đó đã dừng (hủy hoặc máy chủ khởi động lại). Bấm để chạy lại.'),
         h('div', { class: 'row' },
           h('button', { class: 'btn primary', onclick: () => App.runTask(() => api.post(api.J(S.jid) + '/analyze', { redownload: !(p.source && p.source.video) })).then((ok) => ok && render()) }, icon('refresh', 16), 'Thử lại'),
-          h('a', { class: 'btn ghost', href: p.url, target: '_blank', rel: 'noopener' }, icon('external', 16), 'Mở video gốc')));
+          txt ? null : h('a', { class: 'btn ghost', href: p.url, target: '_blank', rel: 'noopener' }, icon('external', 16), 'Mở video gốc')));
     }
     return h('div', { class: 'page' }, box);
   }
@@ -65,7 +68,7 @@
   function renderData() {
     const p = S.project, m = p.meta || {}, an = p.analysis || {}, st = an.stats || {};
     const shots = p.shots || [], segs = p.segments || [];
-    const src = { 'youtube-manual': 'Phụ đề YouTube', 'youtube-auto': 'Phụ đề tự động', whisper: 'Whisper' }[p.transcript_source] || p.transcript_source || '—';
+    const src = { 'youtube-manual': 'Phụ đề YouTube', 'youtube-auto': 'Phụ đề tự động', whisper: 'Whisper', text: 'Truyện chữ' }[p.transcript_source] || p.transcript_source || '—';
     const words = segs.reduce((n, s) => n + (s.text || '').split(/\s+/).filter(Boolean).length, 0);
     const avg = shots.length ? (shots[shots.length - 1].end - shots[0].start) / shots.length : 0;
 
@@ -80,7 +83,7 @@
     const tabBar = h('div', { class: 'tabs' }, tabs.map(([id, label, ic, n]) =>
       h('button', { class: tab === id ? 'on' : '', onclick: () => { tab = id; render(); } }, icon(ic, 16), label, n != null ? h('span', { class: 'count' }, n) : null)));
     const body = h('div', { style: 'padding-top:16px' });
-    if (tab === 'ai') add(body, aiTab(p));
+    if (tab === 'ai') add(body, trCard(p), aiTab(p));
     else if (tab === 'shots') add(body, shotsTab(shots));
     else if (tab === 'script') add(body, scriptTab(segs));
     else if (tab === 'chapters') add(body, chaptersTab(m.chapters || []));
@@ -97,7 +100,8 @@
             m.view_count != null ? h('span', null, icon('eye', 14), fmtNum(m.view_count) + ' lượt xem') : null,
             m.upload_date ? h('span', null, fmtUploadDate(m.upload_date)) : null,
             m.width ? h('span', null, `${m.width}×${m.height}`) : null,
-            h('a', { href: m.webpage_url || p.url, target: '_blank', rel: 'noopener' }, icon('external', 14), ' Xem trên YouTube')),
+            p.kind === 'text' ? h('span', null, icon('subtitle', 14), segs.filter((g) => g.kind === 'dialog').length + ' lời thoại')
+              : h('a', { href: m.webpage_url || p.url, target: '_blank', rel: 'noopener' }, icon('external', 14), ' Xem trên YouTube')),
           h('div', { class: 'stats' },
             stat(shots.length, 'cảnh'),
             stat(avg.toFixed(1) + ' s', 'trung bình / cảnh'),
@@ -115,9 +119,11 @@
   function shotsTab(shots) {
     const an = (S.project.analysis || {});
     const bar = h('div', { class: 'row wrap', style: 'margin-bottom:14px' },
-      h('span', { class: 'muted grow' }, 'Khung hình chính của từng cảnh, đã xóa phụ đề/logo cứng. Bấm vào ảnh để so với khung gốc.'),
-      h('a', { class: 'btn sm', href: api.J(S.jid) + '/frames.zip?kind=clean' }, icon('download', 15), 'Tải ảnh đã làm sạch (.zip)'),
-      h('button', { class: 'btn sm', onclick: () => reanalyzeDialog(an) }, icon('refresh', 15), 'Dò cảnh lại…'));
+      h('span', { class: 'muted grow' }, App.isText() ? 'Cảnh AI chia từ truyện, vẽ bằng cảnh HTML động. Vẽ lại ở bước Đồ họa.' : 'Khung hình chính của từng cảnh, đã xóa phụ đề/logo cứng. Bấm vào ảnh để so với khung gốc.'),
+      h('a', { class: 'btn sm', href: api.J(S.jid) + '/frames.zip?kind=clean' }, icon('download', 15), App.isText() ? 'Tải ảnh cảnh (.zip)' : 'Tải ảnh đã làm sạch (.zip)'),
+      App.isText()
+        ? h('button', { class: 'btn sm', onclick: redoText }, icon('refresh', 15), 'Chia cảnh lại…')
+        : h('button', { class: 'btn sm', onclick: () => reanalyzeDialog(an) }, icon('refresh', 15), 'Dò cảnh lại…'));
     const grid = h('div', { class: 'shot-grid' });
     shots.forEach((s, i) => {
       add(grid, h('div', { class: 'shot-card', onclick: () => shotBox(s, i) },
@@ -128,6 +134,12 @@
         h('div', { class: 'shot-cap clamp2' }, s.text || h('span', { class: 'dim' }, 'Không có lời kể'))));
     });
     return h('div', null, bar, grid);
+  }
+
+  async function redoText() {
+    const ok = await App.ui.confirmDialog('Chia cảnh lại từ truyện?', 'AI đọc lại truyện, chia cảnh và vẽ lại toàn bộ cảnh. Lời kể đã sửa, giọng đã đọc và hình đã vẽ của dự án này sẽ bị thay.', { ok: 'Chia cảnh lại' });
+    if (!ok) return;
+    App.runTask(() => api.post(api.J(S.jid) + '/analyze', { auto_voice: false, auto_render: false })).then((r) => r && render());
   }
 
   function shotBox(s, i) {
@@ -142,6 +154,7 @@
 
   function scriptTab(segs) {
     if (!segs.length) return empty('subtitle', 'Chưa có lời kể', 'Video không có phụ đề và chưa nhận dạng được giọng nói.');
+    const lang = S.project.lang || 'vi';
     return h('div', null,
       h('div', { class: 'row wrap', style: 'margin-bottom:10px' },
         h('span', { class: 'muted grow' }, 'Lời kể gốc đã tách câu. Muốn sửa kịch bản, sang bước Giọng đọc.'),
@@ -151,7 +164,8 @@
       h('div', { class: 'card transcript', style: 'padding:6px' }, segs.map((g) =>
         h('div', { class: 'tr-row' }, h('span', { class: 't' }, fmtTime(g.start, true)),
           h('div', null, g.orig_text || g.text,
-            g.ai_text && g.ai_text !== g.orig_text ? h('div', { class: 'ai-fix' }, icon('sparkle', 13), g.ai_text) : null),
+            g.ai_text && g.ai_text !== g.orig_text ? h('div', { class: 'ai-fix' }, icon('sparkle', 13), g.ai_text) : null,
+            lang !== 'vi' && g.tr && g.tr[lang] ? h('div', { class: 'ai-fix tr-line' }, h('span', { class: 'badge accent', style: 'margin-right:6px' }, lang.toUpperCase()), g.tr[lang]) : null),
           g.speaker && !/^(narrator|người kể)/i.test(g.speaker) ? h('span', { class: 'badge violet', style: 'align-self:flex-start;flex:none' }, g.speaker) : null))));
   }
 
@@ -159,6 +173,45 @@
   const BEATS = { hook: 'Mở đầu', inciting: 'Biến cố', escalation: 'Leo thang', reveal: 'Hé lộ', mentor: 'Người chỉ dẫn', evidence: 'Bằng chứng', journey: 'Hành trình', climax: 'Cao trào', resolution: 'Kết', other: 'Khác' };
   const VOICE_VI = { child: 'trẻ em', teenager: 'thiếu niên', 'young adult': 'thanh niên', 'middle-aged': 'trung niên', elderly: 'cao tuổi', 'very low pitch': 'giọng rất trầm', 'low pitch': 'giọng trầm', 'moderate pitch': 'giọng vừa', 'high pitch': 'giọng cao', 'very high pitch': 'giọng rất cao' };
   const AI_STEPS = [['story', 'Đọc hiểu truyện', 'Tóm tắt, nhân vật, bối cảnh, nhịp truyện, ý tưởng đăng'], ['script', 'Sửa lời kể', 'Sửa lỗi nhận dạng và dấu câu từng câu'], ['prompts', 'Mô tả từng cảnh', 'Dùng làm prompt khi vẽ lại bằng AI'], ['voice', 'Gợi ý giọng đọc', 'Giới tính, độ tuổi, tốc độ hợp truyện']];
+
+  // ---------------------------------------------------------------- translation
+  function trCard(p) {
+    const st = S.settings || {}, langs = st.langs || {}, busy = App.isBusy();
+    const cur = p.lang || 'vi', all = p.translation || {};
+    const opts = Object.keys(langs).filter((k) => k !== 'vi');
+    if (!trPick || !opts.includes(trPick)) trPick = cur !== 'vi' ? cur : (p.target_lang && p.target_lang !== 'vi' ? p.target_lang : 'th');
+    const t = all[trPick], name = (k) => langs[k] || k;
+    const running = busy && S.task.name === 'translate';
+    const go = (body) => {
+      if (!st.llm_api_key) { toast('Hãy nhập API key cho AI trước (Cài đặt → AI phân tích).', 'info'); App.openSettings(); return; }
+      App.runTask(() => api.post(api.J(S.jid) + '/translate', body)).then((ok) => { if (ok) { toast('AI đang dịch…', 'info'); render(); } });
+    };
+    const switchTo = async (lang) => {
+      try {
+        const r = await api.post(api.J(S.jid) + '/lang', { lang });
+        await App.refreshProject();
+        toast(lang === 'vi' ? 'Video mới dùng lại tiếng Việt' : `Video mới dùng ${name(lang)}` + (r.missing ? ` · ${r.missing} câu chưa dịch` : ''), 'ok');
+        render();
+      } catch (e) { toast(e.message, 'err'); }
+    };
+    const status = cur !== 'vi' && all[cur]
+      ? `Video mới đang dùng ${name(cur)} · ${all[cur].lines || 0} câu do ${all[cur].model || 'AI'} dịch` + (all[cur].missing ? ` · ${all[cur].missing} câu chưa dịch` : '')
+      : 'Video mới đang dùng tiếng Việt.';
+    return h('div', { class: 'card pad ai-sec', style: 'margin-bottom:16px' },
+      h('div', { class: 'section-title' }, icon('subtitle', 15), 'Dịch video sang ngôn ngữ khác'),
+      h('p', { class: 'muted', style: 'margin:6px 0 10px' }, `AI (${st.tr_model || st.llm_model || 'DeepSeek'}) dịch lời kể thành giọng kể tự nhiên, phiên âm tên nhân vật, dịch tên chương, tiêu đề, mô tả và thẻ YouTube. Giọng đọc và phụ đề theo ngôn ngữ mới; bản tiếng Việt vẫn được giữ để đổi lại bất cứ lúc nào.`),
+      h('div', { class: 'row wrap', style: 'gap:8px' },
+        App.ui.seg(opts.map((k) => ({ value: k, label: name(k) })), trPick, (v) => { trPick = v; render(); }),
+        h('button', { class: 'btn primary', disabled: busy, onclick: () => go({ lang: trPick }) }, icon('sparkle', 16), t ? 'Dịch lại bằng AI' : 'Dịch bằng AI'),
+        t && cur !== trPick ? h('button', { class: 'btn', disabled: busy, onclick: () => switchTo(trPick) }, icon('check', 15), 'Dùng bản ' + name(trPick)) : null,
+        t && t.missing ? h('button', { class: 'btn', disabled: busy, onclick: () => go({ lang: trPick, only_missing: true }) }, `Dịch ${t.missing} câu còn thiếu`) : null,
+        cur !== 'vi' ? h('button', { class: 'btn ghost', disabled: busy, onclick: () => switchTo('vi') }, icon('undo', 15), 'Về tiếng Việt') : null),
+      h('div', { class: 'hint', id: running ? 'tr-msg' : null, style: 'margin-top:10px' }, running ? (S.task.message || 'Đang dịch…') : status),
+      t && (t.title_ideas || []).length ? h('div', { class: 'ai-item', style: 'margin-top:10px' },
+        h('b', null, 'Tiêu đề ' + name(trPick)),
+        t.title_ideas.map((x) => h('div', { class: 'row ai-title' }, h('span', { class: 'grow' }, x), copyBtn(x))),
+        t.description ? h('div', { class: 'row' }, h('span', { class: 'grow muted' }, 'Mô tả + thẻ'), copyBtn(t.description + '\n\n' + (t.tags || []).join(', '), 'Chép mô tả + thẻ')) : null) : null);
+  }
 
   function copyBtn(text, label) {
     return h('button', { class: 'btn ghost sm', onclick: async (e) => { e.stopPropagation(); try { await navigator.clipboard.writeText(text); toast('Đã chép', 'ok'); } catch (err) { toast('Trình duyệt không cho chép tự động', 'err'); } } }, icon('copy', 14), label || 'Chép');
@@ -280,6 +333,8 @@
       if (!root) return;
       const msg = $('#wait-msg', root), bar = $('#wait-bar', root), aiMsg = $('#ai-msg', root);
       if (aiMsg && t && t.state === 'running') aiMsg.textContent = t.message || '';
+      const trMsg = $('#tr-msg', root);
+      if (trMsg && t && t.state === 'running') trMsg.textContent = t.message || '';
       if (t && t.state === 'running') {
         if (msg) { msg.textContent = t.message || ''; bar.style.width = t.progress * 100 + '%'; }
         else if (!App.analyzed()) render();

@@ -12,7 +12,22 @@ Giao diện và tài liệu bằng tiếng Việt. Không cần build, không c�
 
 Công thức format video và quy trình remake chi tiết: [SKILL.md](.claude/skills/video-remake-truyen-dan-gian/SKILL.md).
 
+Hoặc dán **truyện chữ** để ra thẳng video thành phẩm:
+
+```
+Truyện chữ → AI chia cảnh & gán lời thoại → cảnh HTML động + nhân vật → (lồng tiếng) → MP4 có bong bóng thoại
+```
+
+Hướng dẫn phát triển chính tool (kiến trúc, cách thêm tính năng, kiểm thử): [videommo-app-dev](.claude/skills/videommo-app-dev/SKILL.md).
+
 ## Tính năng chính
+
+- **Truyện chữ → video**
+  - Dán truyện hoặc mở file `.txt`. Lời trong ngoặc kép hoặc sau gạch đầu dòng được nhận là lời thoại; AI xác định ai nói câu nào.
+  - Mỗi cảnh 1–3 câu. Bối cảnh do AI viết code SVG có chuyển động; người nói luôn có mặt trong cảnh.
+  - Lời thoại hiện thành bong bóng cạnh nhân vật, khung thoại có tên, hoặc phụ đề.
+  - Ba chế độ giọng: đọc lời kể và để thoại hiện chữ; đọc tất cả; hoặc không đọc mà chỉ hiện chữ theo tốc độ đọc.
+  - Dịch sang tiếng Thái hoặc tiếng Anh bằng AI DeepSeek.
 
 - **Tách dữ liệu từ YouTube**
   - Tải video, metadata và chương bằng yt-dlp.

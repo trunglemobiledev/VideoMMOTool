@@ -12,7 +12,9 @@
     'very low pitch': 'Rất trầm', 'low pitch': 'Trầm', 'moderate pitch': 'Vừa', 'high pitch': 'Cao', 'very high pitch': 'Rất cao', whisper: 'Thì thầm',
   };
   const GROUPS = { gender: 'Giới tính', age: 'Độ tuổi', pitch: 'Cao độ', style: 'Kiểu đọc' };
-  const SAMPLE = 'Người già ở quê tôi tin rằng người chết sẽ đầu thai.';
+  const SAMPLE_VI = 'Người già ở quê tôi tin rằng người chết sẽ đầu thai.';
+  const sampleFor = () => (((S.settings || {}).voice_samples || {})[(S.project && S.project.lang) || 'vi']) || SAMPLE_VI;
+  let SAMPLE = SAMPLE_VI;
 
   let root, side, rowsEl, bar;
   let initedFor = null, uiMode = 'design', design = {}, sample = SAMPLE, refFile = null, refText = '';
@@ -32,6 +34,7 @@
     });
     uiMode = v.mode === 'design' || v.locked ? 'design' : v.mode === 'clone' ? 'upload' : 'random';
     edits = new Map();
+    SAMPLE = sampleFor();
     sample = SAMPLE;
     refFile = null;
     refText = '';
@@ -91,6 +94,9 @@
     const items = (S.settings && S.settings.instruct_items) || {};
 
     const src = h('div', { class: 'side-group' }, h('div', { class: 'section-title' }, 'Giọng đọc'));
+    const lang = (S.project && S.project.lang) || 'vi';
+    if (sample === SAMPLE && SAMPLE !== sampleFor()) { SAMPLE = sampleFor(); sample = SAMPLE; } // language switched
+    if (lang !== 'vi') add(src, h('div', { class: 'ai-hint' }, icon('sparkle', 15), h('div', { class: 'grow' }, h('b', null, 'Đọc bằng ' + (((S.settings || {}).langs || {})[lang] || lang)), h('div', { class: 'hint' }, 'Kịch bản đã được AI dịch. Có thể giữ giọng đã chốt: OmniVoice đọc giọng đó bằng ngôn ngữ mới.'))));
     if (v.locked) {
       const origin = v.ref_origin === 'upload' ? 'Giọng mẫu bạn tải lên' : v.ref_origin === 'design' ? 'Giọng thiết kế' : 'Giọng đã nghe thử';
       add(src, 
@@ -135,6 +141,24 @@
       }
     }
 
+    // story projects (or any script with dialogue): which lines are read aloud
+    const segsAll = S.project.segments || [];
+    const nDlg = segsAll.filter((g) => (g.speaker || 'narrator') !== 'narrator' && g.speaker !== 'mixed').length;
+    let dlg = null;
+    if (nDlg || App.isText()) {
+      const cur = (S.project.text_opts || {}).voice_mode || (segsAll.some((g) => g.mute) ? (segsAll.every((g) => g.mute || !(g.text || '').trim()) ? 'none' : 'narration') : 'all');
+      dlg = h('div', { class: 'side-group' }, h('div', { class: 'section-title' }, 'Lời thoại'),
+        h('select', { class: 'select', disabled: busy, onchange: async (e) => {
+          try {
+            const r = await api.post(J() + '/dialog-voice', { mode: e.target.value });
+            S.project = r.project;
+            toast(e.target.value === 'none' ? 'Video chỉ hiện chữ, không đọc' : e.target.value === 'all' ? 'Giọng kể đọc cả lời thoại' : 'Lời thoại hiện bằng chữ, không đọc', 'ok');
+            loadStatus();
+          } catch (err) { toast(err.message, 'err'); }
+        } }, [['narration', 'Đọc lời kể · thoại hiện chữ'], ['all', 'Đọc cả lời kể và thoại'], ['none', 'Không đọc · chỉ hiện chữ']].map(([val, l]) => h('option', { value: val, selected: cur === val }, l))),
+        h('div', { class: 'hint' }, `${nDlg} câu thoại. Câu không đọc sẽ hiện thành bong bóng chữ / khung thoại trong thời gian người xem đọc kịp.`));
+    }
+
     const lp = v.last_preview;
     const prev = h('div', { class: 'side-group' },
       h('div', { class: 'section-title' }, 'Nghe thử'),
@@ -160,7 +184,7 @@
         need === 0 ? 'Đã lồng tiếng đủ' : need != null && need < total ? `Đọc ${need} câu còn thiếu` : 'Lồng tiếng toàn bộ'),
       counts && counts.ok ? h('button', { class: 'btn block', disabled: busy, onclick: () => generate(true) }, icon('refresh', 15), 'Đọc lại tất cả từ đầu') : null,
       busy ? h('div', { class: 'hint' }, `Đang chạy: ${App.busyName()}…`) : h('div', { class: 'hint' }, 'Máy không có GPU sẽ đọc khá chậm; có thể dùng OmniVoice URL trong Cài đặt.'));
-    add(side, src, prev, how, acts);
+    add(side, src, dlg, prev, how, acts);
     side.scrollTop = keep;
   }
 
@@ -251,6 +275,7 @@
       clear(acts);
       if (!g) return;
       if (st === 'skip') { add(acts, h('span', { class: 'badge' }, 'Bỏ qua')); return; }
+      if (st === 'mute') { add(acts, h('span', { class: 'badge', 'data-tip': 'Hiện thành chữ trên video, không đọc', 'data-tip-pos': 'left' }, icon('subtitle', 12), 'Chỉ hiện chữ')); return; }
       if (st === 'ok' || st === 'stale') {
         add(acts, h('button', { class: 'btn ghost icon sm', 'data-tip': 'Nghe câu này', 'data-tip-pos': 'left', onclick: () => play(g) }, icon(playingId === id ? 'pause' : 'play', 14)));
       }

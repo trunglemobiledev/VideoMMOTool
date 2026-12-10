@@ -149,6 +149,8 @@ def do_restyle(job: Job, ctx: TaskCtx, opts: dict) -> None:
     shots = {s["id"]: s for s in proj["shots"]}
     targets = [shots[i] for i in ids if i in shots and not (only_missing and shots[i].get("styled"))]
     targets = [s for s in targets if not s.get("custom")]
+    if provider == "html":
+        return do_restyle_html(job, ctx, opts, targets, settings)
 
     # one render per similar-frame group
     work: dict[object, list[dict]] = {}
@@ -197,6 +199,7 @@ def do_restyle(job: Job, ctx: TaskCtx, opts: dict) -> None:
                 by = {s["id"]: s for s in p["shots"]}
                 for sid, styled, th, v, prompt in res:
                     by[sid].update(styled=styled, styled_thumb=th, v=v, prompt=prompt)
+                    by[sid].pop("html", None)  # no longer an HTML scene
 
             job.mutate(upd)
             done += 1
@@ -207,17 +210,214 @@ def do_restyle(job: Job, ctx: TaskCtx, opts: dict) -> None:
         ctx.log(f"Hoàn tất với {len(errors)} lỗi")
 
 
+def do_restyle_html(job: Job, ctx: TaskCtx, opts: dict, targets: list[dict], settings: dict) -> None:
+    """Provider "html": AI reads each shot, codes a new animated SVG scene, Chrome captures the still."""
+    from .pipeline import html_scene
+    if not targets:
+        ctx.log("Không có cảnh nào cần làm lại")
+        return
+    llm = None
+    if opts.get("html_ai", True) and settings.get("llm_api_key"):
+        llm = ai_client(job, ctx)
+    elif opts.get("html_ai", True):
+        ctx.log("Chưa có API key AI phân tích → dựng cảnh HTML từ bối cảnh mẫu (không AI code)")
+    job.mutate(lambda p: p.update(graphics={**opts, "provider": "html", "style": opts.get("style", "flat")}))
+    job.p("styled").mkdir(exist_ok=True)
+    job.p("thumbs").mkdir(exist_ok=True)
+    t0 = time.time()
+    res = html_scene.remake(job, ctx, opts, targets, settings, llm)
+
+    def upd(p):
+        by = {s["id"]: s for s in p["shots"]}
+        for sid, styled, th, v, prompt in res:
+            by[sid].update(styled=styled, styled_thumb=th, v=v, prompt=prompt, html=True)
+        p.setdefault("render", {})["engine"] = "html"  # export plays the motion of the coded scenes
+
+    job.mutate(upd)
+    msg = f"Đã làm lại {len(res)}/{len(targets)} cảnh bằng HTML sau {time.time() - t0:.0f}s"
+    if llm is not None:
+        u = llm.usage
+        msg += f" · AI {u['calls']} lượt, {u['prompt_tokens']:,}→{u['completion_tokens']:,} token"
+    ctx.log(msg + ". Xuất video sẽ dùng chế độ “Cảnh HTML chuyển động”.")
+
+
+class _Span:
+    """Task context whose progress 0..1 maps onto [a, b] of the parent task (for steps run inside a bigger task)."""
+
+    def __init__(self, ctx: TaskCtx, a: float, b: float):
+        self._ctx, self._a, self._b = ctx, a, b
+
+    def progress(self, frac: float, msg: str | None = None) -> None:
+        self._ctx.progress(self._a + (self._b - self._a) * max(0.0, min(1.0, float(frac))), msg)
+
+    def __getattr__(self, k):
+        return getattr(self._ctx, k)
+
+
+def do_text(job: Job, ctx: TaskCtx, opts: dict) -> None:
+    """Story text → finished video: AI storyboard → HTML scenes → (voice) → render with speech bubbles."""
+    from .pipeline import storyboard as sb
+    settings = load_settings()
+    proj = job.load()
+    t0 = time.time()
+    tops = {**(proj.get("text_opts") or {}), **opts}
+    src = job.p("source", "story.txt").read_text(encoding="utf-8")
+    lang = proj.get("story_lang") or sb.detect_lang(src)
+    lines = sb.split_story(src)
+    if not lines:
+        raise RuntimeError("Truyện trống — hãy dán nội dung truyện")
+    voice_mode = tops.get("voice_mode") if tops.get("voice_mode") in sb.VOICE_MODES else "narration"
+    title = ((proj.get("meta") or {}).get("title") or "").strip()
+    ctx.log(f"Truyện: {len(lines)} câu, {sum(1 for x in lines if x['kind'] == 'dialog')} câu thoại "
+            f"({'đọc lời kể, thoại hiện chữ' if voice_mode == 'narration' else 'đọc tất cả' if voice_mode == 'all' else 'không giọng đọc, chỉ chữ'})")
+    llm = ai_client(job, ctx) if settings.get("llm_api_key") else None
+    if llm is None:
+        ctx.log("Chưa có API key AI → chia cảnh tự động, bối cảnh mẫu (nhập key ở Cài đặt để AI đọc truyện và vẽ cảnh)")
+
+    # 1. story bible + who says what + shots
+    story = None
+    if llm is not None:
+        ctx.progress(0.02, "AI đang đọc toàn bộ truyện…")
+        try:
+            story = sb.read_story(llm, title, lines, lang, ctx)
+        except core.Cancelled:
+            raise
+        except Exception as e:  # noqa: BLE001
+            ctx.log(f"AI đọc truyện lỗi ({e}) → chia chương tự động")
+    story = story or sb.local_story(lines, title)
+    if llm is not None:
+        speakers, shots = sb.direct_lines(llm, lines, story, ctx, progress=(0.1, 0.24))
+    else:
+        speakers, shots = sb.local_direct(lines)
+    segs, shot_list, total = sb.layout(lines, speakers, shots, story, lang, voice_mode)
+    title = title or next(iter(story.get("title_ideas") or []), "") or lines[0]["text"][:70]
+
+    def save_story(p):
+        p["segments"] = segs
+        p["shots"] = shot_list
+        p["transcript_source"] = "text"
+        p["lang"] = lang
+        p.setdefault("meta", {}).update(title=title, duration=total)
+        a = p.setdefault("ai", {})
+        a.update(story=story, updated=time.time(), **({"model": llm.model} if llm else {}))
+        p["analysis"] = {"stats": {"count": len(shot_list), "avg": round(total / max(1, len(shot_list)), 1)},
+                         "groups": len({x["group"] for x in shot_list})}
+        for k in ("timeline", "hv", "translation"):
+            p.pop(k, None)
+        v = p.setdefault("voice", {})
+        v["language"] = lang
+        if story.get("narrator") and not v.get("locked"):
+            sug = ai.voice_suggestion(story)
+            v.update(suggested=sug, instruct=sug["instruct"], speed=sug["speed"])
+        assign_text(p)
+        p["stage"] = "new"  # pictures still to come (App.analyzed waits for "analyzed")
+
+    job.mutate(save_story)
+    (job.p("source", "transcript.txt")).write_text("\n".join(x["text"] for x in segs), encoding="utf-8")
+    (job.p("source", "transcript.srt")).write_text(tr.to_srt(segs), encoding="utf-8")
+    nd = sum(1 for x in segs if x["kind"] == "dialog")
+    ctx.log(f"Phân cảnh: {len(shot_list)} cảnh, {len({x['group'] for x in shot_list})} bối cảnh, {nd} câu thoại · "
+            f"{len(story.get('characters') or [])} nhân vật · dài khoảng {total / 60:.1f} phút")
+
+    # 2. translation (the Vietnamese story becomes a Thai / English video)
+    target = proj.get("target_lang") or "vi"
+    if llm is not None and target != lang and lang == "vi":
+        ctx.progress(0.25, "AI dịch truyện…")
+        try:
+            do_translate(job, _Span(ctx, 0.25, 0.4), {"lang": target})
+        except core.Cancelled:
+            raise
+        except Exception as e:  # noqa: BLE001
+            ctx.log(f"Dịch lỗi (có thể dịch lại ở tab AI phân tích): {e}")
+
+    # 3. pictures: AI-coded animated backgrounds + the cast, captured by Chrome
+    from .pipeline import html_scene
+    span = _Span(ctx, 0.4, 0.8)
+    hv = html_scene.ensure_direction(job, span, llm, False)
+    proj = job.load()
+    added = sb.ensure_speakers(hv, proj["shots"], proj["segments"])
+    job.mutate(lambda p: p.update(hv=hv))
+    if added:
+        ctx.log(f"Thêm {added} nhân vật vào cảnh có lời thoại của họ")
+    gopts = {"provider": "html", "style": tops.get("style") or "flat", "custom_style": tops.get("custom_style") or "",
+             "extra_prompt": tops.get("extra_prompt") or "", "html_ai": True, "vision": False, "html_per": "group",
+             "html_actors": True, "dedupe": True}
+    do_restyle_html(job, span, gopts, job.load()["shots"], settings)
+
+    def pictured(p):
+        for x in p["shots"]:
+            if x.get("styled"):  # the remade picture is also this shot's "original" (there is no source video)
+                x["frame"] = x["clean"] = x["styled"]
+                x["thumb"] = x.get("styled_thumb") or x["styled"]
+        p["stage"] = "analyzed"
+
+    job.mutate(pictured)
+    first = next((x for x in job.load()["shots"] if x.get("styled")), None)
+    if first:
+        shutil.copyfile(job.p(first["styled"]), job.p("source", "thumb.jpg"))
+
+    # 4. voice (narration and/or dialogue) — text-only lines hold for their reading time
+    rebuild_timeline(job)
+    if voice_mode != "none" and tops.get("auto_voice", True):
+        try:
+            do_voice(job, _Span(ctx, 0.8, 0.92), {})
+        except core.Cancelled:
+            raise
+        except Exception as e:  # noqa: BLE001
+            ctx.log(f"Lồng tiếng chưa được ({e}) → video tạm hiện chữ theo tốc độ đọc. Lồng tiếng lại ở bước Giọng đọc.")
+
+    # 5. finished video
+    if tops.get("auto_render", True):
+        ctx.progress(0.92, "Dựng video thành phẩm…")
+        do_render(job, _Span(ctx, 0.92, 1.0), {"engine": "html", "studio": True})
+        out = (job.load().get("render") or {}).get("output") or {}
+        ctx.log(f"Xong video {out.get('duration', 0) / 60:.1f} phút sau {(time.time() - t0) / 60:.1f} phút → {out.get('file')}")
+    else:
+        ctx.log(f"Đã dựng xong cảnh sau {(time.time() - t0) / 60:.1f} phút. Xem lại ở Biên tập rồi Xuất video.")
+
+
+def set_dialog_voice(job: Job, mode: str) -> None:
+    """Which lines are read aloud: narration (dialogue as text only) / all / none (text-only video)."""
+    def upd(p):
+        for s in p.get("segments") or []:
+            dlg = (s.get("speaker") or "narrator") not in ("narrator", "mixed", "")
+            s["kind"] = "dialog" if dlg else "narr"
+            s["mute"] = mode == "none" or (mode == "narration" and dlg)
+        p.setdefault("text_opts", {})["voice_mode"] = mode
+
+    job.mutate(upd)
+    p = job.load()
+    if any(s.get("mute") for s in p.get("segments") or []) or p.get("timeline"):
+        rebuild_timeline(job)
+
+
+def do_translate(job: Job, ctx: TaskCtx, opts: dict) -> None:
+    from .pipeline import translate as trl
+    settings = load_settings()
+    lang = opts.get("lang") or "th"
+    llm = ai_client(job, ctx, model=(settings.get("tr_model") or "").strip() or None)
+    trl.run(job, ctx, llm, lang, opts)
+    u = llm.usage
+    ctx.log(f"AI dịch: {u['calls']} lượt, {u['prompt_tokens']:,}→{u['completion_tokens']:,} token"
+            + (f", hạn mức Go ${u['allowance']:.3f}" if u.get("allowance") else ""))
+    if job.load().get("timeline"):
+        ctx.log("Lời kể đã đổi ngôn ngữ → bấm “Lồng tiếng” ở bước Giọng đọc để đọc lại các câu")
+
+
 AI_STEPS = ("story", "script", "prompts", "voice")
 
 
-def ai_client(job: Job, ctx: TaskCtx | None = None):
+def ai_client(job: Job, ctx: TaskCtx | None = None, model: str | None = None):
     from .pipeline.llm import LLM
     proj = job.load()
     sess = proj.get("llm_session")
     if not sess:
         sess = str(uuid.uuid4())
         job.mutate(lambda p: p.update(llm_session=sess))
-    return LLM(load_settings(), session=sess, log=(ctx.log if ctx else print))
+    settings = load_settings()
+    if model:
+        settings = {**settings, "llm_model": model}
+    return LLM(settings, session=sess, log=(ctx.log if ctx else print))
 
 
 def do_ai(job: Job, ctx: TaskCtx, opts: dict) -> None:
@@ -277,6 +477,9 @@ def do_ai(job: Job, ctx: TaskCtx, opts: dict) -> None:
 
     if "prompts" in steps:
         proj = job.load()
+        if sh.ensure_looks(job.dir, proj["shots"]):  # older projects: measure palette/light once
+            looks = {s_["id"]: s_["look"] for s_ in proj["shots"]}
+            job.mutate(lambda p: [s_.update(look=looks.get(s_["id"]) or s_.get("look")) for s_ in p["shots"]])
         res = ai.shot_prompts(llm, proj, story, job.dir, vision, ctx, progress=(0.55, 0.97))
         by = {}
         for x in res:
@@ -290,7 +493,7 @@ def do_ai(job: Job, ctx: TaskCtx, opts: dict) -> None:
                 x = by.get(sh_["id"])
                 if x and x.get("prompt_en"):
                     sh_["ai_prompt"] = x["prompt_en"].strip()
-                    sh_["ai_meta"] = {k: x.get(k) for k in ("characters", "location", "mood", "camera") if x.get(k)}
+                    sh_["ai_meta"] = {k: x.get(k) for k in ("characters", "location", "mood", "camera", "time", "layout") if x.get(k)}
 
         job.mutate(upd)
         save_usage({"prompts_done": len(by)})
@@ -308,6 +511,15 @@ def do_ai(job: Job, ctx: TaskCtx, opts: dict) -> None:
 
         job.mutate(upd)
         ctx.log(f"Gợi ý giọng: {sug['instruct']} · tốc độ {sug['speed']}")
+
+    target = job.load().get("target_lang")
+    if target and target != "vi" and "script" in steps and not opts.get("no_translate"):
+        try:
+            do_translate(job, ctx, {"lang": target})
+        except core.Cancelled:
+            raise
+        except Exception as e:  # noqa: BLE001
+            ctx.log(f"Dịch lỗi (có thể chạy lại ở tab AI phân tích → Dịch video): {e}")
 
     u = (job.load().get("ai") or {}).get("usage", {})
     ctx.log(f"AI xong sau {time.time() - t0:.0f}s · tổng {u.get('calls', 0)} lượt gọi, "
@@ -329,9 +541,9 @@ def do_voice(job: Job, ctx: TaskCtx, opts: dict) -> None:
     todo = []
     for s in proj["segments"]:
         text = (s.get("text") or "").strip()
-        if not text or (ids and s["id"] not in ids):
-            continue
-        norm = vc.normalize_vi(text)
+        if not text or s.get("mute") or (ids and s["id"] not in ids):
+            continue  # "mute": shown as text only (speech bubble / caption), never read aloud
+        norm = vc.normalize(text, v.get("language") or "vi")
         target = round(s["end"] - s["start"], 2) if timing == "match" else None
         h = hashlib.sha1(f"{sig}|{norm}|{target}".encode()).hexdigest()[:16]
         tts = s.get("tts") or {}
@@ -367,21 +579,32 @@ def rebuild_timeline(job: Job) -> dict | None:
     proj = job.load()
     v = proj.get("voice", {})
     dur = proj["meta"].get("duration") or (proj["shots"][-1]["end"] if proj.get("shots") else 0)
-    segs = [s for s in proj["segments"] if s.get("tts") and job.p(s["tts"]["file"]).exists()]
-    if not segs:
+    voiced = [s for s in proj["segments"] if not s.get("mute") and s.get("tts") and job.p(s["tts"]["file"]).exists()]
+    if not voiced and not any(s.get("mute") for s in proj["segments"]):
         return None
-    tl = vc.build_timeline(proj["segments"], dur, v.get("timing", "natural"), float(v.get("pause_scale", 1.0)))
+    # nothing read aloud yet → every line holds for its reading time (text-only video);
+    # otherwise lines that are neither read nor marked text-only stay out, as before
+    segs = proj["segments"] if not voiced else [s for s in proj["segments"] if s.get("mute") or s in voiced]
+    tl = vc.build_timeline(segs, dur, v.get("timing", "natural"), float(v.get("pause_scale", 1.0)),
+                           v.get("language") or "vi", read_unvoiced=not voiced)
+    job.p("voice").mkdir(exist_ok=True)
     vc.mix_narration(job.dir, proj["segments"], tl, job.p("voice", "narration.wav"))
-    job.mutate(lambda p: p.update(timeline=tl, stage="voiced"))
+
+    def upd(p):
+        p["timeline"] = tl
+        if voiced:
+            p["stage"] = "voiced"
+    job.mutate(upd)
     return tl
 
 
 def do_render(job: Job, ctx: TaskCtx, opts: dict) -> None:
     from .pipeline.render import render
-    job.mutate(lambda p: p.setdefault("render", {}).update({k: v for k, v in opts.items() if k not in ("preview", "engine")}))
+    job.mutate(lambda p: p.setdefault("render", {}).update({k: v for k, v in opts.items() if k not in ("preview", "engine", "studio", "preview_seconds")}))
     proj = job.load()
     if (opts.get("engine") or proj.get("render", {}).get("engine")) == "html":  # scenes coded in HTML/SVG (app/hv)
         from .pipeline.hv_render import render_html
+        # from the Studio: HTML-remade shots play their animated scene, other shots their picture
         res = render_html(job.dir, proj, {**proj.get("render", {}), **opts}, ctx)
     else:
         res = render(job.dir, proj, opts, ctx)
@@ -398,8 +621,11 @@ def do_render(job: Job, ctx: TaskCtx, opts: dict) -> None:
 # ================================================================ API
 @app.get("/api/settings")
 def get_settings():
+    from .pipeline.html_scene import HTML_STYLES
+    from .pipeline.translate import LANGS, SAMPLES
     return {**core.public_settings(), "local_styles": rs.LOCAL_STYLES, "ai_styles": rs.AI_STYLES,
-            "instruct_items": vc.INSTRUCT_ITEMS}
+            "html_styles": {k: v[0] for k, v in HTML_STYLES.items()}, "instruct_items": vc.INSTRUCT_ITEMS,
+            "langs": {k: v[0] for k, v in LANGS.items()}, "voice_samples": SAMPLES}
 
 
 @app.post("/api/settings")
@@ -428,11 +654,65 @@ def create_job(body: dict = Body(...)):
               "voice": {"mode": "design", "instruct": "male, middle-aged, low pitch", "num_step": 32, "speed": 0.95,
                         "timing": "natural", "pause_scale": 1.0, "language": "vi"},
               "render": {"resolution": "1080", "fps": 25, "kenburns": 0.08, "xfade": 0.4, "subtitles": True,
-                         "watermark": "", "bgm_volume": 0.18, "ducking": True}})
+                         "watermark": "", "bgm_volume": 0.18, "ducking": True},
+              "target_lang": body.get("target_lang") if body.get("target_lang") in ("th", "en") else "vi"})
     opts = {k: body.get(k) for k in ("sub_lang", "max_height", "threshold", "min_shot", "clean_mode", "ai")
             if body.get(k) is not None}
     _start(jid, "analyze", lambda ctx: do_analyze(job, ctx, opts))
     return {"id": jid}
+
+
+@app.post("/api/jobs/text")
+def create_text_job(body: dict = Body(...)):
+    """Story text → video. body: {text, title, story_lang, target_lang, voice_mode, dialog_style, style,
+    custom_style, extra_prompt, auto_voice, auto_render, resolution}"""
+    from .pipeline import storyboard as sb
+    text = (body.get("text") or "").strip()
+    if len(text) < 40:
+        raise HTTPException(400, "Truyện quá ngắn — dán ít nhất vài câu")
+    if len(text) > sb.MAX_CHARS:
+        raise HTTPException(400, f"Truyện quá dài (tối đa {sb.MAX_CHARS:,} ký tự) — hãy chia thành nhiều phần")
+    lang = body.get("story_lang") if body.get("story_lang") in ("vi", "th", "en") else sb.detect_lang(text)
+    target = body.get("target_lang") if body.get("target_lang") in ("vi", "th", "en") else lang
+    if lang != "vi":
+        target = lang  # translation works from Vietnamese only
+    title = (body.get("title") or "").strip()[:150]
+    jid = f"txt{hashlib.sha1(text.encode()).hexdigest()[:8]}-{time.strftime('%Y%m%d-%H%M%S')}"
+    job = Job(jid)
+    job.dir.mkdir(parents=True)
+    job.p("source").mkdir()
+    job.p("source", "story.txt").write_text(text, encoding="utf-8")
+    vm = body.get("voice_mode") if body.get("voice_mode") in sb.VOICE_MODES else "narration"
+    ds = body.get("dialog_style") if body.get("dialog_style") in sb.DIALOG_STYLES else "bubble"
+    job.save({"id": jid, "kind": "text", "created": time.time(), "stage": "new",
+              "meta": {"title": title, "channel": "Truyện chữ"}, "shots": [], "segments": [],
+              "story_lang": lang, "target_lang": target,
+              "text_opts": {"voice_mode": vm, "style": body.get("style") or "flat",
+                            "custom_style": (body.get("custom_style") or "").strip()[:400],
+                            "extra_prompt": (body.get("extra_prompt") or "").strip()[:400],
+                            "auto_voice": bool(body.get("auto_voice", True)), "auto_render": bool(body.get("auto_render", True)),
+                            "chars": len(text)},
+              "voice": {"mode": "design", "instruct": "male, middle-aged, low pitch", "num_step": 32, "speed": 0.95,
+                        "timing": "natural", "pause_scale": 1.0, "language": lang},
+              "render": {"resolution": "720" if str(body.get("resolution")) == "720" else "1080", "fps": 25,
+                         "kenburns": 0.08, "xfade": 0.5, "subtitles": True, "watermark": "", "bgm_volume": 0.18,
+                         "ducking": True, "engine": "html", "dialog_style": ds}})
+    _start(jid, "text", lambda ctx: do_text(job, ctx, {}))
+    return {"id": jid}
+
+
+@app.post("/api/jobs/{jid}/dialog-voice")
+def dialog_voice(jid: str, body: dict = Body(...)):
+    """body: {"mode": "narration" | "all" | "none"}"""
+    from .pipeline import storyboard as sb
+    job = _job(jid)
+    mode = body.get("mode")
+    if mode not in sb.VOICE_MODES:
+        raise HTTPException(400, "Chế độ không hợp lệ")
+    if core.TASKS.get(jid) and core.TASKS[jid].state == "running":
+        raise HTTPException(409, "Đang chạy tác vụ, hãy đợi xong")
+    set_dialog_voice(job, mode)
+    return {"ok": True, "project": job.load()}
 
 
 @app.get("/api/jobs/{jid}")
@@ -463,6 +743,8 @@ def cancel(jid: str):
 @app.post("/api/jobs/{jid}/analyze")
 def reanalyze(jid: str, body: dict = Body(default={})):
     job = _job(jid)
+    if job.load().get("kind") == "text":  # story-text project: run the storyboard again
+        return _start(jid, "text", lambda ctx: do_text(job, ctx, {k: body[k] for k in ("auto_voice", "auto_render") if k in body}))
     full = bool(body.get("redownload"))
     if full:
         return _start(jid, "analyze", lambda ctx: do_analyze(job, ctx, body, redownload=True))
@@ -498,13 +780,18 @@ def save_segments(jid: str, body: dict = Body(...)):
     job = _job(jid)
 
     def upd(p):
+        lang = p.get("lang") or "vi"
         if body.get("reset"):
             for s in p["segments"]:
-                s["text"] = s["orig_text"]
+                s["text"] = (s.get("tr") or {}).get(lang) if lang != "vi" and (s.get("tr") or {}).get(lang) else s["orig_text"]
         for k, txt in (body.get("edits") or {}).items():
             for s in p["segments"]:
                 if s["id"] == int(k):
                     s["text"] = (txt or "").strip()
+                    if lang != "vi":
+                        s.setdefault("tr", {})[lang] = s["text"]
+                    else:
+                        s["src_text"] = s["text"]
         assign_text(p)
 
     job.mutate(upd)
@@ -536,6 +823,7 @@ async def upload_shot_image(jid: str, sid: int, file: UploadFile = File(...)):
         for s in p["shots"]:
             if s["id"] == sid:
                 s.update(styled=f"styled/{name}", styled_thumb=f"thumbs/st_{name}", custom=True, v=int(time.time()))
+                s.pop("html", None)
 
     job.mutate(upd)
     return {"ok": True}
@@ -548,11 +836,49 @@ def reset_shot(jid: str, sid: int):
     def upd(p):
         for s in p["shots"]:
             if s["id"] == sid:
-                for k in ("styled", "styled_thumb", "custom", "prompt"):
+                for k in ("styled", "styled_thumb", "custom", "prompt", "html"):
                     s.pop(k, None)
 
     job.mutate(upd)
     return {"ok": True}
+
+
+# ---------------------------------------------------------------- translation
+@app.post("/api/jobs/{jid}/translate")
+def translate_job(jid: str, body: dict = Body(default={})):
+    """body: {lang: "th", only_missing?: bool} → AI translates the script + YouTube kit and switches to it."""
+    job = _job(jid)
+    from .pipeline.translate import LANGS
+    if (body.get("lang") or "th") not in LANGS or (body.get("lang") or "th") == "vi":
+        raise HTTPException(400, "Ngôn ngữ không hỗ trợ")
+    if not load_settings().get("llm_api_key"):
+        raise HTTPException(400, "Chưa nhập API key cho AI (Cài đặt → AI phân tích) để dịch")
+    job.mutate(lambda p: p.update(target_lang=body.get("lang") or "th"))
+    return _start(jid, "translate", lambda ctx: do_translate(job, ctx, body))
+
+
+@app.post("/api/jobs/{jid}/lang")
+def set_lang(jid: str, body: dict = Body(...)):
+    """Switch the new video between Vietnamese and an already made translation (no AI call)."""
+    job = _job(jid)
+    from .pipeline import translate as trl
+    lang = body.get("lang") or "vi"
+    if lang not in trl.LANGS:
+        raise HTTPException(400, "Ngôn ngữ không hỗ trợ")
+    proj = job.load()
+    if lang != "vi" and not (proj.get("translation") or {}).get(lang):
+        raise HTTPException(400, "Chưa có bản dịch cho ngôn ngữ này")
+    out = {}
+
+    def upd(p):
+        out["missing"] = trl.apply_lang(p, lang)
+        p["target_lang"] = lang
+        assign_text(p)
+
+    job.mutate(upd)
+    if job.load().get("timeline"):
+        rebuild_timeline(job)
+    return {"lang": lang, **out}
 
 
 # ---------------------------------------------------------------- voice
@@ -589,7 +915,9 @@ def voice_preview(jid: str, body: dict = Body(...)):
         proj = job.load()
         v = {**proj.get("voice", {}), **body}
         mode = v.get("mode", "design")
-        text = vc.normalize_vi(body.get("text") or "Người già ở quê tôi tin rằng người chết sẽ đầu thai.")
+        from .pipeline.translate import SAMPLES
+        lang = v.get("language") or "vi"
+        text = vc.normalize(body.get("text") or SAMPLES.get(lang, SAMPLES["vi"]), lang)
         engine = vc.get_engine(settings, ctx.log)
         ctx.progress(0.3, "Đang đọc thử…")
         kw = {"language": v.get("language", "vi"), "num_step": int(v.get("num_step", 32)),
