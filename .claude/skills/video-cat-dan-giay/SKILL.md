@@ -53,6 +53,8 @@ Script **không tự tải** mô hình OmniVoice (~3,3 GB). Nếu máy chưa có
 
 Sau khi có giọng thật, thời lượng từng cảnh đổi theo giọng, nên chạy lại `stills` một lần trước khi xuất bản cuối.
 
+Giọng máy thỉnh thoảng nuốt một chữ, hay gặp nhất ở con số ("hai trăm triệu" thành "hai triệu"). Bạn không nghe được, nên hãy kiểm tra bằng cách chép lại lời: chạy nhận dạng giọng nói (Whisper trong `.venv`) trên từng file ở `.build/voice.json` và so với `say`. Câu nào sai thì xóa file wav của câu đó rồi chạy lại lệnh `voice`; chỉ câu đó được đọc lại, và lần đọc mới thường khác lần trước. Âm gần giống (ch/tr, r/d) bị chép lệch thì nhiều khả năng do máy chép, cứ nói với người dùng để họ nghe lại chỗ đó.
+
 ## Nhìn ảnh thử
 
 `stills` chụp mỗi cảnh ở khung cuối (khi mọi thứ đã vào chỗ) và in mục "CẦN XEM LẠI". Sửa hết cảnh báo, rồi tự nhìn từng cảnh với các câu hỏi sau, vì máy không bắt được những lỗi này:
