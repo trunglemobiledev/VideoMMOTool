@@ -1,0 +1,727 @@
+{
+  "title": "Chuyển nhầm 200 triệu",
+  "size": [
+    1280,
+    720
+  ],
+  "fps": 30,
+  "chapter_word": "HỒI",
+  "voice": {
+    "instruct": "male, young adult, moderate pitch",
+    "speed": 1.12,
+    "num_step": 16
+  },
+  "assets": {},
+  "scenes": [
+    {
+      "id": "mo-1",
+      "say": "Sáng nay, tài khoản của bạn tự dưng có thêm 200 triệu.",
+      "items": [
+        {
+          "type": "figure",
+          "mood": "wow",
+          "glasses": true,
+          "x": 17,
+          "y": 68,
+          "w": 32,
+          "at": 0
+        },
+        {
+          "type": "label",
+          "text": "Sáng nay",
+          "color": "yellow",
+          "size": "m",
+          "x": 46,
+          "y": 17,
+          "rot": -4,
+          "cue": "Sáng nay"
+        },
+        {
+          "type": "phone",
+          "x": 88,
+          "y": 84,
+          "w": 26,
+          "rot": 6,
+          "at": 0.3,
+          "in": "up",
+          "items": [
+            {
+              "type": "label",
+              "text": "Số dư",
+              "color": "black",
+              "size": "s",
+              "x": 50,
+              "y": 16,
+              "at": 0.8
+            }
+          ]
+        },
+        {
+          "type": "label",
+          "text": "+200 triệu",
+          "color": "red",
+          "size": "xxl",
+          "x": 54,
+          "y": 50,
+          "rot": -2,
+          "cue": "200 triệu"
+        }
+      ]
+    },
+    {
+      "id": "mo-2",
+      "enter": "swipe",
+      "wipe": {
+        "type": "ticket",
+        "number": "200.000.000",
+        "title": "CHUYỂN KHOẢN"
+      },
+      "say": "Nhưng chỉ một dòng nội dung chuyển khoản khiến bạn không dám tiêu một đồng.",
+      "items": [
+        {
+          "type": "phone",
+          "x": 30,
+          "y": 72,
+          "w": 36,
+          "h": 170,
+          "at": 0.25,
+          "in": "up",
+          "items": [
+            {
+              "type": "label",
+              "text": "Nội dung chuyển khoản",
+              "color": "black",
+              "size": "xs",
+              "x": 50,
+              "y": 15,
+              "cue": "nội dung"
+            },
+            {
+              "type": "tiles",
+              "text": "???",
+              "color": "cream",
+              "size": "l",
+              "x": 50,
+              "y": 30,
+              "at": "+0.5"
+            }
+          ]
+        },
+        {
+          "type": "arrow",
+          "color": "yellow",
+          "x": 60,
+          "y": 36,
+          "w": 13,
+          "rot": 172,
+          "in": "right",
+          "cue": "nội dung"
+        },
+        {
+          "type": "label",
+          "text": "Không dám tiêu",
+          "color": "red",
+          "size": "l",
+          "x": 71,
+          "y": 54,
+          "rot": 3,
+          "cue": "không dám tiêu"
+        },
+        {
+          "type": "label",
+          "text": "một đồng",
+          "color": "blackyellow",
+          "size": "m",
+          "x": 76,
+          "y": 72,
+          "rot": -3,
+          "cue": "một đồng"
+        }
+      ]
+    },
+    {
+      "id": "tin-1",
+      "chapter": "Tin nhắn lạ",
+      "enter": "zip",
+      "say": "Chuyện bắt đầu lúc 6 giờ 47 sáng. Điện thoại rung lên.",
+      "items": [
+        {
+          "type": "clock",
+          "time": "06:47",
+          "x": 24,
+          "y": 56,
+          "w": 30,
+          "at": 0.15
+        },
+        {
+          "type": "label",
+          "text": "06:47",
+          "color": "blackyellow",
+          "size": "xl",
+          "x": 63,
+          "y": 34,
+          "rot": -3,
+          "cue": "6 giờ 47"
+        },
+        {
+          "type": "label",
+          "text": "Điện thoại rung",
+          "color": "cream",
+          "size": "m",
+          "x": 65,
+          "y": 62,
+          "rot": 2,
+          "cue": "Điện thoại"
+        }
+      ]
+    },
+    {
+      "id": "tin-2",
+      "enter": "push",
+      "say": "Ngân hàng báo có: cộng 200 triệu đồng. Bạn dụi mắt, đếm lại từng số không.",
+      "items": [
+        {
+          "type": "phone",
+          "x": 28,
+          "y": 72,
+          "w": 38,
+          "h": 170,
+          "at": 0,
+          "in": "none",
+          "items": [
+            {
+              "type": "label",
+              "text": "Ngân hàng",
+              "color": "black",
+              "size": "s",
+              "x": 50,
+              "y": 15,
+              "at": 0.2
+            },
+            {
+              "type": "text",
+              "text": "Báo có",
+              "color": "green",
+              "size": "m",
+              "x": 50,
+              "y": 27,
+              "cue": "báo có"
+            },
+            {
+              "type": "label",
+              "text": "+200.000.000đ",
+              "color": "yellow",
+              "size": "m",
+              "x": 50,
+              "y": 41,
+              "rot": -2,
+              "cue": "cộng",
+              "count": {
+                "from": 0,
+                "to": 200000000,
+                "dur": 0.9,
+                "prefix": "+",
+                "suffix": "đ"
+              },
+              "in": "pop"
+            }
+          ]
+        },
+        {
+          "type": "figure",
+          "mood": "wow",
+          "glasses": true,
+          "x": 90,
+          "y": 76,
+          "w": 24,
+          "flip": true,
+          "cue": "Bạn dụi mắt"
+        },
+        {
+          "type": "label",
+          "text": "Đếm lại",
+          "color": "red",
+          "size": "l",
+          "x": 66,
+          "y": 28,
+          "rot": -3,
+          "cue": "đếm lại"
+        },
+        {
+          "type": "tiles",
+          "text": "00000000",
+          "color": "yellow",
+          "size": "l",
+          "x": 70,
+          "y": 52,
+          "cue": "từng số không"
+        }
+      ]
+    },
+    {
+      "id": "mo-uoc-1",
+      "chapter": "Cơn mơ",
+      "enter": "zip",
+      "say": "Bạn đang nợ ba tháng tiền trọ: 12 triệu.",
+      "items": [
+        {
+          "type": "emoji",
+          "char": "🏠",
+          "x": 22,
+          "y": 56,
+          "w": 30,
+          "at": 0.1,
+          "in": "left"
+        },
+        {
+          "type": "label",
+          "text": "Nợ 3 tháng tiền trọ",
+          "color": "cream",
+          "size": "m",
+          "x": 63,
+          "y": 30,
+          "rot": -2,
+          "cue": "nợ"
+        },
+        {
+          "type": "label",
+          "text": "12 triệu",
+          "color": "red",
+          "size": "xl",
+          "x": 64,
+          "y": 58,
+          "rot": 2,
+          "cue": "12 triệu"
+        }
+      ]
+    },
+    {
+      "id": "mo-uoc-2",
+      "say": "Mẹ cần mổ mắt: 30 triệu. Chiếc xe máy cũ sắp hỏng: 25 triệu.",
+      "items": [
+        {
+          "type": "figure",
+          "hair": "bun",
+          "mood": "neutral",
+          "shirt": "pattern",
+          "x": 15,
+          "y": 68,
+          "w": 28,
+          "at": 0
+        },
+        {
+          "type": "label",
+          "text": "Mẹ mổ mắt",
+          "color": "yellow",
+          "size": "m",
+          "x": 42,
+          "y": 20,
+          "rot": -3,
+          "cue": "Mẹ"
+        },
+        {
+          "type": "label",
+          "text": "30 triệu",
+          "color": "red",
+          "size": "l",
+          "x": 44,
+          "y": 42,
+          "rot": 2,
+          "cue": "30 triệu"
+        },
+        {
+          "type": "emoji",
+          "char": "🛵",
+          "x": 80,
+          "y": 30,
+          "w": 20,
+          "in": "right",
+          "cue": "Chiếc xe"
+        },
+        {
+          "type": "label",
+          "text": "Xe sắp hỏng",
+          "color": "cream",
+          "size": "s",
+          "x": 79,
+          "y": 56,
+          "rot": 3,
+          "cue": "sắp hỏng"
+        },
+        {
+          "type": "label",
+          "text": "25 triệu",
+          "color": "black",
+          "size": "l",
+          "x": 76,
+          "y": 74,
+          "rot": -2,
+          "cue": "25 triệu"
+        }
+      ]
+    },
+    {
+      "id": "mo-uoc-3",
+      "enter": "push",
+      "say": "Bạn cộng thử. Trả hết mọi thứ, vẫn còn dư hơn một nửa.",
+      "items": [
+        {
+          "type": "paper",
+          "color": "cream",
+          "x": 27,
+          "y": 54,
+          "w": 36,
+          "h": 74,
+          "rot": -3,
+          "at": 0,
+          "in": "left",
+          "items": [
+            {
+              "type": "label",
+              "text": "Ghi chú",
+              "color": "black",
+              "size": "s",
+              "x": 50,
+              "y": 14,
+              "at": 0.3
+            },
+            {
+              "type": "text",
+              "text": "12 + 30 + 25",
+              "font": "mono",
+              "size": "m",
+              "x": 50,
+              "y": 40,
+              "in": "type",
+              "cue": "cộng thử"
+            },
+            {
+              "type": "label",
+              "text": "= 67 triệu",
+              "color": "yellow",
+              "size": "m",
+              "x": 50,
+              "y": 66,
+              "rot": 2,
+              "cue": "Trả hết"
+            }
+          ]
+        },
+        {
+          "type": "label",
+          "text": "Vẫn còn dư",
+          "color": "cream",
+          "size": "m",
+          "x": 72,
+          "y": 30,
+          "rot": 3,
+          "cue": "vẫn còn dư"
+        },
+        {
+          "type": "label",
+          "text": "133 triệu",
+          "color": "red",
+          "size": "xl",
+          "x": 72,
+          "y": 58,
+          "rot": -2,
+          "cue": "hơn một nửa"
+        }
+      ]
+    },
+    {
+      "id": "noi-dung-1",
+      "chapter": "Nội dung",
+      "enter": "swipe",
+      "wipe": {
+        "type": "ticket",
+        "number": "200.000.000",
+        "title": "CHUYỂN KHOẢN"
+      },
+      "say": "Rồi bạn kéo xuống, đọc nội dung chuyển khoản.",
+      "items": [
+        {
+          "type": "phone",
+          "x": 50,
+          "y": 82,
+          "w": 44,
+          "h": 190,
+          "at": 0,
+          "in": "none",
+          "grow": 0.06,
+          "items": [
+            {
+              "type": "label",
+              "text": "Nội dung chuyển khoản",
+              "color": "black",
+              "size": "s",
+              "x": 50,
+              "y": 13,
+              "cue": "nội dung"
+            },
+            {
+              "type": "tiles",
+              "text": "???",
+              "color": "cream",
+              "size": "xl",
+              "x": 50,
+              "y": 29,
+              "at": "+0.4"
+            }
+          ]
+        },
+        {
+          "type": "label",
+          "text": "Kéo xuống",
+          "color": "yellow",
+          "size": "m",
+          "x": 16,
+          "y": 30,
+          "rot": -5,
+          "cue": "kéo xuống"
+        }
+      ]
+    },
+    {
+      "id": "noi-dung-2",
+      "say": "Con gửi ba tiền mổ tim. Ba ráng chờ con về.",
+      "pause": 0.5,
+      "items": [
+        {
+          "type": "phone",
+          "x": 30,
+          "y": 82,
+          "w": 44,
+          "h": 190,
+          "at": 0,
+          "in": "none",
+          "items": [
+            {
+              "type": "label",
+              "text": "Nội dung chuyển khoản",
+              "color": "black",
+              "size": "s",
+              "x": 50,
+              "y": 13,
+              "at": 0,
+              "in": "none"
+            },
+            {
+              "type": "text",
+              "text": "Con gửi ba\ntiền mổ tim.",
+              "font": "plain",
+              "size": "m",
+              "x": 50,
+              "y": 28,
+              "in": "type",
+              "at": 0.1
+            },
+            {
+              "type": "text",
+              "text": "Ba ráng chờ con về.",
+              "font": "plain",
+              "size": "s",
+              "color": "green",
+              "x": 50,
+              "y": 41,
+              "in": "type",
+              "cue": "Ba ráng"
+            }
+          ]
+        },
+        {
+          "type": "label",
+          "text": "Tiền mổ tim",
+          "color": "red",
+          "size": "l",
+          "x": 76,
+          "y": 30,
+          "rot": 3,
+          "cue": "mổ tim"
+        },
+        {
+          "type": "figure",
+          "hair": "short",
+          "mood": "sad",
+          "shirt": "dark",
+          "x": 80,
+          "y": 74,
+          "w": 24,
+          "flip": true,
+          "cue": "Ba ráng"
+        }
+      ]
+    },
+    {
+      "id": "lua-chon-1",
+      "chapter": "Lựa chọn",
+      "enter": "zip",
+      "say": "Số tài khoản chỉ sai đúng một số. Ngoài bạn ra, chẳng ai biết.",
+      "items": [
+        {
+          "type": "label",
+          "text": "Của bạn",
+          "color": "cream",
+          "size": "s",
+          "x": 17,
+          "y": 26,
+          "rot": -3,
+          "at": 0.2
+        },
+        {
+          "type": "tiles",
+          "text": "038127496",
+          "color": "yellow",
+          "size": "l",
+          "x": 58,
+          "y": 26,
+          "at": 0.3
+        },
+        {
+          "type": "label",
+          "text": "Của họ",
+          "color": "cream",
+          "size": "s",
+          "x": 17,
+          "y": 50,
+          "rot": 2,
+          "cue": "chỉ sai"
+        },
+        {
+          "type": "tiles",
+          "text": "038127498",
+          "color": "cream",
+          "size": "l",
+          "x": 58,
+          "y": 50,
+          "cue": "chỉ sai"
+        },
+        {
+          "type": "arrow",
+          "color": "red",
+          "x": 93,
+          "y": 38,
+          "w": 10,
+          "rot": 180,
+          "in": "right",
+          "cue": "một số"
+        },
+        {
+          "type": "label",
+          "text": "Chẳng ai biết",
+          "color": "blackyellow",
+          "size": "l",
+          "x": 50,
+          "y": 78,
+          "rot": -2,
+          "cue": "chẳng ai biết"
+        }
+      ]
+    },
+    {
+      "id": "lua-chon-2",
+      "say": "Nếu là bạn, bạn bấm nút nào?",
+      "pause": 0.6,
+      "items": [
+        {
+          "type": "label",
+          "text": "Nếu là bạn",
+          "color": "cream",
+          "size": "m",
+          "x": 50,
+          "y": 18,
+          "rot": -2,
+          "cue": "Nếu là bạn"
+        },
+        {
+          "type": "label",
+          "text": "Hoàn tiền",
+          "color": "yellow",
+          "size": "xl",
+          "x": 27,
+          "y": 50,
+          "rot": -4,
+          "cue": "bấm"
+        },
+        {
+          "type": "label",
+          "text": "Im lặng",
+          "color": "red",
+          "size": "xl",
+          "x": 74,
+          "y": 56,
+          "rot": 3,
+          "at": "+0.4"
+        },
+        {
+          "type": "tiles",
+          "text": "?",
+          "color": "black",
+          "size": "xl",
+          "x": 50,
+          "y": 83,
+          "at": "+0.4"
+        }
+      ]
+    },
+    {
+      "id": "doi-vai",
+      "enter": "push",
+      "bg": "yellow",
+      "say": "Nhưng thử đổi vai xem. Nếu người chuyển nhầm là bạn, bạn mong người kia làm gì?",
+      "pause": 1.0,
+      "items": [
+        {
+          "type": "label",
+          "text": "Đổi vai",
+          "color": "black",
+          "size": "xl",
+          "x": 50,
+          "y": 22,
+          "rot": -3,
+          "cue": "đổi vai"
+        },
+        {
+          "type": "figure",
+          "mood": "sad",
+          "glasses": true,
+          "x": 13,
+          "y": 70,
+          "w": 26,
+          "at": 0.1
+        },
+        {
+          "type": "figure",
+          "hair": "short",
+          "mood": "neutral",
+          "shirt": "dark",
+          "x": 87,
+          "y": 70,
+          "w": 26,
+          "flip": true,
+          "cue": "người kia"
+        },
+        {
+          "type": "label",
+          "text": "Bạn mong người kia",
+          "color": "cream",
+          "size": "m",
+          "x": 50,
+          "y": 52,
+          "rot": 2,
+          "cue": "bạn mong"
+        },
+        {
+          "type": "label",
+          "text": "Làm gì?",
+          "color": "red",
+          "size": "xl",
+          "x": 50,
+          "y": 76,
+          "rot": -2,
+          "cue": "làm gì"
+        }
+      ]
+    }
+  ]
+}
