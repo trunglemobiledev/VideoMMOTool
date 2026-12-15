@@ -7,7 +7,6 @@
   "fps": 30,
   "chapter_word": "HỒI",
   "voice": {
-    "instruct": "male, young adult, moderate pitch",
     "speed": 1.12,
     "num_step": 16
   },

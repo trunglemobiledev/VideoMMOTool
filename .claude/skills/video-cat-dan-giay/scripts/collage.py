@@ -255,6 +255,11 @@ class VoiceMissing(RuntimeError):
     pass
 
 
+# The default narrator. A storyboard gets another voice only by asking for one (voice.instruct / voice.ref_audio).
+HOUSE_VOICE = ENGINE.parent / "voice" / "giong-mac-dinh.wav"
+HOUSE_INSTRUCT = "male, young adult, moderate pitch"
+
+
 def voice_model_ready(settings: dict) -> bool:
     """True when narration can start without downloading anything."""
     if settings.get("omnivoice_url"):
@@ -306,11 +311,16 @@ def make_voice(sb: dict, base: Path, build: Path, allow_download: bool = False) 
         return engine[0]
 
     ref_audio, ref_text = v.get("ref_audio"), v.get("ref_text")
+    instruct = (v.get("instruct") or "").strip()
     if ref_audio:
         ref_audio = str((base / ref_audio).resolve())
+    elif instruct in ("", HOUSE_INSTRUCT) and HOUSE_VOICE.exists() and lang == "vi":
+        # the house narrator: the sample clip of the 42-second example video, so every video sounds the same
+        ref_audio, ref_text = str(HOUSE_VOICE), HOUSE_VOICE.with_suffix(".txt").read_text(encoding="utf-8").strip()
+        log("Giọng đọc: giọng mặc định của skill (assets/voice/giong-mac-dinh.wav)")
     else:
-        # design one voice once, then clone it for every line so the narrator never changes
-        instruct = v.get("instruct") or "male, young adult, moderate pitch"
+        # a different voice was asked for: design it once, then clone it for every line so the narrator never changes
+        instruct = instruct or HOUSE_INSTRUCT
         seed_text = vc.normalize(max((t for _, t in lines), key=lambda t: min(len(t), 110)), lang)[:160]
         sig = hashlib.sha1(f"{instruct}|{seed_text}|{num_step}".encode()).hexdigest()[:12]
         ref = vdir / f"ref_{sig}.wav"

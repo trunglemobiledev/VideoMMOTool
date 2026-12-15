@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Xem thử cắt dán giấy</title>
+<!-- The same stage the final render captures frame by frame, so what plays here is what gets exported. -->
+<link rel="stylesheet" href="/collage-engine/stage.css">
+<style>
+  html, body { height: 100%; background: #0b0d11; }
+  #wrap { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage"></div></div>
+<script src="/collage-engine/stage.js"></script>
+<script>
+  let plan = null;
+  function fit() {
+    if (!plan) return;
+    const s = Math.min(innerWidth / plan.width, innerHeight / plan.height);
+    document.getElementById('wrap').style.transform =
+      `translate(${(innerWidth - plan.width * s) / 2}px, ${(innerHeight - plan.height * s) / 2}px) scale(${s})`;
+  }
+  window.loadPlan = async (p) => { plan = p; const info = await Stage.load(p); fit(); return info; };
+  window.seek = (t) => { if (plan) Stage.seek(t); };
+  addEventListener('resize', fit);
+</script>
+</body>
+</html>

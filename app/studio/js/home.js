@@ -15,15 +15,18 @@
   function mount(main) {
     grid = h('div', { class: 'proj-grid' });
     const box = h('div');
-    const modeSeg = seg([{ value: 'yt', label: 'Từ link YouTube', icon: 'link' }, { value: 'text', label: 'Từ truyện chữ', icon: 'file' }], mode,
+    const modeSeg = seg([{ value: 'yt', label: 'Từ link YouTube', icon: 'link' }, { value: 'text', label: 'Từ truyện chữ', icon: 'file' },
+      { value: 'collage', label: 'Cắt dán giấy', icon: 'scissors' }], mode,
       (v) => { mode = v; draw(); });
     const lead = h('p');
     function draw() {
       clear(box);
       lead.textContent = mode === 'yt'
         ? 'Dán một link YouTube — Studio tách cảnh và lời kể, vẽ lại hình, lồng giọng đọc mới, rồi bạn tinh chỉnh trên timeline và xuất video.'
+        : mode === 'collage'
+          ? 'Video ngắn kiểu cắt dán giấy: mỗi câu đọc lên thì vài chữ then chốt đập xuống màn hình thành nhãn giấy xé, kèm hình cắt dán. Hợp với tình huống "nếu là bạn, bạn sẽ làm gì?" cho Shorts, TikTok, Reels.'
         : 'Dán truyện chữ — AI đọc truyện, chia cảnh, vẽ bối cảnh có chuyển động và nhân vật, lời thoại hiện thành bong bóng chữ cạnh người nói, rồi dựng thành video hoàn chỉnh.';
-      add(box, mode === 'yt' ? ytBox() : textBox());
+      add(box, mode === 'yt' ? ytBox() : mode === 'collage' ? App.collageBox() : textBox());
     }
     root = h('div', { class: 'view home' },
       h('div', { class: 'page' },
@@ -37,6 +40,7 @@
         h('div', { class: 'page-head' }, h('div', { class: 'grow' }, h('h1', null, 'Dự án của bạn'))),
         grid));
     draw();
+    App.collageRedraw = draw;
     add(main, root);
     load();
   }

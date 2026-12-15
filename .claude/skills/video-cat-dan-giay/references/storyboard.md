@@ -12,7 +12,7 @@ Mục lục: [Khung file](#khung-file) · [Cảnh](#cảnh) · [Thời điểm](
   "size": [1280, 720],
   "fps": 30,
   "chapter_word": "HỒI",
-  "voice": { "instruct": "male, young adult, moderate pitch", "speed": 1.12 },
+  "voice": { "speed": 1.12 },
   "assets": { "ban": { "src": "img/ban.png", "cut": "bw" } },
   "scenes": [ { "id": "mo-1", "say": "…", "items": [ … ] } ]
 }
@@ -165,12 +165,14 @@ Cảnh mới lộ ra từ **giữa** chuyển cảnh (khoảng 0,15–0,25 giây
 ## Giọng, nhạc, tiếng động
 
 ```json
-"voice": { "instruct": "female, young adult, moderate pitch", "speed": 1.12, "num_step": 16 }
+"voice": { "speed": 1.12, "num_step": 16 }
+"voice": { "instruct": "female, young adult, moderate pitch", "speed": 1.12 }
 "voice": { "ref_audio": "voice/mau.wav", "ref_text": "lời trong file mẫu", "speed": 1.1 }
 "voice": { "files": "voice" }
 "voice": false
 ```
-- `instruct`: giới tính `male|female`; tuổi `child|teenager|young adult|middle-aged|elderly`; cao độ `very low pitch|low pitch|moderate pitch|high pitch|very high pitch`. Script tạo một câu mẫu bằng mô tả này rồi dùng nó làm giọng chuẩn cho mọi câu, nên giọng không đổi giữa các cảnh.
+- **Không ghi `instruct` lẫn `ref_audio`** (dòng đầu, cũng là khi bỏ hẳn khóa `voice`): dùng **giọng mặc định của skill**, file `assets/voice/giong-mac-dinh.wav`. Đó là giọng nam trẻ của video ví dụ 42 giây, do máy tạo ra chứ không phải giọng người thật. Mọi video dùng chung file này nên giọng giống hệt nhau từ video này sang video khác. Đây là lựa chọn thường ngày; ba dòng dưới chỉ dùng khi người dùng yêu cầu giọng khác.
+- `instruct`: tạo một giọng **mới** theo mô tả. Giới tính `male|female`; tuổi `child|teenager|young adult|middle-aged|elderly`; cao độ `very low pitch|low pitch|moderate pitch|high pitch|very high pitch`. Script tạo một câu mẫu bằng mô tả này rồi dùng nó làm giọng chuẩn cho mọi câu, nên giọng không đổi giữa các cảnh.
 - `ref_audio` + `ref_text`: dùng giọng mẫu 3–10 giây của người dùng (chỉ giọng họ có quyền dùng).
 - `speed` 1,1–1,15 cho nhịp nhanh của thể loại; `num_step` 16 nhanh, 32 mượt hơn.
 - `files`: thư mục chứa `<id cảnh>.wav|mp3|m4a`. Khoảng lặng đầu/cuối tự cắt.

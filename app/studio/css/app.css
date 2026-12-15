@@ -449,3 +449,26 @@ audio { color-scheme: dark; }
   .meta-head { grid-template-columns: 220px 1fr; }
   .lightbox-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------------------------------------------------------------- paper collage ("Cắt dán giấy") */
+.cl-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); gap: 22px; align-items: start; }
+.cl-grid.portrait { grid-template-columns: minmax(0, 1fr) minmax(320px, 1.25fr); }
+.cl-stage { width: 100%; border-radius: var(--r-lg); overflow: hidden; background: #0b0d11; border: 1px solid var(--line-2); box-shadow: 0 10px 40px rgba(0, 0, 0, .35); }
+.cl-stage.portrait { max-width: 400px; margin: 0 auto; }
+.cl-frame { display: block; width: 100%; height: 100%; border: 0; }
+.cl-slider { flex: 1; min-width: 0; accent-color: var(--accent); }
+.cl-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.cl-scenes { display: flex; flex-direction: column; gap: 4px; max-height: calc(100vh - 210px); overflow: auto; padding-right: 4px; }
+.cl-scene { display: flex; gap: 10px; align-items: baseline; width: 100%; text-align: left; padding: 9px 11px; border-radius: var(--r); border: 1px solid transparent;
+  background: var(--bg-2); color: var(--tx-2); cursor: pointer; font: inherit; }
+.cl-scene:hover { background: var(--bg-3); color: var(--tx); }
+.cl-scene.on { border-color: var(--accent); background: var(--accent-soft); color: var(--tx); }
+.cl-scene .n { color: var(--tx-4); font-size: 11.5px; }
+.cl-scene .d { font-size: 11.5px; white-space: nowrap; }
+.cl-scene .ch { display: block; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--accent-2); margin-bottom: 2px; }
+.cl-scene .say { display: block; line-height: 1.45; }
+.cl-json { width: 100%; height: calc(100vh - 290px); min-height: 320px; font-size: 12.5px; line-height: 1.5; white-space: pre; tab-size: 2; }
+.cl-warn { margin: 6px 0 0 18px; padding: 0; color: var(--tx-2); font-size: 13px; line-height: 1.55; }
+.notice.ok { background: rgba(63, 220, 136, .07); border-color: rgba(63, 220, 136, .28); }
+.notice.ok .ic { color: var(--green); }
+@media (max-width: 1000px) { .cl-grid, .cl-grid.portrait { grid-template-columns: 1fr; } .cl-scenes { max-height: none; } }

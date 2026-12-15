@@ -1,6 +1,33 @@
 # Kịch bản: công thức và số đo
 
-Mọi con số dưới đây đo từ một video mẫu 90 giây của thể loại (720p, lời đọc tiếng Việt). Dùng chúng làm mốc, không phải luật.
+File này có hai phần: **lối viết** (giọng văn mặc định, lấy từ bài mẫu 42 giây của skill) và **cấu trúc** (các hồi, nhịp, số đo, lấy từ một video mẫu 90 giây của thể loại, 720p, lời đọc tiếng Việt). Số đo là mốc, không phải luật.
+
+## Lối viết mặc định: bài mẫu 42 giây
+
+Mọi video viết theo giọng văn của bài dưới đây (lời đọc của `assets/example/storyboard.json`), trừ khi người dùng yêu cầu khác. Họ yêu cầu đổi điều gì (xưng hô, vùng miền, hài hước, trang trọng, câu dài hơn…) thì đổi đúng điều đó cho video ấy và giữ các nét còn lại. Đừng tự đổi giọng văn chỉ vì đề tài khác đi: người xem nhận ra kênh qua cách kể, giống như nhận ra qua giọng đọc. Bài mẫu chỉ để học cách viết; tình tiết của nó (chuyển khoản nhầm, tiền mổ tim) không dùng lại.
+
+> Sáng nay, tài khoản của bạn tự dưng có thêm 200 triệu. Nhưng chỉ một dòng nội dung chuyển khoản khiến bạn không dám tiêu một đồng.
+>
+> Chuyện bắt đầu lúc 6 giờ 47 sáng. Điện thoại rung lên. Ngân hàng báo có: cộng 200 triệu đồng. Bạn dụi mắt, đếm lại từng số không.
+>
+> Bạn đang nợ ba tháng tiền trọ: 12 triệu. Mẹ cần mổ mắt: 30 triệu. Chiếc xe máy cũ sắp hỏng: 25 triệu. Bạn cộng thử. Trả hết mọi thứ, vẫn còn dư hơn một nửa.
+>
+> Rồi bạn kéo xuống, đọc nội dung chuyển khoản. Con gửi ba tiền mổ tim. Ba ráng chờ con về.
+>
+> Số tài khoản chỉ sai đúng một số. Ngoài bạn ra, chẳng ai biết. Nếu là bạn, bạn bấm nút nào? Nhưng thử đổi vai xem. Nếu người chuyển nhầm là bạn, bạn mong người kia làm gì?
+
+Bài dài 157 âm tiết, 19 câu chia vào 12 cảnh; câu ngắn nhất 3 âm tiết, dài nhất 15, phần lớn 5–10. Những nét làm nên giọng văn ấy:
+
+- **"Bạn", thì hiện tại, không tên riêng.** Người xem là nhân vật chính. Người khác chỉ gọi bằng vai: mẹ, ngân hàng, người kia.
+- **Mở bằng mốc thời gian và con số to; câu thứ hai bắt đầu bằng "Nhưng"** rồi nêu một cái vướng rất nhỏ.
+- **Câu sự việc đi cặp với một cử chỉ.** "Điện thoại rung lên." "Bạn dụi mắt, đếm lại từng số không." Cử chỉ thay cho tính từ cảm xúc: cả bài không có chữ "sốc", "xúc động" hay "day dứt" nào.
+- **Dấu hai chấm thả con số ở cuối câu.** "Bạn đang nợ ba tháng tiền trọ: 12 triệu." Con số rơi vào chỗ nhấn giọng, đúng lúc nhãn đỏ đập xuống.
+- **Lời thường ngày:** "tự dưng", "ráng chờ", "chẳng ai biết", "cộng thử". Không từ sách vở ("tuy nhiên", "do đó", "quyết định"), không thành ngữ, không ví von.
+- **Bằng chứng chép nguyên văn, không kể lại:** "Con gửi ba tiền mổ tim. Ba ráng chờ con về." Tình cảm của cả bài nằm ở đúng chỗ này, trong lời của nhân vật chứ không phải lời người kể.
+- **Từ dẫn nhịp đứng đầu câu:** "Nhưng", "Rồi", "Chuyện bắt đầu lúc", "Ngoài bạn ra". Mỗi hồi mở bằng một từ như vậy.
+- **Không kết luận.** Không bài học, không "hãy", không xin bình luận. Hai câu cuối là "Nếu là bạn, bạn …?" rồi "Nhưng thử đổi vai xem. Nếu … là bạn, bạn mong … làm gì?"
+
+Tự kiểm sau khi viết: đọc to một lượt, câu nào phải lấy hơi giữa chừng thì cắt đôi; gạch mọi tính từ tả cảm xúc và thay bằng một con số hoặc một cử chỉ.
 
 ## Số đo của video mẫu
 

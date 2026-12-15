@@ -1148,6 +1148,11 @@ from . import hv_api  # noqa: E402
 
 hv_api.attach(app, job=_job, start=_start, llm=ai_client, do_render=do_render)
 
+# Paper-collage videos (/api/collage/..., engine files at /collage-engine/) – see app/collage_api.py.
+from . import collage_api  # noqa: E402
+
+collage_api.attach(app, job=_job, start=_start, llm=ai_client)
+
 # Timeline editor API (/api/jobs/{jid}/editor/...) + the Studio UI (app/studio).
 # Studio is the default page at "/" (also reachable at /studio/); the first UI (app/static) lives at /classic/.
 # The catch-all "/" mount has to come last.

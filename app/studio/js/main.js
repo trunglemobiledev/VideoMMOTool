@@ -17,7 +17,8 @@
     { id: 'export', label: 'Xuất video', icon: 'export', tip: 'Dựng và tải video' },
   ];
   App.STEPS = STEPS;
-  App.TASK_NAMES = { text: 'Dựng video từ truyện', analyze: 'Tải & phân tích', shots: 'Dò lại cảnh', ai: 'AI phân tích truyện', restyle: 'Vẽ lại hình', translate: 'AI dịch video', hv: 'Dàn cảnh HTML', preview: 'Đọc thử giọng', voice: 'Lồng tiếng', render: 'Dựng video' };
+  App.TASK_NAMES = { text: 'Dựng video từ truyện', analyze: 'Tải & phân tích', shots: 'Dò lại cảnh', ai: 'AI phân tích truyện', restyle: 'Vẽ lại hình', translate: 'AI dịch video', hv: 'Dàn cảnh HTML', preview: 'Đọc thử giọng', voice: 'Lồng tiếng', render: 'Dựng video',
+    cl_write: 'Dàn cảnh cắt dán', cl_check: 'Kiểm tra bố cục', cl_voice: 'Lồng tiếng', cl_render: 'Dựng video' };
   App.STAGES = { new: ['Đang chuẩn bị', ''], downloaded: ['Đã tải', ''], analyzed: ['Đã phân tích', 'accent'], voiced: ['Đã lồng tiếng', 'teal'], rendered: ['Đã xuất video', 'ok'] };
 
   // ---------------------------------------------------------------- events
@@ -42,6 +43,7 @@
   };
   App.analyzed = () => !!(S.project && (S.project.shots || []).length && S.project.stage !== 'new');
   App.isText = () => !!(S.project && S.project.kind === 'text');
+  App.isCollage = () => !!(S.project && S.project.kind === 'collage');
 
   let routing = 0;
   async function route() {
@@ -67,8 +69,11 @@
       }
     }
     let view = r.view;
-    if (r.jid && !App.views[view]) view = 'data';
-    if (r.jid && view !== 'data' && !App.analyzed()) view = 'data';
+    if (r.jid && App.isCollage()) view = 'collage'; // paper-collage projects live on one page
+    else {
+      if (r.jid && (!App.views[view] || view === 'collage')) view = 'data';
+      if (r.jid && view !== 'data' && !App.analyzed()) view = 'data';
+    }
     showView(view);
   }
 
@@ -214,6 +219,10 @@
     add(el, 
       h('button', { class: 'rail-item', onclick: () => App.go(null), 'data-tip': 'Tất cả dự án', 'data-tip-pos': 'right' }, icon('home', 20), 'Dự án'),
       h('div', { class: 'rail-sep' }));
+    if (App.isCollage()) {
+      add(el, h('button', { class: 'rail-item active', 'data-tip': 'Xem thử, sửa cảnh, lồng tiếng và xuất video', 'data-tip-pos': 'right' }, icon('scissors', 21), 'Cắt dán'));
+      return;
+    }
     const ok = App.analyzed();
     STEPS.forEach((s, i) => {
       add(el, h('button', {

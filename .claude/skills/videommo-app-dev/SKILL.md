@@ -35,6 +35,7 @@ Toàn bộ chữ trên giao diện và thông báo lỗi viết bằng **tiếng
 | `app/server.py` | Các hàm `do_*` của từng tác vụ và endpoint `/api/jobs…`: tạo dự án từ link hoặc truyện, phân tích, AI, vẽ lại, dịch, giọng, xuất |
 | `app/editor_api.py` | API cho Studio: lưu timeline/render, `voice_status`, `RENDER_KEYS` (các khóa render được phép sửa), `BLOCKING_TASKS`. Mount `app/studio` |
 | `app/hv_api.py` | API và static files cho `/hv/` |
+| `app/collage_api.py` | Video **cắt dán giấy** (`/api/collage/…`): nạp `scripts/collage.py` của skill `video-cat-dan-giay` bằng importlib, phục vụ động cơ ở `/collage-engine/`. `local_storyboard` dàn cảnh không cần AI, `ai_storyboard` nhờ AI viết; tác vụ `cl_write`, `cl_check`, `cl_voice`, `cl_render` |
 | `pipeline/ingest.py`, `transcript.py`, `shots.py` | yt-dlp; phụ đề/Whisper → câu có mốc thời gian; dò cảnh (so sánh trễ 1 s để bắt cảnh mờ chồng), khung hình chính, xóa phụ đề/logo |
 | `pipeline/llm.py` | Client chuẩn OpenAI. Dùng `chat()` và `structured(messages, name, schema, check=…)`: ép JSON theo schema, tự thử lại khi `check` báo lỗi, tự bỏ ảnh nếu model không xem được ảnh |
 | `pipeline/analysis.py` | AI phân tích truyện (`STORY_SCHEMA`), sửa kịch bản, mô tả cảnh |
@@ -80,6 +81,13 @@ Toàn bộ chữ trên giao diện và thông báo lỗi viết bằng **tiếng
   - `do_shots` xóa bản lưu này.
 - Cảnh mới dùng chính ảnh HTML làm `frame`/`clean`/`thumb`. Cảnh nào chụp lỗi thì mượn ảnh của cảnh bên cạnh, **không bao giờ** dùng khung gốc.
 - `kind: "text"` luôn chạy `fresh`, nhưng không chia cảnh lại ở bước Đồ họa (nút "Chia cảnh lại…" nằm ở bước Dữ liệu).
+
+**Cắt dán giấy** (`POST /api/collage`, tab thứ ba ở trang chủ, màn hình `app/studio/js/collage.js`):
+
+- Dự án có `kind: "collage"`; toàn bộ nội dung nằm trong `storyboard.json` của dự án (định dạng: `references/storyboard.md` của skill `video-cat-dan-giay`), `shots`/`segments` để trống. Router trong `main.js` luôn đưa dự án này về view `collage`.
+- `GET /api/collage/{jid}` trả plan đã đổi đường dẫn file thành URL. `collage-player.html` nạp đúng `stage.js` mà bản xuất chụp từng khung, nên xem thử giống hệt video.
+- Dàn cảnh và trộn tiếng chạy trong tiến trình; chụp thử và xuất video gọi CLI của skill bằng tiến trình con (tiến độ đọc từ dòng `khung n/N`, hủy bằng cách dừng tiến trình).
+- Sửa động cơ hay định dạng storyboard thì sửa trong skill, không chép sang `app/`.
 
 **Truyện chữ** (`POST /api/jobs/text`, tác vụ `text`, hàm `do_text`):
 1. `storyboard.split_story`: lời trong ngoặc “…” "…" «…» và dòng bắt đầu bằng “- …” là thoại; câu dưới 28 ký tự được gộp, câu dài được cắt ở dấu phẩy.

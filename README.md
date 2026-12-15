@@ -18,6 +18,14 @@ Hoặc dán **truyện chữ** để ra thẳng video thành phẩm:
 Truyện chữ → AI chia cảnh & gán lời thoại → cảnh HTML động + nhân vật → (lồng tiếng) → MP4 có bong bóng thoại
 ```
 
+Hoặc làm video ngắn kiểu **cắt dán giấy** (chữ đập xuống theo lời đọc, hình cắt dán) ở tab "Cắt dán giấy" trên trang chủ:
+
+```
+Ý tưởng hoặc lời đọc → storyboard (AI viết, hoặc tự dàn mỗi câu một cảnh) → xem thử ngay trên web → kiểm tra bố cục → (lồng tiếng) → MP4 ngang hoặc dọc
+```
+
+Tab này dùng chung động cơ với skill [video-cat-dan-giay](.claude/skills/video-cat-dan-giay/SKILL.md): trang web chỉ là giao diện cho `scripts/collage.py` của skill, nên cần giữ thư mục skill đó.
+
 Hướng dẫn phát triển chính tool (kiến trúc, cách thêm tính năng, kiểm thử): [videommo-app-dev](.claude/skills/videommo-app-dev/SKILL.md).
 
 ## Tính năng chính
@@ -193,6 +201,7 @@ app/
   core.py            kho dự án (workspace/<id>/project.json), cài đặt, tác vụ nền
   editor_api.py      API trình biên tập (tách/gộp/cắt, hoàn tác, sóng âm)
   hv_api.py          API Cảnh HTML
+  collage_api.py     API video cắt dán giấy (gọi động cơ trong .claude/skills/video-cat-dan-giay)
   omnivoice_server.py  worker OmniVoice chạy riêng (máy GPU / Colab)
   pipeline/
     ingest.py  transcript.py  shots.py   tải video, tách câu, dò cảnh, làm sạch khung
@@ -205,6 +214,7 @@ app/
   hv/       nhân vật, bối cảnh, trình phát và trang chỉnh Cảnh HTML
   static/   giao diện đầu tiên (/classic/)
 .claude/skills/video-remake-truyen-dan-gian/SKILL.md   công thức format + quy trình remake
+.claude/skills/video-cat-dan-giay/                     skill + động cơ video cắt dán giấy (stage.js, collage.py)
 ```
 
 ## Tình trạng
