@@ -14,12 +14,12 @@ Video là thứ để **xem**, nên phần quyết định chất lượng là v
 1. **Chốt đề bài.** Cần biết: chủ đề hoặc câu chuyện, thời lượng, khung ngang 16:9 hay dọc 9:16, có lời đọc không. Thiếu thì tự chọn rồi nói rõ: 60–90 giây, ngang (dọc nếu họ nhắc Shorts/TikTok/Reels), có lời đọc. Giọng đọc và lối viết thì không hỏi: dùng mặc định của skill (mục "Mặc định của skill"). Chỉ hỏi lại khi không có cả chủ đề.
 2. **Viết lời đọc** theo `references/kich-ban.md`: lối viết mặc định ở đầu file, rồi công thức các hồi (móc câu → các hồi → câu hỏi đổi vai). Viết truyện mới; video mẫu chỉ là nơi học cấu trúc, không chép lại tình tiết của nó.
 3. **Dàn cảnh** thành `storyboard.json`: mỗi câu đọc là một cảnh, mỗi cụm từ quan trọng là một nhãn gắn `cue`. Đọc `references/storyboard.md` trước khi viết; chép `assets/example/storyboard.json` làm khung. Chạy `check` ngay sau đó: nó in tổng thời lượng và thời điểm từng phần tử, nên chỉnh câu chữ cho đúng độ dài ở bước này, trước khi dựng hình.
-4. **Hình ảnh**: xem `references/hinh-anh.md`. Có công cụ tạo ảnh hoặc ảnh của người dùng thì cắt thành sticker; không có thì dùng đồ vật vẽ sẵn (vé, điện thoại, đồng hồ, hình người giấy, emoji in). Video vẫn dựng được khi chưa có ảnh nào; khi đó ghi prompt của từng ảnh còn thiếu vào `img/PROMPTS.md` để người dùng tạo sau và bạn chỉ việc thay hình thế chỗ.
+4. **Hình ảnh**: xem `references/hinh-anh.md`. Có chủ đề là **chủ động lấy ảnh thật**, không chờ được đưa: ảnh người dùng gửi thì `images.py scan` rồi dán nhãn; không thì liệt kê ảnh cần (`images.py needs`), tìm trên mạng với giấy phép dùng được (`images.py search`), nhìn tờ ứng viên và `pick`. Mỗi cảnh nên có ít nhất một ảnh thật (đồ vật, bối cảnh); nhân vật chính thì dùng ảnh tạo hoặc `figure`. Tấm nào tìm không ra thì dùng đồ vẽ sẵn thế chỗ, ghi prompt vào `img/PROMPTS.md` và xin người dùng đúng tấm đó. Cuối cùng `images.py assets` đưa nhãn vào storyboard và viết `img/NGUON-ANH.md` (ghi công tác giả). Người dùng dặn không tải gì thì bỏ phần tìm trên mạng.
 5. **Dựng ảnh thử và nhìn**: chạy `stills`, mở các file `sheet_*.jpg` bằng Read, sửa storyboard, lặp lại tới khi sạch (mục "Nhìn ảnh thử" bên dưới).
 6. **Xuất**: `render --preview` để nghe/xem nhịp, rồi `render` bản cuối.
-7. **Báo lại** cho người dùng: đường dẫn file, thời lượng, những gì còn thiếu (chưa có lời đọc, ảnh nào đang là hình thế chỗ), và đề nghị bước tiếp.
+7. **Báo lại** cho người dùng: đường dẫn file, thời lượng, những gì còn thiếu (chưa có lời đọc, ảnh nào đang là hình thế chỗ), ảnh nào lấy từ mạng và phần ghi công cần dán vào mô tả video (từ `img/NGUON-ANH.md`), và đề nghị bước tiếp.
 
-Mỗi video một thư mục trong dự án, ví dụ `workspace/<ten-video>/` chứa `storyboard.json`, `img/` (ảnh gốc), `video.mp4`. Script tự tạo `.build/` bên cạnh (xóa được).
+Mỗi video một thư mục trong dự án, ví dụ `workspace/<ten-video>/` chứa `storyboard.json`, `img/` (ảnh gốc, `nhan.json` là nhãn của chúng), `video.mp4`. Script tự tạo `.build/` bên cạnh (xóa được).
 
 ## Mặc định của skill
 
@@ -93,13 +93,13 @@ Sau đó soi vài điểm giữa chuyển động bằng `--times` (ngay sau m�
 |---|---|
 | `references/kich-ban.md` | viết lời đọc: lối viết mặc định kèm bài mẫu, cấu trúc các hồi, nhịp, số đo, khuôn điền chỗ trống |
 | `references/storyboard.md` | viết hoặc sửa `storyboard.json`: mọi loại phần tử, cú pháp thời gian, chuyển cảnh, máy quay, giọng đọc, công thức bố cục |
-| `references/hinh-anh.md` | cần ảnh người/đồ vật/bối cảnh: prompt tạo ảnh, cắt sticker bằng `cutout.py`, phương án khi không có công cụ tạo ảnh |
+| `references/hinh-anh.md` | cần ảnh người/đồ vật/bối cảnh: tìm ảnh trên mạng và dán nhãn bằng `images.py`, quy tắc ảnh người, prompt tạo ảnh, cắt sticker bằng `cutout.py` |
 | `assets/example/storyboard.json` | cần một ví dụ chạy được (12 cảnh, 42 giây, không cần ảnh ngoài) |
 | `assets/voice/giong-mac-dinh.wav` + `.txt` | giọng đọc mặc định và lời của nó; chỉ thay khi người dùng muốn đổi giọng cho mọi video về sau |
 | `assets/engine/` | trình phát HTML (`stage.js`); chỉ sửa khi phải thêm loại phần tử hoặc hiệu ứng mới |
 
 ## Trước khi giao
 
-- Truyện, hình, giọng là của người dùng hoặc tạo mới. Không chép truyện/hình của kênh khác, không clone giọng người thật khi chưa được đồng ý, nhạc phải có giấy phép.
+- Truyện, hình, giọng là của người dùng, tạo mới, hoặc ảnh mạng có giấy phép cho phép (do `images.py` lọc, kèm ghi công). Không chép truyện/hình của kênh khác, không clone giọng người thật khi chưa được đồng ý, nhạc phải có giấy phép.
 - Nói thật những gì chưa xong: bản không lời, hình người đang là hình giấy thế chỗ, ảnh nào cắt nền chưa sạch.
 - Công cụ tạo ảnh có tính phí (Figma AI, Weave…) chỉ dùng sau khi người dùng đồng ý.
