@@ -11,7 +11,7 @@
   const fmt = (t) => { t = Math.max(0, t || 0); return Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') + '.' + Math.floor((t % 1) * 10); };
 
   // ---------------------------------------------------------------- home box
-  let draft = '', draftTitle = '';
+  let draft = '', draftTitle = '', draftArticle = '', draftFiles = [];
   const copts = { mode: 'idea', portrait: false, voice: true, seconds: 45 };
 
   App.collageBox = function () {
@@ -25,6 +25,18 @@
         : 'Dán lời đọc vào đây. Mỗi câu thành một cảnh; con số và vài chữ quan trọng của câu tự thành nhãn giấy.\n\nVí dụ:\nSáng nay, tài khoản của bạn tự dưng có thêm 200 triệu. Nhưng chỉ một dòng nội dung chuyển khoản khiến bạn không dám tiêu một đồng.',
       oninput: () => { draft = area.value; paint(); } });
     const titleIn = h('input', { class: 'input', placeholder: 'Tên video (để trống cũng được)', value: draftTitle, oninput: (e) => (draftTitle = e.target.value) });
+    const fileIn = h('input', { type: 'file', accept: 'image/*,video/*', multiple: true, style: 'display:none',
+      onchange: () => { draftFiles.push(...Array.from(fileIn.files)); fileIn.value = ''; paintFiles(); } });
+    const chips = h('div', { class: 'row wrap', style: 'gap:6px;flex:1' });
+    function paintFiles() {
+      clear(chips);
+      draftFiles.forEach((f, i) => add(chips, h('span', { class: 'badge', title: f.name },
+        f.name.length > 28 ? f.name.slice(0, 26) + '…' : f.name,
+        h('button', { class: 'btn ghost icon sm', style: 'margin-left:2px', onclick: () => { draftFiles.splice(i, 1); paintFiles(); } }, icon('x', 11)))));
+    }
+    paintFiles();
+    const artIn = h('input', { class: 'input', placeholder: 'Link bài viết (tùy chọn) — tool tải nội dung về làm truyện', value: draftArticle,
+      oninput: (e) => (draftArticle = e.target.value) });
     const go = h('button', { class: 'btn primary lg', onclick: () => create(mode) }, icon('scissors', 18), 'Dàn cảnh');
     const ex = h('button', { class: 'btn ghost', onclick: () => create('example'), 'data-tip': 'Mở sẵn một video 42 giây để xem cách làm' }, icon('film', 16), 'Mở ví dụ mẫu');
     function paint() {
@@ -36,17 +48,27 @@
           : `${sents} câu → ${sents} cảnh · khoảng ${Math.max(3, Math.round(syl / 4.6 + sents * 0.4))} giây`;
     }
     async function create(m) {
-      if (m !== 'example' && draft.trim().length < 20) { toast('Hãy viết ý tưởng hoặc dán lời đọc (ít nhất một hai câu).', 'err'); area.focus(); return; }
+      if (m !== 'example' && draft.trim().length < 20 && !draftArticle.trim()) { toast('Hãy viết ý tưởng, dán lời đọc hoặc dán link bài viết.', 'err'); area.focus(); return; }
       go.disabled = ex.disabled = true;
+      const files = m === 'example' ? [] : draftFiles.slice();
+      let r;
       try {
-        const r = await api.post('/api/collage', { mode: m, text: m === 'example' ? '' : draft, title: m === 'example' ? '' : draftTitle,
-          portrait: copts.portrait, voice: copts.voice, seconds: copts.seconds });
-        if (m !== 'example') { draft = ''; draftTitle = ''; }
-        App.go(r.id, 'collage');
+        r = await api.post('/api/collage', { mode: m, text: m === 'example' ? '' : draft, title: m === 'example' ? '' : draftTitle,
+          portrait: copts.portrait, voice: copts.voice, seconds: copts.seconds,
+          article: m === 'example' ? '' : draftArticle.trim(), attach: files.length > 0 });
       } catch (e) {
         toast(e.message, 'err');
         go.disabled = ex.disabled = false;
+        return;
       }
+      if (files.length) {  // pictures/videos first, then let the server write the storyboard with them
+        for (const f of files) {
+          try { await api.upload(C(r.id) + '/attach', f); } catch (e) { toast(f.name + ': ' + e.message, 'err'); }
+        }
+        try { await api.post(C(r.id) + '/write', {}); } catch (e) { toast(e.message, 'err'); }
+      }
+      if (m !== 'example') { draft = ''; draftTitle = ''; draftArticle = ''; draftFiles = []; }
+      App.go(r.id, 'collage');
     }
     const sel = (key, items) => h('select', { class: 'select', onchange: (e) => { const v = e.target.value; copts[key] = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; if (key === 'mode') App.collageRedraw && App.collageRedraw(); } },
       items.map(([v, l]) => h('option', { value: String(v), selected: String(copts[key]) === String(v) }, l)));
@@ -54,6 +76,11 @@
     return h('div', { class: 'url-box', style: 'padding:12px' },
       h('div', { class: 'row', style: 'gap:8px;margin-bottom:6px' }, titleIn),
       h('div', { style: 'border:1px solid var(--line);border-radius:10px;background:var(--bg-1)' }, area),
+      h('div', { class: 'row wrap', style: 'gap:8px;margin:8px 2px 2px' }, fileIn,
+        h('button', { class: 'btn ghost sm', onclick: () => fileIn.click() }, icon('upload', 15), 'Ảnh / video đính kèm…'), chips),
+      h('div', { style: 'margin:6px 2px' }, artIn),
+      h('div', { class: 'hint', style: 'margin:0 2px 2px' },
+        'Ảnh và video đính kèm thành sticker cắt dán trong cảnh; link bài viết được tải nội dung về làm truyện. File gốc vẫn được lưu trong dự án.'),
       h('div', { class: 'row', style: 'margin:8px 2px 2px' }, h('div', { class: 'grow' }, info)),
       h('div', { class: 'url-adv' },
         hasKey ? field('Bạn đang có', sel('mode', [['idea', 'Ý tưởng · AI viết lời đọc'], ['text', 'Lời đọc viết sẵn']])) : null,

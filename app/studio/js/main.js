@@ -308,12 +308,20 @@
 
   // ---------------------------------------------------------------- boot
   App.boot = async () => {
+    let me = {};
+    try { me = await api.get('/api/auth/me'); } catch (e) { me = {}; }
+    S.auth = me;
+    const authBtn = me.user
+      ? h('button', { class: 'btn ghost', 'data-tip': 'Đăng xuất khỏi ' + me.user.username, onclick: logout }, icon('user', 17), me.user.display_name || me.user.username)
+      : me.guest ? h('a', { class: 'btn ghost', href: '/login/' }, icon('lock', 17), 'Đăng nhập')
+      : me.setup ? h('a', { class: 'btn ghost', href: '/login/', 'data-tip': 'Chưa có tài khoản nào' }, icon('lock', 17), 'Tạo tài khoản') : null;
     $('#app').append(h('div', { class: 'shell no-rail' },
       h('header', { class: 'topbar' },
         h('a', { class: 'brand', href: '#/' }, h('span', { class: 'brand-mark' }, icon('play', 15)), 'VideoMMO', h('small', null, 'Studio')),
         h('div', { class: 'crumb' }),
         h('div', { class: 'spacer' }),
         h('div', { id: 'task-slot' }),
+        authBtn,
         h('button', { class: 'btn ghost', onclick: () => App.openSettings() }, icon('sliders', 17), 'Cài đặt'),
         h('div', { class: 'topbar-progress' }, h('i'))),
       h('nav', { class: 'rail' }),
@@ -327,4 +335,11 @@
     window.addEventListener('hashchange', route);
     route();
   };
+
+  async function logout() {
+    const ok = await App.ui.confirmDialog('Đăng xuất?', 'Bạn sẽ cần đăng nhập lại để mở Studio.', { ok: 'Đăng xuất' });
+    if (!ok) return;
+    try { await api.post('/api/auth/logout'); } catch (e) { /* the cookie may already be gone */ }
+    location.href = '/login/';
+  }
 })();

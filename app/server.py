@@ -9,14 +9,15 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
+from urllib.parse import quote
 
 import cv2
 import numpy as np
-from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi import Body, FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import core
+from . import auth, core
 from .core import Job, TaskCtx, jdump, load_settings, start_task
 from .pipeline import analysis as ai
 from .pipeline import restyle as rs
@@ -31,6 +32,7 @@ for stream in (sys.stdout, sys.stderr):
         pass
 
 STATIC = Path(__file__).parent / "static"
+LOGIN = Path(__file__).parent / "login"
 app = FastAPI(title="VideoMMO Studio")
 
 YT_RE = re.compile(r"(?:youtu\.be/|v=|/shorts/|/embed/|/live/)([A-Za-z0-9_-]{11})")
@@ -51,6 +53,81 @@ def _start(jid: str, name: str, fn):
         return start_task(jid, name, fn).as_dict()
     except RuntimeError as e:
         raise HTTPException(409, str(e))
+
+
+# ================================================================ login
+@app.middleware("http")
+async def auth_gate(request: Request, call_next):
+    """Login required once an account exists (open while no account exists yet, so the
+    tool still works out of the box). The login page and its API stay open."""
+    path = request.url.path
+    if path == "/login" or path.startswith("/login/") or path.startswith("/api/auth/") or path == "/favicon.ico":
+        return await call_next(request)
+    if auth.user_count() == 0:
+        return await call_next(request)
+    user = auth.session_user(request.cookies.get(auth.COOKIE) or "")
+    if user:
+        request.state.user = user
+        return await call_next(request)
+    if request.cookies.get(auth.GUEST) == "1":  # the person chose to use it without an account
+        return await call_next(request)
+    if request.method in ("GET", "HEAD") and "text/html" in (request.headers.get("accept") or ""):
+        return RedirectResponse(f"/login/?next={quote(path)}", status_code=303)
+    return JSONResponse({"detail": "Chưa đăng nhập"}, status_code=401)
+
+
+def _with_login(resp: JSONResponse, token: str):
+    resp.set_cookie(auth.COOKIE, token, max_age=auth.SESSION_DAYS * 86400, httponly=True, samesite="lax", path="/")
+    return resp
+
+
+@app.get("/api/auth/status")
+def auth_status():
+    return {"setup": auth.user_count() == 0}
+
+
+@app.get("/api/auth/me")
+def auth_me(request: Request):
+    return {"user": auth.session_user(request.cookies.get(auth.COOKIE) or ""),
+            "guest": request.cookies.get(auth.GUEST) == "1",
+            "setup": auth.user_count() == 0}
+
+
+@app.post("/api/auth/register")
+def auth_register(body: dict = Body(...)):
+    """The first account (the login page offers it while the database has no user)."""
+    if auth.user_count() > 0:
+        raise HTTPException(403, "Đã có tài khoản: hãy đăng nhập, hoặc tạo thêm bằng: python -m app.auth add <tên>")
+    try:
+        u = auth.create_user(body.get("username", ""), body.get("password", ""), body.get("display_name", ""))
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    return _with_login(JSONResponse({"ok": True, "user": u}), auth.new_session(u["id"]))
+
+
+@app.post("/api/auth/login")
+def auth_login(body: dict = Body(...)):
+    u = auth.verify_login(body.get("username", ""), body.get("password", ""))
+    if not u:
+        raise HTTPException(401, "Sai tên đăng nhập hoặc mật khẩu")
+    return _with_login(JSONResponse({"ok": True, "user": u}), auth.new_session(u["id"]))
+
+
+@app.post("/api/auth/guest")
+def auth_guest():
+    """Use the tool without an account: remembered in this browser for 30 days."""
+    resp = JSONResponse({"ok": True})
+    resp.set_cookie(auth.GUEST, "1", max_age=auth.SESSION_DAYS * 86400, httponly=True, samesite="lax", path="/")
+    return resp
+
+
+@app.post("/api/auth/logout")
+def auth_logout(request: Request):
+    auth.drop_session(request.cookies.get(auth.COOKIE) or "")
+    resp = JSONResponse({"ok": True})
+    resp.delete_cookie(auth.COOKIE, path="/")
+    resp.delete_cookie(auth.GUEST, path="/")
+    return resp
 
 
 # ================================================================ pipeline steps
@@ -1142,6 +1219,10 @@ async def all_errors(_, exc: Exception):
 
 
 app.mount("/ws", StaticFiles(directory=str(core.WORK)), name="ws")
+
+# Login page (/login/) – kept before the catch-all mounts; the auth gate in auth_gate() lets it through.
+if LOGIN.is_dir():
+    app.mount("/login", StaticFiles(directory=str(LOGIN), html=True), name="login")
 
 # HTML-video scenes (/api/jobs/{jid}/hv/..., editor page at /hv/) – see app/hv_api.py.
 from . import hv_api  # noqa: E402

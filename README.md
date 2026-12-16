@@ -104,6 +104,20 @@ Lần chạy đầu sẽ:
 
 Không có key, tool vẫn chạy đủ quy trình: bộ lọc vẽ lại offline, dàn cảnh HTML tự động theo từ khóa và OmniVoice chạy trên máy.
 
+## Tài khoản đăng nhập
+
+Chưa có tài khoản nào thì tool mở tự do. Tạo tài khoản đầu tiên ở trang **/login/** (hoặc nút "Tạo tài khoản" trên Studio) là từ đó mọi giao diện và API đều phải đăng nhập; phiên giữ 30 ngày trong cookie. Trang đăng nhập cũng có nút **Tiếp tục không đăng nhập** nếu bạn không muốn dùng tài khoản — lựa chọn đó được nhớ 30 ngày trong trình duyệt, và đăng xuất sẽ bỏ nó.
+
+- Tài khoản và phiên nằm trong SQLite ở `data/app.db` (đã gitignore). Mật khẩu lưu dạng hash PBKDF2-SHA256 có muối, không lưu chữ gốc.
+- Quản lý tài khoản từ terminal:
+  ```powershell
+  python -X utf8 -m app.auth add <tên> --display "Tên hiện"   # tạo mới hoặc đặt lại mật khẩu
+  python -X utf8 -m app.auth list
+  python -X utf8 -m app.auth reset <tên>
+  python -X utf8 -m app.auth delete <tên>
+  ```
+- Đăng xuất bằng nút tên tài khoản trên thanh trên cùng của Studio.
+
 ## Quy trình 5 bước (Studio)
 
 | Bước | Việc làm | Kết quả trong `workspace/<dự án>/` |

@@ -34,6 +34,7 @@ Toàn bộ chữ trên giao diện và thông báo lỗi viết bằng **tiếng
 | `app/core.py` | Các phần dùng chung: settings (`load_settings`, khóa bí mật); `Job` (`load`, `save`, `mutate`, `p()`, `rel()`); tác vụ nền `start_task` và `TaskCtx` (`progress`, `log`, `check` để hủy); `run`/`probe_duration` cho ffmpeg |
 | `app/server.py` | Các hàm `do_*` của từng tác vụ và endpoint `/api/jobs…`: tạo dự án từ link hoặc truyện, phân tích, AI, vẽ lại, dịch, giọng, xuất |
 | `app/editor_api.py` | API cho Studio: lưu timeline/render, `voice_status`, `RENDER_KEYS` (các khóa render được phép sửa), `BLOCKING_TASKS`. Mount `app/studio` |
+| `app/auth.py` | Đăng nhập: tài khoản + phiên trong SQLite (`data/app.db`, đổi bằng `VMMO_DB`), hash mật khẩu PBKDF2, CLI `python -m app.auth add/list/reset/delete`. `server.auth_gate` chặn mọi trang/API khi đã có tài khoản; trang đăng nhập ở `app/login/` |
 | `app/hv_api.py` | API và static files cho `/hv/` |
 | `app/collage_api.py` | Video **cắt dán giấy** (`/api/collage/…`): nạp `scripts/collage.py` của skill `video-cat-dan-giay` bằng importlib, phục vụ động cơ ở `/collage-engine/`. `local_storyboard` dàn cảnh không cần AI, `ai_storyboard` nhờ AI viết; tác vụ `cl_write`, `cl_check`, `cl_voice`, `cl_render` |
 | `pipeline/ingest.py`, `transcript.py`, `shots.py` | yt-dlp; phụ đề/Whisper → câu có mốc thời gian; dò cảnh (so sánh trễ 1 s để bắt cảnh mờ chồng), khung hình chính, xóa phụ đề/logo |

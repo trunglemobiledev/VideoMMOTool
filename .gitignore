@@ -1,5 +1,6 @@
 .venv/
 workspace/
+data/
 settings.json
 __pycache__/
 *.pyc

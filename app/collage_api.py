@@ -19,7 +19,7 @@ import sys
 import time
 from pathlib import Path
 
-from fastapi import APIRouter, Body, FastAPI, HTTPException
+from fastapi import APIRouter, Body, FastAPI, File, HTTPException, UploadFile
 from fastapi.staticfiles import StaticFiles
 
 from . import core
@@ -30,6 +30,9 @@ ENGINE = SKILL / "assets" / "engine"
 SCRIPT = SKILL / "scripts" / "collage.py"
 EXAMPLE = SKILL / "assets" / "example" / "storyboard.json"
 MAX_CHARS = 6000
+MAX_ATTACH = 60 * 1024 * 1024  # per uploaded file
+IMG_EXT = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
+VID_EXT = {".mp4", ".mov", ".webm", ".mkv", ".avi", ".m4v"}
 
 router = APIRouter(prefix="/api/collage", tags=["collage"])
 _deps: dict = {}
@@ -103,9 +106,69 @@ def _figure(sentence: str, i: int) -> dict:
     return it
 
 
-def local_storyboard(text: str, title: str = "", portrait: bool = False, voice: bool = True) -> dict:
+# ================================================================ attachments + article link
+_TAG_STRIP = re.compile(r"(?is)<(script|style|noscript|svg|iframe|form|nav|header|footer)\b.*?</\1>")
+
+
+def extract_article_text(raw: str) -> str:
+    """HTML of an article page → readable plain text: title first, then the paragraphs."""
+    import html as _html
+    t = _TAG_STRIP.sub(" ", raw or "")
+    m = re.search(r"(?is)<article\b.*?</article>", t) or re.search(r"(?is)<main\b.*?</main>", t)
+    if m:
+        t = m.group(0)
+    title = re.search(r"(?is)<title[^>]*>(.*?)</title>", raw or "")
+    t = re.sub(r"(?i)</(p|div|h[1-6]|li|section|article|blockquote|tr|td)>|<br\s*/?>", "\n", t)
+    t = re.sub(r"(?s)<[^>]+>", " ", t)
+    t = _html.unescape(t)
+    t = re.sub(r"[ \t\u00a0]+", " ", t)
+    lines = [ln.strip() for ln in t.splitlines() if ln.strip()]
+    if title and title.group(1).strip():
+        head = _html.unescape(re.sub(r"<[^>]+>", "", title.group(1))).strip()
+        if head and (not lines or head not in lines[0]):
+            lines.insert(0, head)
+    return "\n".join(lines)
+
+
+def fetch_article(url: str) -> str:
+    """Article URL → its text, for using the page as the story/idea."""
+    import requests
+    if not re.match(r"https?://", url or ""):
+        raise HTTPException(400, "Link bài viết phải bắt đầu bằng http:// hoặc https://")
+    try:
+        r = requests.get(url, timeout=25, headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36",
+            "Accept-Language": "vi,en;q=0.8"})
+    except requests.RequestException as e:
+        raise HTTPException(400, f"Không mở được link bài viết: {e}")
+    if not r.ok:
+        raise HTTPException(400, f"Link bài viết trả lỗi HTTP {r.status_code}")
+    raw = r.text
+    is_html = "html" in (r.headers.get("content-type") or "").lower() or bool(re.search(r"(?i)<html|<body|<p[ >]", raw[:4000]))
+    text = extract_article_text(raw) if is_html else raw
+    text = re.sub(r"\n{3,}", "\n\n", text).strip()
+    if len(text) < 40:
+        raise HTTPException(400, "Không đọc được nội dung bài viết (trang chặn tải hoặc chỉ có JavaScript)")
+    return text
+
+
+def _unique(p: Path) -> Path:
+    if not p.exists():
+        return p
+    for k in range(2, 1000):
+        q = p.with_stem(f"{p.stem}_{k}")
+        if not q.exists():
+            return q
+    return p
+
+
+def local_storyboard(text: str, title: str = "", portrait: bool = False, voice: bool = True,
+                     images: list[dict] | None = None) -> dict:
     """Narration → storyboard with no AI: one sentence per scene, labels lifted from the sentence
-    (its number, how it opens, how it ends), a stand-in figure or prop on the other side."""
+    (its number, how it opens, how it ends), a stand-in figure or prop on the other side.
+    `images` ({name, file, cut}) become cut-out stickers placed in the scenes."""
+    images = images or []
+    names = [x["name"] for x in images]
     sents = split_sentences(text)
     n = len(sents)
     chapters = {}
@@ -165,18 +228,21 @@ def local_storyboard(text: str, title: str = "", portrait: bool = False, voice: 
         clock = re.search(r"\b(\d{1,2})\s?(?:giờ|h|:)\s?(\d{1,2})\b", core_s)
         if clock:
             vis: dict = {"type": "clock", "time": f"{int(clock.group(1)):02d}:{int(clock.group(2)):02d}", "w": 44 if portrait else 24}
+        elif images and (i % 3 != 1 or not emo):
+            pic = images[i % len(images)]
+            vis = {"type": "cutout", "src": pic["name"], "w": 46 if portrait else 30}
         elif emo and i % 3 == 1:
             vis = {"type": "emoji", "char": emo, "w": 46 if portrait else 24}
         else:
             vis = _figure(s, i)
             vis["w"] = 58 if portrait else 27
-            if not left and not portrait:
-                vis["flip"] = True
+        if vis["type"] in ("figure", "cutout") and not left and not portrait:
+            vis["flip"] = True
         if portrait:
-            vis.update(x=50, y=62 if vis["type"] == "figure" else 58)
+            vis.update(x=50, y=62 if vis["type"] in ("figure", "cutout") else 58)
         else:
-            vis.update(x=(15 if left else 85) if vis["type"] == "figure" else (20 if left else 80),
-                       y=70 if vis["type"] == "figure" else 54)
+            big = vis["type"] in ("figure", "cutout")
+            vis.update(x=(15 if left else 85) if big else (20 if left else 80), y=70 if big else 54)
         vis["at"] = 0.1
         items.append(vis)
         for k, (t, col, size) in enumerate(labels[:4]):
@@ -197,9 +263,12 @@ def local_storyboard(text: str, title: str = "", portrait: bool = False, voice: 
         if i == n - 1 and n > 1:
             sc.update(bg="yellow", pause=0.8, enter="push")
         scenes.append(sc)
-    return {"title": title or _clip_words(text, 7), "size": [720, 1280] if portrait else [1280, 720], "fps": 30,
-            "voice": {"speed": 1.12, "num_step": 16} if voice else False,   # no "instruct": the skill's default narrator
-            "scenes": scenes}
+    sb = {"title": title or _clip_words(text, 7), "size": [720, 1280] if portrait else [1280, 720], "fps": 30,
+          "voice": {"speed": 1.12, "num_step": 16} if voice else False,   # no "instruct": the skill's default narrator
+          "scenes": scenes}
+    if images:
+        sb["assets"] = {x["name"]: {"src": f"img/{x['file']}", "cut": x.get("cut") or "bw"} for x in images}
+    return sb
 
 
 # ================================================================ storyboard written by AI
@@ -221,9 +290,10 @@ STORYBOARD_SCHEMA = {"type": "object", "properties": {
     "required": ["title", "scenes"]}
 
 
-def ai_storyboard(llm, text: str, opts: dict, log) -> dict:
+def ai_storyboard(llm, text: str, opts: dict, log, images: list[dict] | None = None) -> dict:
     """The skill's own reference pages are the brief, so the web app and the skill stay in step."""
     col = engine()
+    images = images or []
     refs = "\n\n".join((SKILL / "references" / f).read_text(encoding="utf-8") for f in ("kich-ban.md", "storyboard.md"))
     portrait, secs = bool(opts.get("portrait")), int(opts.get("seconds") or 45)
     system = ("You write short Vietnamese 'paper collage' story videos (torn-paper labels slamming in on spoken keywords). "
@@ -234,11 +304,17 @@ def ai_storyboard(llm, text: str, opts: dict, log) -> dict:
               "('bạn'). Keep proper names as written.\n\n" + refs)
     user = (f"Make a video of about {secs} seconds, {'portrait 9:16 (follow the portrait layout numbers)' if portrait else 'landscape 16:9'}.\n"
             f"{'The text below is the finished narration: keep its wording, one sentence per scene.' if opts.get('mode') == 'text' else 'The text below is the idea: write the narration yourself with the script formula.'}\n\n{text}")
+    if images:
+        names = ", ".join(f'"{x["name"]}"' for x in images)
+        user += (f"\n\nPICTURES AVAILABLE ({len(images)}): {names}. Most scenes get one as the main visual: "
+                 '{"type":"cutout","src":"<name>","x":…,"y":…,"w":…} (rotate through them), and 2–4 labels with cue. '
+                 "Never write a cutout src that is not in this list.")
 
     def check(obj):
-        sb = dict(obj, size=[720, 1280] if portrait else [1280, 720])
-        _, warn = col.build_plan(sb, Path("."), Path("."), None, {})
-        bad = [w for w in warn if "cue" in w or "cảnh trống" in w or "không có cảnh" in w]
+        assets = {x["name"]: {"url": "", "outline": True} for x in images}
+        sb = dict(obj, size=[720, 1280] if portrait else [1280, 720], assets=assets)
+        _, warn = col.build_plan(sb, Path("."), Path("."), None, assets)
+        bad = [w for w in warn if "cue" in w or "cảnh trống" in w or "không có cảnh" in w or "chưa có ảnh" in w]
         if bad:
             raise ValueError("fix these: " + "; ".join(bad[:8]))
         if len(obj.get("scenes") or []) < 3:
@@ -246,6 +322,8 @@ def ai_storyboard(llm, text: str, opts: dict, log) -> dict:
 
     obj = llm.structured([{"role": "system", "content": system}, {"role": "user", "content": user}],
                          "submit_collage_storyboard", STORYBOARD_SCHEMA, "storyboard.json của video cắt dán giấy", effort="medium", check=check)
+    if images:
+        obj["assets"] = {x["name"]: {"src": f"img/{x['file']}", "cut": x.get("cut") or "bw"} for x in images}
     log(f"AI viết xong: {len(obj['scenes'])} cảnh")
     return obj
 
@@ -376,13 +454,19 @@ def _voice_flag(job: Job) -> list[str]:
 
 def do_write(job: Job, ctx: TaskCtx, opts: dict) -> None:
     """Idea or narration → storyboard.json (AI when a key is set, else the local layout)."""
+    proj = job.load()
+    c = proj.get("collage") or {}
+    opts = {**(c.get("opts") or {}), **opts}
+    images = [x for x in c.get("images") or [] if job.p("img", x.get("file") or "").exists()]
     text = job.p("source", "story.txt").read_text(encoding="utf-8")
     portrait, voice = bool(opts.get("portrait")), bool(opts.get("voice"))
+    if images:
+        ctx.log(f"Đính kèm: {len(images)} ảnh sẽ thành sticker cắt dán trong cảnh")
     sb, source = None, "local"
     if load_settings().get("llm_api_key"):
         ctx.progress(0.1, "AI đang viết kịch bản và dàn cảnh…")
         try:
-            sb = ai_storyboard(_deps["llm"](job, ctx), text, opts, ctx.log)
+            sb = ai_storyboard(_deps["llm"](job, ctx), text, opts, ctx.log, images)
             sb.update(size=[720, 1280] if portrait else [1280, 720], fps=30,
                       voice={"speed": 1.12, "num_step": 16} if voice else False)
             source = "ai"
@@ -393,7 +477,7 @@ def do_write(job: Job, ctx: TaskCtx, opts: dict) -> None:
             sb = None
     if sb is None:
         ctx.progress(0.5, "Dàn cảnh tự động từ lời đọc…")
-        sb = local_storyboard(text, opts.get("title") or "", portrait, voice)
+        sb = local_storyboard(text, opts.get("title") or "", portrait, voice, images)
     if opts.get("title"):
         sb["title"] = opts["title"]
     jdump(_sb_path(job), sb)
@@ -500,18 +584,23 @@ def _busy(jid: str) -> None:
 
 @router.post("")
 def create(body: dict = Body(...)):
-    """body: {mode: "idea" | "text" | "example", text, title, portrait, voice, seconds}"""
+    """body: {mode: "idea" | "text" | "example", text, title, portrait, voice, seconds,
+              article?: URL of an article to read, attach?: files will be uploaded after creating}"""
     engine()
     mode = body.get("mode") if body.get("mode") in ("idea", "text", "example") else "text"
     text = (body.get("text") or "").strip()
     has_key = bool(load_settings().get("llm_api_key"))
+    if mode == "idea" and not has_key:
+        mode = "text"   # nothing can expand an idea without AI: treat the text as the narration
+    article = (body.get("article") or "").strip()
+    art = fetch_article(article) if mode != "example" and article else None
+    if art:
+        text = ((text + "\n\nBÀI VIẾT THAM KHẢO:\n" + art) if mode == "idea" else (text + "\n\n" + art if text else art)).strip()
     if mode != "example":
         if len(text) < 20:
             raise HTTPException(400, "Hãy viết ý tưởng hoặc dán lời đọc (ít nhất một hai câu)")
         if len(text) > MAX_CHARS:
             raise HTTPException(400, f"Dài quá ({len(text):,} ký tự, tối đa {MAX_CHARS:,}) — video cắt dán hợp với truyện 30–120 giây")
-        if mode == "idea" and not has_key:
-            mode = "text"   # nothing can expand an idea without AI: treat the text as the narration
     title = (body.get("title") or "").strip()[:150]
     portrait, voice = bool(body.get("portrait")), bool(body.get("voice", True))
     jid = f"cdg{hashlib.sha1((text or str(time.time())).encode()).hexdigest()[:8]}-{time.strftime('%Y%m%d-%H%M%S')}"
@@ -521,7 +610,8 @@ def create(body: dict = Body(...)):
     job.p("img").mkdir()
     proj = {"id": jid, "kind": "collage", "created": time.time(), "stage": "new", "shots": [], "segments": [],
             "meta": {"title": title or ("Ví dụ: Chuyển nhầm 200 triệu" if mode == "example" else ""), "channel": "Cắt dán giấy"},
-            "collage": {"voice": voice, "portrait": portrait, "source": "example" if mode == "example" else None}}
+            "collage": {"voice": voice, "portrait": portrait, "source": "example" if mode == "example" else None,
+                        "article": article or None}}
     if mode == "example":
         sb = jload(EXAMPLE)
         if not voice:
@@ -531,10 +621,71 @@ def create(body: dict = Body(...)):
         job.save(proj)
         return {"id": jid}
     job.p("source", "story.txt").write_text(text, encoding="utf-8")
-    job.save(proj)
+    if art:
+        job.p("source", "article.txt").write_text(art, encoding="utf-8")
     opts = {"mode": mode, "title": title, "portrait": portrait, "voice": voice, "seconds": body.get("seconds")}
+    proj["collage"]["opts"] = opts
+    job.save(proj)
+    if body.get("attach"):   # the UI uploads pictures/videos first, then calls /write
+        return {"id": jid, "pending": True}
     _deps["start"](jid, "cl_write", lambda ctx: do_write(job, ctx, opts))
     return {"id": jid}
+
+
+@router.post("/{jid}/attach")
+async def attach_file(jid: str, file: UploadFile = File(...)):
+    """A picture or video for the storyboard. Everything is kept in the project: pictures land in
+    img/ as cut-out stickers, a video is saved whole and a few of its frames are taken."""
+    job = _collage_job(jid)
+    data = await file.read()
+    if not data:
+        raise HTTPException(400, "File rỗng")
+    if len(data) > MAX_ATTACH:
+        raise HTTPException(400, f"File quá lớn ({len(data) / 1e6:.0f} MB, tối đa {MAX_ATTACH // 1e6:.0f} MB)")
+    orig = Path(file.filename or "file")
+    suffix = orig.suffix.lower()
+    stem = re.sub(r"[^\w\-]+", "_", orig.stem, flags=re.UNICODE).strip("_")[:40] or "file"
+    if suffix not in IMG_EXT and suffix not in VID_EXT:
+        raise HTTPException(400, "Chỉ nhận ảnh (jpg, png, webp…) hoặc video (mp4, mov, webm…)")
+    att = job.p("source", "attachments")
+    att.mkdir(parents=True, exist_ok=True)
+    job.p("img").mkdir(exist_ok=True)
+    saved = _unique(att / (stem + suffix))
+    saved.write_bytes(data)
+    images: list[dict] = []
+    if suffix in IMG_EXT:
+        dst = _unique(job.p("img", stem + suffix))
+        dst.write_bytes(data)
+        images.append({"file": dst.name, "cut": "keep" if suffix == ".png" else "bw"})
+    else:
+        dur = core.probe_duration(saved)
+        for k, frac in enumerate((0.15, 0.5, 0.85)):
+            dst = _unique(job.p("img", f"{stem}_{k + 1}.jpg"))
+            try:
+                core.run([core.FFMPEG, "-y", "-v", "error", "-ss", f"{dur * frac:.2f}", "-i", str(saved),
+                          "-frames:v", "1", "-q:v", "2", str(dst)])
+            except RuntimeError:
+                continue
+            if dst.exists():
+                images.append({"file": dst.name, "cut": "bw"})
+
+    def fin(p):
+        lst = p.setdefault("collage", {}).setdefault("images", [])
+        for x in images:
+            lst.append({"name": f"anh{len(lst) + 1}", **x})
+
+    job.mutate(fin)
+    return {"saved": f"source/attachments/{saved.name}", "images": images,
+            "names": [x["name"] for x in (job.load().get("collage") or {}).get("images") or []]}
+
+
+@router.post("/{jid}/write")
+def write(jid: str, body: dict = Body(default={})):
+    """Build the storyboard once the attachments are in (used when the project was created with attach)."""
+    job = _collage_job(jid)
+    if _sb_path(job).exists():
+        return {"ok": True, "written": True}
+    return _deps["start"](jid, "cl_write", lambda ctx: do_write(job, ctx, body))
 
 
 @router.get("/{jid}")
