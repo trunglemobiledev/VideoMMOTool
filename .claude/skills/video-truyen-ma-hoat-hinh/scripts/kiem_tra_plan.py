@@ -34,6 +34,20 @@ def check(plan_path: Path) -> int:
     cast = plan.get("cast") or {}
     sets = plan.get("sets") or {}
     scenes = plan.get("scenes") or []
+    # --- thương hiệu kênh: watermark phải là BÁCH QUỶ DẠ HÀNH
+    brand_path = Path(__file__).resolve().parents[1] / "assets" / "brand.json"
+    brand = {}
+    if brand_path.exists():
+        try:
+            brand = json.loads(brand_path.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            brand = {}
+    wm_expected = brand.get("watermark") or "BÁCH QUỶ DẠ HÀNH"
+    wm = (plan.get("watermark") or "").strip()
+    if not wm:
+        warns.append(f"plan.watermark trống — phải là '{wm_expected}' (mark kênh góc phải trên)")
+    elif wm != wm_expected:
+        warns.append(f"plan.watermark='{wm}' khác mặc định kênh '{wm_expected}'")
     if not scenes:
         errors.append("plan không có scenes")
     total = plan.get("duration") or (max((s.get("end", 0) for s in scenes), default=0))

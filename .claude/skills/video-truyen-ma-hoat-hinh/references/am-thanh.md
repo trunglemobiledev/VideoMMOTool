@@ -91,6 +91,8 @@ Cách đặt cue ăn điểm (bám câu chốt):
 - **Nhạc thuê/YouTube:** không dùng nhạc có bản quyền; nếu dùng nhạc free phải tải về và ghi nguồn.
   Bed tự sinh của script là an toàn; người dùng có file drone riêng thì thay `narration` mix.
 - **Fade:** bed fade-in 1,5 s đầu, fade-out 2,5 s cuối; trước CTA cuối cùng có thể giảm bed -2 dB.
+  Lời **cảm ơn + kêu gọi gửi truyện/video** sau CTA vẫn đọc trên nền bed -19 dB rồi mới fade out
+  ở 2,5-3 s cuối (không cắt tiếng đột ngột, không tắt bed trước khi hết lời).
 - **Đo kiểm cuối:**
   - Khoảng lặng giữa các câu: RMS nền phải thấp hơn giọng ~18-20 dB (dùng Python/soundfile hoặc
     `ffmpeg -af ebur128`).

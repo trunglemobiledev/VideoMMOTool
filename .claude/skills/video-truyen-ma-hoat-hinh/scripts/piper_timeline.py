@@ -15,7 +15,7 @@ Cách dùng (luôn -X utf8):
 {
   "title": "Quỷ nhập tràng",
   "voices": {
-    "narrator": {"voice": "taian2", "length_scale": 1.19},
+    "narrator": {"voice": "ngocngan3701", "length_scale": 0.98},
     "co_tu":    {"voice": "mytam2", "length_scale": 1.11},
     "ba_noi":   {"voice": "vietthao3886", "length_scale": 1.39}
   },
@@ -134,7 +134,7 @@ def main() -> int:
         cache_dir.mkdir(parents=True, exist_ok=True)
 
     manifest = load_manifest(args.voices_dir)
-    voices_spec = script.get("voices") or {"narrator": {"voice": "ngoc_huyen"}}
+    voices_spec = script.get("voices") or {"narrator": {"voice": "ngocngan3701"}}
     voices_cfg: dict[str, dict] = {}
     for role, spec in voices_spec.items():
         model, ls, voice_name = resolve_voice(spec, manifest, args.voices_dir)

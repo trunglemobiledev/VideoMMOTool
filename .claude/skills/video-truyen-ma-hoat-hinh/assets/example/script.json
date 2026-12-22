@@ -1,13 +1,14 @@
 {
   "title": "Quỷ nhập tràng - ví dụ ngắn",
   "voices": {
-    "narrator": {"voice": "taian2", "length_scale": 1.19},
+    "narrator": {"voice": "ngocngan3701", "length_scale": 0.98},
     "co_tu": {"voice": "mytam2", "length_scale": 1.11},
     "ba_noi": {"voice": "vietthao3886", "length_scale": 1.39}
   },
   "sentence_silence": 0.32,
   "paragraph_silence": 0.55,
   "segments": [
+    {"speaker": "narrator", "text": "Bách Quỷ Dạ Hành. Hôm nay, chúng tôi kể bạn nghe chuyện Quỷ nhập tràng.", "pause": 0.9},
     {"speaker": "narrator", "text": "Ở quê tôi, nhà nào có người mất, việc đầu tiên người ta làm không phải là khóc, mà là nhốt mèo. Người già dặn, xác người chết chưa nhập quan tuyệt đối không được để mèo lại gần, nhất là mèo đen. Mèo đen mà nhảy qua xác, quỷ sẽ nhập vô."},
     {"speaker": "narrator", "text": "Năm tôi mười hai tuổi, ông nội tôi mất. Đêm canh xác, một con mèo đen nhảy qua người ông. Và ông tôi đã đứng dậy.", "pause": 0.9},
     {"chapter": "Lời kể cô Tư"},
@@ -15,6 +16,8 @@
     {"chapter": "Lời kể bà nội"},
     {"speaker": "ba_noi", "label": "Bà nội", "text": "Sáng bữa ông mày mất, tao là người lay ổng dậy. Tao ngửi chung rượu ổng uống dở trên kệ, mùi không phải mùi rượu thuốc của ổng.", "pause": 0.6},
     {"speaker": "narrator", "text": "Tôi hỏi bà, vậy ai là người thả con mèo ra? Bà nội nhìn tôi rất lâu rồi nói một câu khiến tôi lạnh sống lưng."},
-    {"speaker": "ba_noi", "label": "Bà nội", "text": "Tao. Tao thả nó ra để ba nó chỉ cho thằng Út một bài học.", "pause": 0.8}
+    {"speaker": "ba_noi", "label": "Bà nội", "text": "Tao. Tao thả nó ra để ba nó chỉ cho thằng Út một bài học.", "pause": 0.8},
+    {"speaker": "narrator", "text": "Mình muốn hỏi bạn, nếu bạn là bà nội, bạn sẽ làm gì? Để lại câu trả lời ở phần bình luận nhé.", "pause": 0.6},
+    {"speaker": "narrator", "text": "Cảm ơn bạn đã nghe hết chuyện Quỷ nhập tràng. Nếu bạn từng gặp chuyện kỳ lạ ở quê mình, hoặc có video, câu chuyện muốn gửi, hãy kể lại cho Bách Quỷ Dạ Hành qua email steventran9697@gmail.com, hoặc để lại ở phần bình luận. Biết đâu chuyện của bạn sẽ là tập tiếp theo."}
   ]
 }

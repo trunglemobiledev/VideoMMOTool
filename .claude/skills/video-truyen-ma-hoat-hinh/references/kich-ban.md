@@ -4,14 +4,22 @@
 
 | Thời lượng | Ký tự lời đọc (≈15,5 ký tự/s) | Số lời kể | Công thức |
 |---|---|---|---|
-| 10 phút | ~9.200 – 9.800 | 3-4 lời kể | mở màn 40-50 s → dựng truyện 2,5 phút → 3 lời kể × 1,8-2,2 phút → lật mặt 1,8 phút → kết 40 s |
-| 15 phút | ~13.800 – 14.600 | 4 lời kể | mở màn 1 phút → dựng 3,5 phút → 4 lời kể × 2-2,5 phút → lật mặt 2,2 phút → kết 1 phút |
-| 24 phút | ~22.000 – 23.000 | 4-5 lời kể | mở màn 1 phút → dựng 4 phút → 4 lời kể × 3,8-4,3 phút → chương cuối lật mặt 6-7 phút → kết 2 phút |
+| 10 phút | ~9.300 – 9.900 | 3-4 lời kể | chào kênh + đọc tên truyện 10-15 s → mở màn 40-50 s → dựng truyện 2,5 phút → 3 lời kể × 1,8-2,2 phút → lật mặt 1,8 phút → kết 40 s → cảm ơn + kêu gọi gửi truyện 25-30 s |
+| 15 phút | ~14.000 – 14.800 | 4 lời kể | chào kênh + đọc tên truyện 10-15 s → mở màn 1 phút → dựng 3,5 phút → 4 lời kể × 2-2,5 phút → lật mặt 2,2 phút → kết 1 phút → cảm ơn + kêu gọi gửi truyện 25-30 s |
+| 24 phút | ~22.200 – 23.200 | 4-5 lời kể | chào kênh + đọc tên truyện 10-15 s → mở màn 1 phút → dựng 4 phút → 4 lời kể × 3,8-4,3 phút → chương cuối lật mặt 6-7 phút → kết 2 phút → cảm ơn + kêu gọi gửi truyện 25-30 s |
 
 Luôn tính ký tự **trước khi** sinh giọng (gồm cả dấu câu, khoảng trắng) rồi đo lại sau khi có
 `timeline.json`; lệch quá ±8% thì cắt/thêm đoạn.
 
-## 2. Khung 7 nhịp (áp cho mọi thời lượng)
+## 2. Khung 8 nhịp (nhịp 0 + 7 nhịp, áp cho mọi thời lượng)
+
+0. **Chào kênh + đọc tên truyện sắp kể (10-15 s đầu):** narrator đọc một trong hai mẫu trong
+   `assets/brand.json`, giữ nhịp chậm, rõ tên chuyện:
+   - `"Bách Quỷ Dạ Hành. Hôm nay, chúng tôi kể bạn nghe chuyện [Tên truyện]."`
+   - hoặc `"Chào bạn, đến với Bách Quỷ Dạ Hành. Đêm nay là chuyện [Tên truyện]."`
+   Pause 0,8-1,0 s rồi mới qua nhịp 1. Trên hình song song hiện tiêu đề + địa danh (kicker
+   `BÁCH QUỶ DẠ HÀNH` + tên truyện + năm/nơi xảy ra), watermark `BÁCH QUỶ DẠ HÀNH` góc phải trên
+   có suốt video. Tuyệt đối không vào luật dân gian ngay từ chữ đầu khi chưa đọc tên chuyện.
 
 1. **Mở màn — luật dân gian (0 – ~4%):** câu đầu là một tập tục/điều kiêng kỵ có vẻ thật ("Ở quê
    tôi, nhà nào có người mất, việc đầu tiên người ta làm không phải là khóc, mà là…"). Tả hậu quả
@@ -42,10 +50,17 @@ Luôn tính ký tự **trước khi** sinh giọng (gồm cả dấu câu, kho�
    hẳn, tiết lộ **người sống mới là hung thủ**, còn **hồn ma chỉ là thế lực thi hành luật trời/
    dạy con**. Lời giải thích phải thỏa mãn mọi chi tiết rải trước đó (mùi thuốc độc, thằng Út hăng
    hái nhốt mèo, cái xác né người rồi xoa đầu trẻ). Đừng để ác nhân là ma vô cớ.
-7. **Kết & CTA (~92 – 100%):** giọng kể chính tổng kết 5 lời kể, trả lại hình ảnh bình yên đời
-   thường (mảnh vườn còn nguyên, cây me sai trái, bà nội nuôi con mèo đen mới) và hỏi khán giả một
-   câu đạo đức không có đáp án đúng: "Nếu bạn là…, bạn sẽ làm gì? [3 lựa chọn]? Để lại câu trả
-   lời ở phần bình luận nhé."
+7. **Kết, CTA, cảm ơn & kêu gọi đóng góp (~92 – 100%):** giọng kể chính tổng kết 5 lời kể, trả
+   lại hình ảnh bình yên đời thường (mảnh vườn còn nguyên, cây me sai trái, bà nội nuôi con mèo
+   đen mới), hỏi khán giả một câu đạo đức không có đáp án đúng: *"Nếu bạn là…, bạn sẽ làm gì?
+   [3 lựa chọn]? Để lại câu trả lời ở phần bình luận nhé."* **Rồi đọc tiếp lời cảm ơn + kêu gọi
+   đóng góp** (cùng giọng narrator, không đổi giọng):
+   - `"Cảm ơn bạn đã nghe hết chuyện [Tên truyện]."`
+   - `"Nếu bạn từng gặp chuyện kỳ lạ ở quê mình, hoặc có video, câu chuyện muốn gửi, hãy kể lại
+     cho Bách Quỷ Dạ Hành qua email steventran9697@gmail.com, hoặc để lại ở phần bình luận. Biết
+     đâu chuyện của bạn sẽ là tập tiếp theo."`
+   Lời kêu gọi gửi truyện/video phải rõ cả 2 kênh nhận (email + bình luận), có tên kênh; nếu
+   người dùng đổi email thì sửa trong `assets/brand.json` trước khi viết script.
 
 ## 3. Giọng kể & văn phong
 
@@ -81,7 +96,7 @@ Luôn tính ký tự **trước khi** sinh giọng (gồm cả dấu câu, kho�
 {
   "title": "Tên truyện",
   "voices": {
-    "narrator": {"voice": "taian2", "length_scale": 1.19},
+    "narrator": {"voice": "ngocngan3701", "length_scale": 0.98},
     "co_tu": {"voice": "mytam2", "length_scale": 1.11},
     "ba_noi": {"voice": "vietthao3886", "length_scale": 1.39},
     "ong_an": {"voice": "ngocngan3701", "length_scale": 1.09}
@@ -89,12 +104,15 @@ Luôn tính ký tự **trước khi** sinh giọng (gồm cả dấu câu, kho�
   "sentence_silence": 0.32,
   "paragraph_silence": 0.55,
   "segments": [
+    {"speaker": "narrator", "text": "Bách Quỷ Dạ Hành. Hôm nay, chúng tôi kể bạn nghe chuyện Dấu tay trên ngực.", "pause": 0.9},
     {"speaker": "narrator", "text": "Đoạn mở màn...", "pause": 0.9},
     {"chapter": "Lời kể ông Ẩn"},
     {"speaker": "narrator", "text": "Ông Ẩn năm nay chín mươi ba tuổi..."},
     {"speaker": "narrator", "text": "Tôi làm thầy cúng năm chục năm...", "pause": 0.6},
     {"chapter": "Lời kể cô Tư"},
-    {"speaker": "co_tu", "text": "Lúc con la, cô đang ở trong buồng sau..."}
+    {"speaker": "co_tu", "text": "Lúc con la, cô đang ở trong buồng sau..."},
+    {"speaker": "narrator", "text": "Mình muốn hỏi bạn, nếu bạn là bà nội, bạn sẽ làm gì? Để lại câu trả lời ở phần bình luận nhé."},
+    {"speaker": "narrator", "text": "Cảm ơn bạn đã nghe hết chuyện. Nếu bạn từng gặp chuyện kỳ lạ ở quê mình, hoặc có video, câu chuyện muốn gửi, hãy kể lại cho Bách Quỷ Dạ Hành qua email steventran9697@gmail.com, hoặc để lại ở phần bình luận. Biết đâu chuyện của bạn sẽ là tập tiếp theo."}
   ]
 }
 ```
@@ -116,19 +134,28 @@ Luôn tính ký tự **trước khi** sinh giọng (gồm cả dấu câu, kho�
   Có thể đổi chữ "kỳ truyện" → "truyện ma dân gian", "truyện tâm linh".
 - **Mô tả:** 3-4 đoạn ngắn: (1) luật/lời đồn mở màn, (2) biến cố cá nhân + lời hẹn nhiều lời kể,
   (3) liệt kê linh hồn của truyện (nhân vật, đồ vật, chủ đề) bằng gạch đầu dòng; sau đó là
-  `⏱ CHƯƠNG` kèm mốc thời gian thật từ `timeline.json`, dòng miễn trừ hư cấu, dòng "🎧 Nên nghe
-  bằng tai nghe, vào ban đêm.", câu kêu gọi đăng ký/bình luận.
+  `⏱ CHƯƠNG` kèm mốc thời gian thật từ `timeline.json`, **1 dòng miễn trừ hư cấu thật ngắn đặt
+  nhỏ cuối mô tả** (*"📌 Truyện hư cấu từ lời kể dân gian, thêm tình tiết cho hấp dẫn — không ám
+  chỉ ai."* — không viết đoạn pháp lý dài dòng), dòng "🎧 Nên nghe bằng tai nghe, vào ban đêm.",
+  câu kêu gọi đăng ký / gửi truyện-video.
 - **Thumbnail:** nền tối gần đặc, 1 nhân vật/vật chủ chốt to rõ ở 1/2 khung phải (mèo đen mắt
   vàng, cái xác ngồi dậy, hũ rượu, bóng người), chữ tiêu đề 2-3 chữ to kiểu in hoa đậm ở trái
   (trắng/vàng kem), thêm chấm sáng ấm quanh chi tiết chính.
 
 ## 7. Checklist trước khi sinh giọng
 
+- [ ] **Nhịp 0:** narrator đọc tên kênh `Bách Quỷ Dạ Hành` + tên truyện sắp kể ngay đầu video
+      (theo `assets/brand.json`), pause ~0,9 s rồi mới vào luật dân gian.
 - [ ] Mở màn có luật dân gian + lời khai cá nhân + lời hẹn nhiều lời kể trong 45-60 giây đầu.
 - [ ] Có ít nhất 3 đồ vật chứng xuyên suốt; tất cả đều được nhắc lại ở chương lật mặt.
 - [ ] Mỗi lời kể tiết lộ ≥ 1 thông tin mới; không lời kể nào kể lại y nguyên lời trước.
 - [ ] Chương lật mặt giải thích được: mùi lạ, hành vi cái xác, động cơ hung thủ, lý do "hồn ma"
       không hại người vô tội.
 - [ ] Kết có câu hỏi CTA 3 lựa chọn, giọng narrator.
+- [ ] Sau CTA có lời **cảm ơn + kêu gọi gửi truyện/video** (nhắc tên kênh, email
+      `steventran9697@gmail.com` và phần bình luận), cùng giọng narrator.
+- [ ] Watermark kế hoạch là `BÁCH QUỶ DẠ HÀNH`; có `titles.ass` với kicker `BÁCH QUỶ DẠ HÀNH` +
+      tên truyện + địa danh.
 - [ ] Đủ ký tự theo thời lượng; số viết bằng chữ; tên nhân vật/speaker khớp `voices`.
-- [ ] Có miễn trừ hư cấu; không dùng tên người thật/tổ chức có thật theo cách bôi nhọ.
+- [ ] Có miễn trừ hư cấu **ngắn 1 dòng, đặt nhỏ cuối mô tả**, nêu rõ truyện hư cấu từ lời kể dân
+      gian và thêm tình tiết cho hấp dẫn; không dùng tên người thật/tổ chức có thật theo cách bôi nhọ.

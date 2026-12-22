@@ -1,0 +1,14 @@
+{
+  "channel": "Bách Quỷ Dạ Hành",
+  "watermark": "BÁCH QUỶ DẠ HÀNH",
+  "handle": "@BachQuyDaHanh2D",
+  "email": "steventran9697@gmail.com",
+  "title_kicker": "BÁCH QUỶ DẠ HÀNH",
+  "opening_template": "Bách Quỷ Dạ Hành. Hôm nay, chúng tôi kể bạn nghe chuyện {title}.",
+  "opening_template_alt": "Chào bạn, đến với Bách Quỷ Dạ Hành. Đêm nay là chuyện {title}.",
+  "ending_thanks_template": "Cảm ơn bạn đã nghe hết chuyện {title}.",
+  "ending_contribution_template": "Nếu bạn từng gặp chuyện kỳ lạ ở quê mình, hoặc có video, câu chuyện muốn gửi, hãy kể lại cho Bách Quỷ Dạ Hành qua email {email}, hoặc để lại ở phần bình luận. Biết đâu chuyện của bạn sẽ là tập tiếp theo.",
+  "disclaimer": "Truyện hư cấu từ lời kể dân gian, thêm tình tiết cho hấp dẫn — không ám chỉ ai.",
+  "disclaimer_short": "Hư cấu từ lời kể dân gian, thêm tình tiết cho hấp dẫn.",
+  "description_note": "Mô tả kênh ≤ 1000 ký tự; xem mo-ta.txt từng video cho tiêu đề/mô tả/chương."
+}

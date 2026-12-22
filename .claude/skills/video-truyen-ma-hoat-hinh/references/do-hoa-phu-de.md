@@ -105,16 +105,23 @@ set; nhân vật đặt theo `x%`, `scale` để có lớp trước/sau.
 - **Nhịp vàng:** cảnh bình ~7-10 s; đoạn kể lời khai ~6-8 s; đoạn dọa/cao trào ~2-5 s; khoảng
   10-15% cảnh được giữ >12 s (để người xem thở).
 
-## 6. Chữ trên hình (bắt buộc giống mẫu)
+## 6. Chữ trên hình (bắt buộc giống mẫu + thương hiệu Bách Quỷ Dạ Hành)
 
-**Tiêu đề mở đầu (giây 1,5-5):** góc trái trên, cách mép ~3-4% ngang / 8-10% dọc:
-- Dòng lớn: tên truyện (vd `Quỷ nhập tràng`), màu kem vàng `#f3d9a4`, đậm, 52-64 px (ở 720p).
-- Dòng nhỏ dưới: địa danh viết hoa giãn chữ (vd `CẦN GIUỘC, LONG AN`), trắng 85%, 16-18 px,
-  letter-spacing 3-4 px.
-- Có thể hiện ngay từ giây 0-1 cùng cảnh nền tối, fade chậm 0,5 s; tắt trước khi vào mở màn.
+**Khối tiêu đề mở đầu (hiện ~1,3-5,6 s, đúng lúc narrator đọc tên truyện):** góc trái trên, cách
+mép ~3-4% ngang / ~6-10% dọc, sinh tự động bằng `scripts/lam_tieu_de.py` (`titles.ass`):
+- Kicker nhỏ trên cùng: `BÁCH QUỶ DẠ HÀNH` — vàng nghệ `#ffd54f`, 15-16 px (720p), đậm, giãn chữ
+  3-4 px.
+- Dòng lớn giữa: **tên truyện** (vd `Dấu tay trên ngực`), màu kem vàng `#f3d9a4`, đậm, 46-52 px
+  (720p).
+- Dòng nhỏ dưới: địa danh + năm viết hoa giãn chữ (vd `CÂY DỪA, LONG HỒ, VĨNH LONG — NĂM 1983`),
+  trắng 90%, 15-16 px, letter-spacing 4 px.
+- Fade in/out mềm (~0,4 s), tắt trước khi hết câu chào kênh + tên truyện.
 
-**Watermark góc phải trên:** tên kênh in hoa nhỏ (16-18 px, trắng 55-65%, đậm, giãn chữ nhẹ) +
-dòng `@handle` 10-12 px bên dưới; canh phải tới ~97% khung, cách mép trên ~3-4%.
+**Watermark góc phải trên (mark kênh):** in hoa **`BÁCH QUỶ DẠ HÀNH`** (lấy từ `assets/brand.json`),
+trắng 55-65%, đậm, giãn chữ nhẹ, cỡ ~16-18 px (720p); canh phải tới ~97% khung, cách mép trên
+~3-4%; hiện suốt video (kể cả phần mở/đóng). Trong `plan.json` đặt `"watermark": "BÁCH QUỶ DẠ
+HÀNH"` — `kiem_tra_plan.py` sẽ cảnh báo nếu khác tên này. Có thể thêm `@BachQuyDaHanh2D` nhỏ bên
+dưới nếu tự vẽ overlay; engine mặc định 1 dòng.
 
 **Phụ đề (karaoke, luôn hiện):**
 - Font: sans đậm **bo tròn** — ưu tiên `Baloo 2 ExtraBold` / `Be Vietnam Pro ExtraBold` /
@@ -179,7 +186,9 @@ dòng `@handle` 10-12 px bên dưới; canh phải tới ~97% khung, cách mép 
    chụp cùng khung:
    - `\kf`/`\k` cho karaoke từng chữ, hoặc chèn từng từ bằng thẻ `\t` alpha; nhãn tên vàng là một
      dòng riêng phía trên (dùng `\N` + `{\c&H4FD5FF&}` với màu BGR; hoặc 2 sự kiện chồng nhau).
-   - Phụ đề cứng (burn-in) vào video như mẫu: `ffmpeg -i picture.mp4 -vf "ass=subs.ass" ...`.
+   - Phụ đề cứng (burn-in) + khối tiêu đề vào video như mẫu:
+  `ffmpeg -i picture.mp4 -i mix.wav -filter_complex "[0:v]ass=subs.ass:fontsdir=fonts,ass=titles.ass:fontsdir=fonts,fade=t=in:st=0:d=0.6,fade=t=out:st=<total-1.2>:d=1.0[v]" -map "[v]" -map 1:a -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart video.mp4`
+  (chạy trong thư mục `.build/` có `fonts/`, `subs.ass`, `titles.ass`; `titles.ass` sinh từ `scripts/lam_tieu_de.py`).
 7. Ghép tiếng: `ffmpeg -i picture.mp4 -i .build/mix.wav -c:v libx264 -crf 22 -preset medium -c:a aac
    -b:a 160k -shortest -movflags +faststart video.mp4`. Kiểm tra đúng độ dài với audio (video ngắn
    hơn audio 1-2 s thì kéo cảnh cuối bằng `tpad`; audio ngắn hơn thì `apad`).
@@ -204,7 +213,11 @@ dòng `@handle` 10-12 px bên dưới; canh phải tới ~97% khung, cách mép 
       quá 2 dòng, chữ nằm trong vùng an toàn (cách đáy ≥ 4%).
 - [ ] Kiểm tra 3-5 khung liên tiếp ở cảnh có chuyển động: chữ karaoke sáng dần đúng nhịp, không
       nhảy giật; miệng khớp lúc speaker nói.
-- [ ] Tiêu đề + địa danh hiện đúng giây đầu, tắt trước 5-6 s; watermark không đè mặt nhân vật.
+- [ ] Tiêu đề + địa danh + kicker `BÁCH QUỶ DẠ HÀNH` hiện đúng giây đầu (~1,3-5,6 s), tắt
+      trước khi hết câu đọc tên truyện; watermark `BÁCH QUỶ DẠ HÀNH` góc phải trên suốt video,
+      không đè mặt nhân vật.
+- [ ] Đầu video narrator đọc tên kênh + tên truyện sắp kể (nhịp 0); cuối video sau CTA có cảm
+      ơn + kêu gọi gửi truyện/video (email + bình luận) và vẫn hiện watermark kênh.
 - [ ] Cảnh kết CTA: chữ hỏi rõ 3 lựa chọn, nền tối giữ được không khí (như mắt mèo vàng trong
       phòng tối), không chèn banner rực rỡ.
 - [ ] Phát thử 1 đoạn có tiếng để chắc hình không lệch tiếng (miệng nói, chuyển cảnh trùng câu).

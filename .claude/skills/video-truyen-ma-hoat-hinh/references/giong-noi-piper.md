@@ -10,9 +10,9 @@ Piper chạy CPU rất nhanh (25 giây tiếng đọc ≈ 1,5-2 s) — không c�
 
 | Giọng | File | Giới tính | f0 | length_scale khuyến nghị | Tốc độ đạt được | Vai trong truyện ma |
 |---|---|---|---|---|---|---|
-| **taian2** | `data/piper/taian2.onnx` | nam | 120 Hz | **1,19** | 16,6 ký tự/s | **Narrator chính** (gần giọng mẫu ~110 Hz nhất) — mở màn, dẫn chuyện, ông Ẩn/chú Út, tổng kết, CTA |
+| **ngocngan3701** | `data/piper/ngocngan3701.onnx` | nam | 128 Hz | **0,98** | 16,0 ký tự/s | **Narrator chính (mặc định)** — giọng nam ấm, chậm rãi: mở đầu, dẫn truyện, nhân chứng nam, tổng kết, CTA, cảm ơn |
+| **taian2** | `data/piper/taian2.onnx` | nam | 120 Hz | **1,19** | 16,6 ký tự/s | Narrator **thay thế** (nam trầm, gần giọng video mẫu) — khi muốn đổi chất giọng kể |
 | **duyoryx3175** | `data/piper/duyoryx3175.onnx` | nam | 94 Hz | **1,40** | 16,2 ký tự/s | Nam **siêu trầm** — thay narrator ở đoạn kinh dị/nặng, hoặc kể toàn bộ truyện kiểu "giọng ma" |
-| **ngocngan3701** | `data/piper/ngocngan3701.onnx` | nam | 128 Hz | **1,09** | 14,7 ký tự/s | Nam chậm rãi — nhân chứng lớn tuổi (ông Ẩn, chú Út, thầy cúng) |
 | **mytam2** | `data/piper/mytam2.onnx` | nữ | 210 Hz | **1,11** | 15,1 ký tự/s | Nữ **miền Nam** (espeak `vi-vn-x-south`) — cô Tư/nữ trung niên kể chuyện |
 | **vietthao3886** | `data/piper/vietthao3886.onnx` | nữ | 165 Hz | **1,39** | 15,7 ký tự/s | Nữ trầm, chậm — **bà nội**/người kể lớn tuổi |
 | **ngoc_huyen** | `data/piper/ngoc_huyen.onnx` | nữ | 223 Hz | **1,29** | 15,6 ký tự/s | Nữ trẻ/trung niên dự phòng; cũng là giọng mặc định của lệnh `piper` |
@@ -25,10 +25,11 @@ Nguồn model: `hoangquocviet/PIPER_MODELS` (trừ `ngoc_huyen` lấy bản trù
 
 | Vai | Giọng | length_scale | Ghi chú |
 |---|---|---|---|
-| `narrator` (mở màn, dẫn truyện, ông Ẩn, chú Út, kết) | `taian2` | 1,19 | giữ nhịp ~16,2-16,6 ký tự/s |
+| `narrator` (mở màn, dẫn truyện, ông Ẩn/chú Út, kết, CTA, cảm ơn) — **mặc định** | **`ngocngan3701`** | **0,98** | giữ nhịp ~16,0 ký tự/s |
+| `narrator_thay` (tuỳ chọn — đổi chất giọng kể) | `taian2` | 1,19 | nam trầm hơn, ~16,6 ký tự/s |
 | `co_tu` (cô Tư Hồng — con gái) | `mytam2` | 1,11 | đổi hẳn giọng cho cả chương; tốc độ ~15,1 ký tự/s |
 | `ba_noi` (bà nội — lật mặt) | `vietthao3886` | 1,39 | chậm hơn, xen câu hỏi `narrator` |
-| `ong_an` (tuỳ chọn — nhân chứng nam già) | `ngocngan3701` | 1,09 | nếu muốn tách giọng ông Ẩn khỏi narrator |
+| `ong_an` (tuỳ chọn — nhân chứng nam khác) | `taian2` | 1,19 | nếu muốn tách giọng nhân chứng khỏi narrator |
 | `narrator_mua` (tuỳ chọn — đoạn nặng/kinh dị) | `duyoryx3175` | 1,40 | cùng đoạn có thể đổi qua lại trong script |
 
 Quy tắc xen giọng như video mẫu:
@@ -36,7 +37,11 @@ Quy tắc xen giọng như video mẫu:
 - "Lời kể cô Tư" → **toàn bộ giọng nữ trung niên** (có thể chèn 1-2 câu hỏi ngắn của narrator nam
   nếu kịch bản có phỏng vấn).
 - "Lời kể bà nội" → **nữ lớn tuổi**, cắt qua lại với narrator nam mỗi khi narrator hỏi/chen lời
-  bình. Sau lời kể cuối, narrator nam đọc tổng kết + CTA; có thể để bà nội buông 1 câu cuối.
+  bình. Sau lời kể cuối, narrator nam đọc tổng kết + CTA + **lời cảm ơn và kêu gọi gửi truyện /
+  video** theo `assets/brand.json`; có thể để bà nội buông 1 câu cuối trước phần CTA.
+- **Nhịp 0 đầu video:** narrator chính (mặc định `ngocngan3701`, `length_scale` 0,98) đọc câu mở *"Bách Quỷ Dạ Hành. Hôm nay, chúng tôi
+  kể bạn nghe chuyện [Tên truyện]."* (hoặc mẫu alt trong `assets/brand.json`), rồi nghỉ ~0,9 s
+  mới vào luật dân gian. Không đổi sang giọng nhân chứng ở câu chào/tên truyện.
 - Không lồng tiếng riêng cho từng câu thoại trong lời kể: ai đang kể thì giọng đó đọc thoại.
 
 ## 3. Cách sinh lời đọc + timeline
