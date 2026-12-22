@@ -1,0 +1,61 @@
+{
+  "engine": "piper-tts 1.9.2 (onnxruntime 1.32 CPU)",
+  "dir": "D:\\AI\\VideoMMO\\data\\piper",
+  "note": "Dàn giọng cài sẵn cho video truyện ma hoạt hình 2D (kiểu Bách Quỷ Dân Gian). f0 đo trên câu test tiếng Việt; toc_do đo ở length-scale ghi kèm. Muốn đọc nhanh/chậm hơn thì giảm/tăng length_scale ~5% mỗi lần.",
+  "voices": {
+    "taian2": {
+      "file": "taian2.onnx",
+      "gender": "nam",
+      "f0_hz": 120,
+      "length_scale": 1.19,
+      "chars_per_sec": 16.6,
+      "role": "Người kể chuyện chính (narrator) — nam trầm, gần giọng kể video mẫu nhất (~110 Hz, 16.2 c/s)",
+      "source": "hoangquocviet/PIPER_MODELS"
+    },
+    "duyoryx3175": {
+      "file": "duyoryx3175.onnx",
+      "gender": "nam",
+      "f0_hz": 94,
+      "length_scale": 1.40,
+      "chars_per_sec": 16.2,
+      "role": "Nam siêu trầm — thay narrator cho đoạn kinh dị, lời kể nặng nề, hồi tưởng buồn",
+      "source": "hoangquocviet/PIPER_MODELS"
+    },
+    "ngocngan3701": {
+      "file": "ngocngan3701.onnx",
+      "gender": "nam",
+      "f0_hz": 128,
+      "length_scale": 1.09,
+      "chars_per_sec": 14.7,
+      "role": "Nam chậm rãi — nhân chứng lớn tuổi (ông Ẩn, chú Út), lời kể trầm tư",
+      "source": "hoangquocviet/PIPER_MODELS"
+    },
+    "mytam2": {
+      "file": "mytam2.onnx",
+      "gender": "nữ",
+      "f0_hz": 210,
+      "length_scale": 1.11,
+      "chars_per_sec": 15.1,
+      "role": "Nữ miền Nam (espeak vi-vn-x-south) — cô Tư / nữ trung niên kể chuyện",
+      "source": "hoangquocviet/PIPER_MODELS"
+    },
+    "vietthao3886": {
+      "file": "vietthao3886.onnx",
+      "gender": "nữ",
+      "f0_hz": 165,
+      "length_scale": 1.39,
+      "chars_per_sec": 15.7,
+      "role": "Nữ trầm, chậm — bà nội / người kể lớn tuổi (~175 Hz, 14.8 c/s trong video mẫu)",
+      "source": "hoangquocviet/PIPER_MODELS"
+    },
+    "ngoc_huyen": {
+      "file": "ngoc_huyen.onnx",
+      "gender": "nữ",
+      "f0_hz": 223,
+      "length_scale": 1.29,
+      "chars_per_sec": 15.6,
+      "role": "Nữ trẻ/trung niên — dự phòng, giọng mặc định của wrapper piper",
+      "source": "hoangquocviet/PIPER_MODELS (trùng goodaisss/Model-Piper)"
+    }
+  }
+}

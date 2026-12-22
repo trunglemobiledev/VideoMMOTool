@@ -121,7 +121,11 @@
   }
 
   function eyes(s, g, expr, look) {
-    const { rx, ry, hy } = g, ex = rx * 0.38, ey = hy + ry * 0.04, lx = (look || 0) * 4;
+    const { rx, ry, hy } = g, ex = rx * 0.38, ey = hy + ry * 0.04;
+    // look phải là SỐ (-1 trái .. 0 giữa .. +1 phải). Nếu chuỗi kiểu "right" thì NaN
+    // sẽ xoá luôn cả hai mắt (lỗi "một con mắt"). Ép số an toàn, không bao giờ NaN:
+    const lk = typeof look === "number" && Number.isFinite(look) ? look : 0;
+    const lx = Math.max(-1, Math.min(1, lk)) * 4;
     const big = expr === "scared" || expr === "surprised";
     const dot = (x) => `<ellipse cx="${x + lx}" cy="${ey}" rx="6.5" ry="8" fill="${INK}"/><circle cx="${x + lx + 2}" cy="${ey - 3}" r="2" fill="#fff"/>`;
     const bigEye = (x) => `<circle cx="${x}" cy="${ey}" r="13" fill="#fff" stroke="${INK}" stroke-width="2.5"/><circle cx="${x + lx * 1.5}" cy="${ey + 1}" r="5.5" fill="${INK}"/>`;
