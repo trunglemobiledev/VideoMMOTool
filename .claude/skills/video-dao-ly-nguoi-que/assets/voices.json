@@ -1,0 +1,9 @@
+{
+  "ghi_chu": "Giọng Piper trong data/piper/. length_scale lớn hơn = đọc chậm hơn.",
+  "mac_dinh": "duyoryx3175",
+  "voices": {
+    "taian2": {"file": "taian2.onnx", "gioi": "nam", "length_scale": {"ngan": 1.1, "dai": 1.19}, "mo_ta": "Nam trầm ấm nhưng hay đọc thanh ngang thành thanh huyền (lo thành lò, giây thành giày); chỉ dùng khi người dùng yêu cầu", "nguon": "https://huggingface.co/hoangquocviet/PIPER_MODELS (không ghi giấy phép)"},
+    "duyoryx3175": {"file": "duyoryx3175.onnx", "gioi": "nam", "length_scale": {"ngan": 1.3, "dai": 1.38}, "mo_ta": "Nam rất trầm, đọc dấu chuẩn, giọng chính của skill", "nguon": "https://huggingface.co/hoangquocviet/PIPER_MODELS (không ghi giấy phép)"},
+    "vais1000": {"file": "vais1000.onnx", "gioi": "nữ", "length_scale": {"ngan": 1.0, "dai": 1.06}, "mo_ta": "Nữ miền Bắc, giấy phép rõ ràng nhất", "nguon": "https://huggingface.co/rhasspy/piper-voices (dữ liệu CC BY 4.0, cần ghi công VAIS-1000)"}
+  }
+}

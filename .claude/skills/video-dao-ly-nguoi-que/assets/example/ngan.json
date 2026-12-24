@@ -1,0 +1,28 @@
+{
+"dang": "ngan", "tieu_de": ["Đừng sống cho", "vừa mắt người khác"], "goc": "dai.json", "muc_tieu_giay": 55,
+"nhac": {"sac_thai": "suy_tu"},
+"canh": [
+{"id":"s1","noi":"Bạn đang sống cuộc đời của ai vậy?","mau":"con_mat","tieng":[["dap_manh",0.05,0.7]],"nghi":0.2},
+{"id":"s2","noi":"Học cái ngành họ hàng thích,","tu":"o6","chuyen":"vut"},
+{"id":"s3","noi":"làm công việc nghe cho thật oai,","mau":"lam_dem"},
+{"id":"s4","noi":"mua chiếc xe để bạn bè khỏi coi thường.","tu":"o7"},
+{"id":"s5","noi":"Có một sự thật phũ phàng, người bàn tán về bạn","mau":"bi_soi_moi","chuyen":"zoom"},
+{"id":"s6","noi":"chỉ nhìn bạn đúng ba giây,","tu":"a6","chuyen":"chop","tieng":["tich_tac"]},
+{"id":"s7","noi":"rồi quên bạn cả đời.","tu":"o12"},
+{"id":"s8","noi":"Còn bạn, lại mang ba giây ấy về nhà, rồi thức trắng đêm vì nó.","tu":"a9"},
+{"id":"s9","noi":"Điều đáng sợ không phải là bị người ta chê,","tu":"b1","chuyen":"rung"},
+{"id":"s10","noi":"mà là đến khi tóc bạc, bạn mới nhận ra","mau":"gia_met"},
+{"id":"s11","noi":"mình chưa từng sống một ngày nào cho mình.","tu":"o13","nghi":0.2},
+{"id":"s12","noi":"Muốn thoát ra, hãy nhớ ba điều.","boi_canh":"toi","den":30,"vat":[{"t":"nguoi","x":26,"h":66,"dang":"chi","mat":"quyet"},{"t":"so_chay","x":66,"y":62,"h":36,"tu":0,"den":3,"lau":0.6},{"t":"fx","kieu":"tia","x":66,"y":44,"r":190,"at":0.5}],"chuyen":"chop","tieng":[["sang",0.4,0.6]]},
+{"id":"s13","noi":"Một, miệng đời không bao giờ biết đủ.","tu":"b7","chuyen":"xu"},
+{"id":"s14","noi":"Bạn nghèo thì họ bảo lười,","tu":"b2"},
+{"id":"s15","noi":"bạn giàu lên thì họ bảo gặp may.","tu":"b3"},
+{"id":"s16","noi":"Hai, đừng vay tiền để mua sĩ diện.","mau":"ngoi_sao_khoe","chuyen":"xu"},
+{"id":"s17","noi":"Lời khen rồi sẽ bay mất, còn món nợ thì ở lại.","tu":"c7"},
+{"id":"s18","noi":"Ba, hãy học cách nói không.","tu":"d1","chuyen":"xu"},
+{"id":"s19","noi":"Từ chối đúng một lần, bạn sẽ biết ai thật lòng với mình.","tu":"d8"},
+{"id":"s20","noi":"Thà đi chậm trên con đường của mình,","mau":"binh_minh_di","chuyen":"tron"},
+{"id":"s21","noi":"còn hơn về nhất trên con đường của người khác.","tu":"e12"},
+{"id":"s22","noi":"Tháo chiếc mặt nạ ấy xuống đi.","mau":"vut_mat_na","chuyen":"rung"},
+{"id":"s23","noi":"Đời ngắn lắm, không đủ để sống hộ ai đâu.","mau":"cua_sang","tieng":["cua"],"nghi":0.4}
+]}

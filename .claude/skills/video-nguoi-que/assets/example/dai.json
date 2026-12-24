@@ -1,0 +1,5057 @@
+{
+ "title": "Vào mua chai nước, ra nguyên xe đồ: siêu thị đã làm gì bạn?",
+ "format": "ngang",
+ "target": 300,
+ "music": "to_mo",
+ "voice": {
+  "name": "ngoc_huyen",
+  "speed": 1.02
+ },
+ "pronounce": {
+  "Goldman": "Gôn-man",
+  "Milliman": "Mi-li-man"
+ },
+ "cast": {
+  "an": {
+   "base": "chang_trai"
+  },
+  "sep": {
+   "base": "ong_chu",
+   "shirt": "#7a3b2e",
+   "tie": "#2bb3b0"
+  },
+  "co_van": {
+   "base": "chi_chuyen_gia"
+  }
+ },
+ "shots": [
+  {
+   "say": "Bạn vào siêu thị mua đúng một chai nước,",
+   "set": {
+    "name": "sieu_thi"
+   },
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      0,
+      0.4
+     ],
+     "pose": "point_up",
+     "face": "smile"
+    }
+   ],
+   "props": [
+    {
+     "type": "bottle",
+     "size": 0.75,
+     "at": [
+      1.0,
+      1.35,
+      0.4
+     ],
+     "enter": "bung",
+     "t0": "@chai nước",
+     "float": true
+    }
+   ],
+   "cam": {
+    "shot": "trung",
+    "on": "an",
+    "move": "vao_nhanh"
+   }
+  },
+  {
+   "say": "và đi ra với nguyên một xe đồ.",
+   "set": {
+    "name": "duong_pho"
+   },
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      -1.9,
+      0.3
+     ],
+     "pose": "push",
+     "face": "worried",
+     "move": [
+      {
+       "to": [
+        0.2,
+        0.3
+       ],
+       "dur": "het"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "shop",
+     "at": [
+      -1.9,
+      0,
+      -2.3
+     ],
+     "text": "SIÊU THỊ"
+    },
+    {
+     "type": "cart",
+     "id": "xe",
+     "on": {
+      "actor": "an"
+     },
+     "at": [
+      1.2,
+      0,
+      0.05
+     ],
+     "fill": 17
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     "an",
+     "xe"
+    ],
+    "follow": true,
+    "move": "ra"
+   },
+   "sfx": [
+    {
+     "name": "bong",
+     "t": "@nguyên",
+     "db": -12
+    }
+   ]
+  },
+  {
+   "say": "Lạ ở chỗ, không ai ép bạn cả.",
+   "keep": true,
+   "actors": [
+    {
+     "id": "an",
+     "pose": "shrug",
+     "face": "think"
+    }
+   ],
+   "cam": {
+    "shot": "can",
+    "on": "an",
+    "move": "vao",
+    "yaw": -10
+   }
+  },
+  {
+   "say": "Nhưng từ cửa vào đến quầy tính tiền,",
+   "set": "sieu_thi",
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      0,
+      -7
+     ],
+     "pose": "idle",
+     "move": [
+      {
+       "to": [
+        0,
+        -1.5
+       ],
+       "dur": "het"
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "shot": "rong",
+    "on": [
+     0,
+     1.4,
+     -2
+    ],
+    "angle": "cao",
+    "move": "vao",
+    "amt": 1.5
+   }
+  },
+  {
+   "say": "mọi bước chân của bạn đã được tính trước.",
+   "set": {
+    "name": "van_phong",
+    "light": "toi"
+   },
+   "actors": [
+    {
+     "id": "s",
+     "who": "sep",
+     "at": [
+      0,
+      -0.55
+     ],
+     "pose": "pray",
+     "face": "smug"
+    }
+   ],
+   "props": [
+    {
+     "type": "desk",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "text": "GIÁM ĐỐC"
+    },
+    {
+     "type": "computer",
+     "at": [
+      -0.8,
+      1.08,
+      0
+     ],
+     "rot": 28,
+     "text": "KHÁCH: 1"
+    }
+   ],
+   "cam": {
+    "shot": "trung",
+    "on": "s",
+    "move": "vao"
+   },
+   "sfx": [
+    {
+     "name": "rung",
+     "t": "@tính trước",
+     "db": -13
+    }
+   ]
+  },
+  {
+   "say": "Hôm nay mình đi lại đúng con đường đó, và bóc từng chiêu một.",
+   "set": "sieu_thi",
+   "actors": [
+    {
+     "id": "c",
+     "who": "co_van",
+     "at": [
+      -0.6,
+      0.3
+     ],
+     "pose": "hold",
+     "hold": "magnifier",
+     "face": "smug",
+     "acts": [
+      {
+       "t": "@bóc",
+       "pose": "thumb",
+       "hold": "none",
+       "face": "smile"
+      }
+     ]
+    },
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      0.7,
+      0.1
+     ],
+     "face": "calm",
+     "look": -0.7
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     "c",
+     "an"
+    ],
+    "move": "vong_phai"
+   }
+  },
+  {
+   "say": "Chiêu đầu tiên nằm ngay ngoài cửa: chiếc xe đẩy.",
+   "set": {
+    "name": "trong",
+    "color": "#e9785b"
+   },
+   "actors": [],
+   "props": [
+    {
+     "type": "cart",
+     "id": "xe",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "fill": 0,
+     "spin": 38,
+     "enter": "bung"
+    }
+   ],
+   "title": {
+    "text": "CHIÊU 1: XE ĐẨY",
+    "y": 0.15,
+    "t": 0.2
+   },
+   "trans": "vut_trai",
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0,
+     0.95,
+     0
+    ],
+    "h": 2.7,
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Năm 1937, ở Mỹ, có một ông chủ siêu thị tên là Goldman.",
+   "set": "duong_pho",
+   "actors": [
+    {
+     "id": "s",
+     "who": "sep",
+     "at": [
+      0.6,
+      0.2
+     ],
+     "pose": "hips",
+     "face": "proud"
+    }
+   ],
+   "props": [
+    {
+     "type": "shop",
+     "at": [
+      -1.1,
+      0,
+      -2.3
+     ],
+     "text": "SIÊU THỊ GOLDMAN"
+    },
+    {
+     "type": "text",
+     "text": "1937",
+     "h": 0.6,
+     "at": [
+      2,
+      1.7,
+      0
+     ],
+     "enter": "bung",
+     "t0": "@1937"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": "s",
+    "h": 3.7,
+    "move": "trai",
+    "dy": 0.05
+   }
+  },
+  {
+   "say": "Ông để ý thấy khách cứ nặng tay là đi tính tiền.",
+   "set": "sieu_thi",
+   "actors": [
+    {
+     "id": "k",
+     "who": "ba_lao",
+     "at": [
+      -0.7,
+      0.4
+     ],
+     "pose": "drop",
+     "hold": "basket",
+     "face": "pain",
+     "lean": 8
+    },
+    {
+     "id": "s",
+     "who": "sep",
+     "at": [
+      1.4,
+      -1
+     ],
+     "pose": "think",
+     "face": "think",
+     "look": -0.8
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     "k",
+     "s"
+    ],
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Giỏ đầy thì dừng mua, đơn giản vậy thôi.",
+   "keep": true,
+   "cam": {
+    "shot": "can",
+    "on": "s",
+    "move": "vao",
+    "yaw": 14
+   },
+   "actors": [
+    {
+     "id": "s",
+     "face": "suspicious"
+    }
+   ]
+  },
+  {
+   "say": "Thế là ông gắn bánh xe vào giỏ.",
+   "set": "nha_may",
+   "actors": [
+    {
+     "id": "s",
+     "who": "sep",
+     "at": [
+      -0.9,
+      0.1
+     ],
+     "pose": "hold",
+     "hold": "wrench",
+     "face": "smug",
+     "acts": [
+      {
+       "t": "@bánh xe",
+       "pose": "open",
+       "hold": "none",
+       "face": "happy"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "cart",
+     "id": "xe",
+     "at": [
+      0.9,
+      0,
+      0.2
+     ],
+     "fill": 0,
+     "enter": "bung",
+     "t0": "@bánh xe"
+    },
+    {
+     "type": "smoke",
+     "at": [
+      0.9,
+      0.1,
+      0.4
+     ],
+     "t0": "@bánh xe"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     "s",
+     "xe"
+    ],
+    "move": "vong_trai"
+   },
+   "sfx": [
+    {
+     "name": "ding",
+     "t": "@vào giỏ",
+     "db": -12
+    }
+   ]
+  },
+  {
+   "say": "Kết quả: chẳng ai thèm dùng.",
+   "set": "sieu_thi",
+   "actors": [
+    {
+     "id": "s",
+     "who": "sep",
+     "at": [
+      1.3,
+      0.5
+     ],
+     "pose": "drop",
+     "face": "sad"
+    }
+   ],
+   "props": [
+    {
+     "type": "cart",
+     "at": [
+      -0.2,
+      0,
+      0.6
+     ],
+     "fill": 0
+    },
+    {
+     "type": "crowd",
+     "at": [
+      -0.4,
+      0,
+      -1.6
+     ],
+     "n": 5,
+     "w": 4,
+     "hold": "basket",
+     "face": "smug",
+     "dx": 0.5,
+     "deep": 0.5
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0.3,
+     1.2,
+     0
+    ],
+    "h": 3.2,
+    "move": "ra"
+   },
+   "sfx": [
+    {
+     "name": "that_bai",
+     "t": "@chẳng",
+     "db": -12
+    }
+   ]
+  },
+  {
+   "say": "Đàn ông thì sợ bị chê yếu.",
+   "set": "ke_hang",
+   "actors": [
+    {
+     "id": "l",
+     "who": "cong_nhan",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "cross",
+     "face": "angry",
+     "acts": [
+      {
+       "t": "@yếu",
+       "pose": "drop",
+       "hold": "basket",
+       "face": "pain",
+       "shake": true
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "shot": "trung",
+    "on": "l",
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Phụ nữ thì bảo, đẩy xe em bé đủ mệt rồi.",
+   "set": {
+    "name": "ke_hang",
+    "seed": 9,
+    "sign": "SỮA BỈM",
+    "bg": "#2b7fc4"
+   },
+   "actors": [
+    {
+     "id": "m",
+     "who": "co_gai",
+     "at": [
+      -0.5,
+      0
+     ],
+     "pose": "stop",
+     "face": "angry",
+     "talk": true
+    },
+    {
+     "id": "b",
+     "who": "be_trai",
+     "at": [
+      0.8,
+      0.2
+     ],
+     "scale": 0.8,
+     "pose": "cheer",
+     "face": "cry"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     "m",
+     "b"
+    ],
+    "h": 2.6,
+    "move": "phai"
+   }
+  },
+  {
+   "say": "Goldman bèn thuê người mẫu, giả làm khách, đẩy xe đi vòng vòng trong tiệm.",
+   "set": {
+    "name": "sieu_thi",
+    "sign": "DIỄN SÂU"
+   },
+   "actors": [
+    {
+     "id": "a",
+     "who": "ong_lao",
+     "at": [
+      -3,
+      -1.7
+     ],
+     "pose": "push",
+     "face": "happy",
+     "move": [
+      {
+       "to": [
+        1.4,
+        -1.7
+       ],
+       "dur": "het"
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "who": "chang_trai",
+     "look_as": {
+      "shirt": "#3aa76d"
+     },
+     "at": [
+      3,
+      0.2
+     ],
+     "flip": true,
+     "pose": "push",
+     "face": "laugh",
+     "move": [
+      {
+       "to": [
+        -0.8,
+        0.2
+       ],
+       "dur": "het"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "cart",
+     "on": {
+      "actor": "a"
+     },
+     "at": [
+      1.2,
+      0,
+      0.05
+     ],
+     "fill": 8
+    },
+    {
+     "type": "cart",
+     "on": {
+      "actor": "b"
+     },
+     "at": [
+      -1.2,
+      0,
+      0.05
+     ],
+     "rot": 180,
+     "fill": 11,
+     "color": "#3b82d6"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0,
+     1.2,
+     -0.5
+    ],
+    "h": 3.5,
+    "angle": "cao",
+    "move": "vong_trai"
+   }
+  },
+  {
+   "say": "Thấy người khác đẩy, khách mới bắt đầu đẩy theo.",
+   "set": "sieu_thi",
+   "actors": [
+    {
+     "id": "l",
+     "who": "cong_nhan",
+     "at": [
+      -1.1,
+      0.4
+     ],
+     "face": "suspicious",
+     "look": 0.9,
+     "acts": [
+      {
+       "t": "@khách mới",
+       "pose": "push",
+       "face": "happy",
+       "look": 0
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "cart",
+     "id": "xe",
+     "at": [
+      0.35,
+      0,
+      0.5
+     ],
+     "fill": 4,
+     "enter": "bung",
+     "t0": "@khách mới"
+    },
+    {
+     "type": "crowd",
+     "at": [
+      1.6,
+      0,
+      -1.5
+     ],
+     "n": 3,
+     "w": 2,
+     "seed": 4,
+     "face": "happy",
+     "pose": "push"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     "l",
+     "xe"
+    ],
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Và từ đó, cái giỏ không bao giờ đầy nữa.",
+   "keep": true,
+   "props": [
+    {
+     "type": "cart",
+     "id": "xe",
+     "at": [
+      0.35,
+      0,
+      0.5
+     ],
+     "fill": 6
+    },
+    {
+     "type": "crate",
+     "at": [
+      0.35,
+      1.15,
+      0.5
+     ],
+     "enter": "tren",
+     "t0": 0.3
+    },
+    {
+     "type": "gift",
+     "at": [
+      0.35,
+      1.8,
+      0.5
+     ],
+     "enter": "tren",
+     "t0": "@không bao giờ"
+    },
+    {
+     "type": "box",
+     "color": "#8f5fd0",
+     "size": [
+      0.7,
+      0.5,
+      0.5
+     ],
+     "at": [
+      0.35,
+      2.6,
+      0.5
+     ],
+     "enter": "tren",
+     "t0": "@đầy nữa"
+    }
+   ],
+   "actors": [
+    {
+     "id": "l",
+     "face": "love"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     "l",
+     "xe"
+    ],
+    "h": 3.4,
+    "dy": 0.08,
+    "move": "ra",
+    "yaw": -8
+   },
+   "sfx": [
+    {
+     "name": "dong_dau",
+     "t": "@không bao giờ"
+    },
+    {
+     "name": "dong_dau",
+     "t": "@đầy nữa"
+    }
+   ]
+  },
+  {
+   "say": "Bước qua cửa, thứ đầu tiên bạn gặp thường là rau, quả và hoa.",
+   "set": {
+    "name": "trong",
+    "color": "#7fbf6a"
+   },
+   "props": [
+    {
+     "type": "icon",
+     "icon": "🥬",
+     "size": 1,
+     "at": [
+      -1.5,
+      0.35,
+      0
+     ],
+     "enter": "bung",
+     "t0": "@rau"
+    },
+    {
+     "type": "icon",
+     "icon": "🍎",
+     "size": 1,
+     "at": [
+      0,
+      0.35,
+      0
+     ],
+     "enter": "bung",
+     "t0": "@quả"
+    },
+    {
+     "type": "icon",
+     "icon": "💐",
+     "size": 1,
+     "at": [
+      1.5,
+      0.35,
+      0
+     ],
+     "enter": "bung",
+     "t0": "@hoa"
+    }
+   ],
+   "title": {
+    "text": "CHIÊU 2: RAU TƯƠI",
+    "y": 0.15,
+    "t": 0.2
+   },
+   "trans": "vut_trai",
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0,
+     1.05,
+     0
+    ],
+    "h": 2.8,
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Nghe hơi vô lý, vì rau mềm mà để dưới đáy xe là dập hết.",
+   "set": "sieu_thi",
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      -1,
+      0.3
+     ],
+     "pose": "push",
+     "face": "shock"
+    }
+   ],
+   "props": [
+    {
+     "type": "cart",
+     "id": "xe",
+     "at": [
+      0.4,
+      0,
+      0.4
+     ],
+     "fill": 9
+    },
+    {
+     "type": "icon",
+     "icon": "🥬",
+     "size": 0.55,
+     "at": [
+      0.35,
+      0.42,
+      0.85
+     ],
+     "tilt": 25
+    },
+    {
+     "type": "arrow",
+     "at": [
+      0.35,
+      1.5,
+      0.6
+     ],
+     "t0": "@đáy xe",
+     "enter": "bung"
+    }
+   ],
+   "cam": {
+    "shot": "trung",
+    "on": [
+     "an",
+     "xe"
+    ],
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Nhưng màu xanh tươi làm bạn thấy chỗ này sạch, mới, đáng tin.",
+   "set": {
+    "name": "ke_hang",
+    "sign": "TƯƠI MỖI NGÀY",
+    "bg": "#2f9e57"
+   },
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      -0.6,
+      0.3
+     ],
+     "pose": "open",
+     "face": "love"
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "at": [
+      1,
+      0,
+      0
+     ],
+     "w": 1.7
+    },
+    {
+     "type": "icon",
+     "icon": "🥦",
+     "size": 0.6,
+     "at": [
+      0.55,
+      0.86,
+      0.1
+     ]
+    },
+    {
+     "type": "icon",
+     "icon": "🥕",
+     "size": 0.6,
+     "at": [
+      1.05,
+      0.86,
+      0.1
+     ]
+    },
+    {
+     "type": "icon",
+     "icon": "🍅",
+     "size": 0.55,
+     "at": [
+      1.5,
+      0.86,
+      0.1
+     ]
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0.3,
+     1.15,
+     0
+    ],
+    "h": 2.8,
+    "move": "phai"
+   },
+   "sfx": [
+    {
+     "name": "phep",
+     "t": "@sạch",
+     "db": -13
+    }
+   ]
+  },
+  {
+   "say": "Chưa hết: bỏ được bó rau vào xe, bạn tự thấy mình sống lành mạnh.",
+   "set": "ke_hang",
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "hold",
+     "hold": "🥬",
+     "face": "proud",
+     "acts": [
+      {
+       "t": "@lành mạnh",
+       "pose": "hips",
+       "hold": "none"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "icon",
+     "icon": "😇",
+     "size": 0.5,
+     "at": [
+      0.85,
+      1.6,
+      0
+     ],
+     "enter": "bung",
+     "t0": "@lành mạnh"
+    }
+   ],
+   "cam": {
+    "shot": "trung",
+    "on": "an",
+    "move": "len"
+   }
+  },
+  {
+   "say": "Mà đã ngoan rồi, thì thưởng cho mình gói bánh cũng đâu có sao.",
+   "keep": true,
+   "props": [
+    {
+     "type": "icon",
+     "icon": "🍪",
+     "size": 0.5,
+     "at": [
+      0.72,
+      1.15,
+      0
+     ],
+     "enter": "bung",
+     "t0": "@gói bánh",
+     "pulse": true
+    }
+   ],
+   "actors": [
+    {
+     "id": "an",
+     "pose": "reach",
+     "face": "smug",
+     "acts": [
+      {
+       "t": "@đâu có sao",
+       "pose": "shrug",
+       "face": "laugh"
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "shot": "can",
+    "on": "an",
+    "move": "vao",
+    "yaw": 9,
+    "dx": 0.1
+   },
+   "sfx": [
+    {
+     "name": "bup",
+     "t": "@gói bánh"
+    }
+   ]
+  },
+  {
+   "say": "Đi thêm vài bước, bạn ngửi thấy mùi bánh mì mới nướng.",
+   "set": {
+    "name": "quan_an",
+    "sign": false
+   },
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      -2.4,
+      0.3
+     ],
+     "face": "smile",
+     "move": [
+      {
+       "to": [
+        -0.7,
+        0.3
+       ],
+       "dur": 1.4
+      }
+     ],
+     "acts": [
+      {
+       "t": "@mùi",
+       "face": "love",
+       "tilt": 8
+      }
+     ]
+    },
+    {
+     "id": "d",
+     "who": "dau_bep",
+     "at": [
+      1.5,
+      -0.6
+     ],
+     "pose": "wave",
+     "face": "happy"
+    }
+   ],
+   "props": [
+    {
+     "type": "icon",
+     "icon": "🥖",
+     "size": 0.7,
+     "at": [
+      0.55,
+      1.2,
+      0
+     ],
+     "enter": "bung",
+     "t0": "@bánh mì",
+     "float": true
+    },
+    {
+     "type": "smoke",
+     "at": [
+      0.55,
+      1.7,
+      0
+     ],
+     "t0": "@bánh mì",
+     "scale": 0.6
+    }
+   ],
+   "title": {
+    "text": "CHIÊU 3: MÙI THƠM",
+    "y": 0.15,
+    "t": 0.2
+   },
+   "trans": "vut_trai",
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0,
+     1.2,
+     0
+    ],
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Lò bánh đặt ngay trong tiệm, đâu phải chỉ để nướng bánh.",
+   "keep": true,
+   "actors": [
+    {
+     "id": "d",
+     "pose": "point_up",
+     "face": "smug"
+    }
+   ],
+   "cam": {
+    "shot": "trung",
+    "on": "d",
+    "move": "vong_phai"
+   }
+  },
+  {
+   "say": "Mùi thơm làm bạn thấy đói,",
+   "keep": true,
+   "actors": [
+    {
+     "id": "an",
+     "pose": "belly",
+     "face": "sad"
+    }
+   ],
+   "cam": {
+    "shot": "can",
+    "on": "an",
+    "move": "xuong"
+   },
+   "sfx": [
+    {
+     "name": "ong",
+     "t": "@đói",
+     "db": -13
+    }
+   ]
+  },
+  {
+   "say": "mà người đói thì mua bằng bụng, chứ không mua bằng đầu.",
+   "set": {
+    "name": "trong",
+    "color": "#f0b04a"
+   },
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "carry",
+     "face": "dizzy"
+    }
+   ],
+   "props": [
+    {
+     "type": "icon",
+     "icon": "🍕",
+     "size": 0.65,
+     "at": [
+      -1.3,
+      1.5,
+      0
+     ],
+     "enter": "bung",
+     "t0": "@mua",
+     "float": true
+    },
+    {
+     "type": "icon",
+     "icon": "🍔",
+     "size": 0.65,
+     "at": [
+      1.3,
+      1.5,
+      0
+     ],
+     "enter": "bung",
+     "t0": "@bằng bụng",
+     "float": true
+    },
+    {
+     "type": "icon",
+     "icon": "🍩",
+     "size": 0.6,
+     "at": [
+      -1.2,
+      0.5,
+      0.2
+     ],
+     "enter": "bung",
+     "t0": "@chứ",
+     "float": true
+    },
+    {
+     "type": "icon",
+     "icon": "🍗",
+     "size": 0.6,
+     "at": [
+      1.2,
+      0.5,
+      0.2
+     ],
+     "enter": "bung",
+     "t0": "@bằng đầu",
+     "float": true
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": "an",
+    "h": 2.7,
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Có nơi còn canh giờ nướng, để mẻ bánh ra lò đúng lúc đông khách.",
+   "set": "bep",
+   "actors": [
+    {
+     "id": "d",
+     "who": "dau_bep",
+     "at": [
+      -0.7,
+      0
+     ],
+     "pose": "hold",
+     "hold": "stopwatch",
+     "face": "suspicious",
+     "acts": [
+      {
+       "t": "@ra lò",
+       "pose": "cheer",
+       "hold": "none",
+       "face": "happy"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "icon",
+     "icon": "🍞",
+     "size": 0.8,
+     "at": [
+      0.8,
+      1,
+      0
+     ],
+     "enter": "bung",
+     "t0": "@ra lò"
+    },
+    {
+     "type": "smoke",
+     "at": [
+      0.8,
+      1.5,
+      0
+     ],
+     "t0": "@ra lò",
+     "scale": 0.7
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0,
+     1.2,
+     0
+    ],
+    "h": 2.7,
+    "move": "vao"
+   },
+   "sfx": [
+    {
+     "name": "ding",
+     "t": "@ra lò"
+    }
+   ]
+  },
+  {
+   "say": "Rồi có một cô mời bạn nếm thử miếng xúc xích, miễn phí.",
+   "set": "ke_hang",
+   "actors": [
+    {
+     "id": "b",
+     "who": "ban_hang",
+     "at": [
+      -0.8,
+      0
+     ],
+     "pose": "give",
+     "hold": "🌭",
+     "face": "happy",
+     "talk": true
+    },
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      0.8,
+      0.1
+     ],
+     "face": "smile",
+     "look": -0.8,
+     "acts": [
+      {
+       "t": "@miễn phí",
+       "face": "happy",
+       "pose": "cheer"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "text",
+     "text": "0 ĐỒNG",
+     "h": 0.36,
+     "at": [
+      0,
+      1.98,
+      -0.2
+     ],
+     "fg": "#8df0a8",
+     "enter": "bung",
+     "t0": "@miễn phí"
+    }
+   ],
+   "title": {
+    "text": "CHIÊU 4: ĂN THỬ",
+    "y": 0.12,
+    "t": 0.2,
+    "t1": "@miếng"
+   },
+   "trans": "vut_trai",
+   "cam": {
+    "shot": "toan",
+    "on": [
+     "b",
+     "an"
+    ],
+    "h": 3.1,
+    "move": "vao"
+   },
+   "sfx": [
+    {
+     "name": "dung",
+     "t": "@miễn phí"
+    }
+   ]
+  },
+  {
+   "say": "Miễn phí, nhưng ăn xong bạn lại thấy ngại.",
+   "keep": true,
+   "props": [],
+   "actors": [
+    {
+     "id": "an",
+     "pose": "scratch",
+     "face": "worried",
+     "look": -0.5
+    },
+    {
+     "id": "b",
+     "pose": "hold2",
+     "hold": "none",
+     "face": "smile",
+     "look": 0.8
+    }
+   ],
+   "cam": {
+    "shot": "trung",
+    "on": [
+     "b",
+     "an"
+    ],
+    "move": "vao",
+    "yaw": -12
+   }
+  },
+  {
+   "say": "Con người mình lạ lắm, nhận của ai cái gì là muốn trả lại.",
+   "set": {
+    "name": "trong",
+    "color": "#5fa8a0"
+   },
+   "actors": [
+    {
+     "id": "a",
+     "who": "ong_lao",
+     "at": [
+      -1.2,
+      0
+     ],
+     "pose": "give",
+     "face": "smile",
+     "hold": "🎁",
+     "acts": [
+      {
+       "t": "@trả lại",
+       "hold": "none",
+       "pose": "open",
+       "face": "happy"
+      }
+     ]
+    },
+    {
+     "id": "b",
+     "who": "ba_lao",
+     "at": [
+      1.2,
+      0
+     ],
+     "flip": true,
+     "face": "smile",
+     "acts": [
+      {
+       "t": "@trả lại",
+       "pose": "give",
+       "hold": "🍲"
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     "a",
+     "b"
+    ],
+    "h": 2.8,
+    "move": "ra"
+   }
+  },
+  {
+   "say": "Người ta gọi đó là nguyên tắc có qua có lại.",
+   "set": "phong_hop",
+   "actors": [
+    {
+     "id": "c",
+     "who": "co_van",
+     "at": [
+      -0.6,
+      0.1
+     ],
+     "pose": "point_r",
+     "face": "smile"
+    }
+   ],
+   "props": [
+    {
+     "type": "bubble",
+     "at": [
+      0.75,
+      1.35,
+      0
+     ],
+     "text": "CÓ QUA\nCÓ LẠI",
+     "w": 1.6,
+     "h": 0.85,
+     "enter": "bung",
+     "t0": "@có qua"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0.1,
+     1.35,
+     0
+    ],
+    "h": 2.6,
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Nên bạn trả lại, bằng cách mua luôn hai gói.",
+   "set": "ke_hang",
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "hold",
+     "hold": "🌭",
+     "hold2": "🌭",
+     "face": "dizzy"
+    }
+   ],
+   "cam": {
+    "shot": "trung",
+    "on": "an",
+    "move": "vao_nhanh"
+   },
+   "sfx": [
+    {
+     "name": "tien",
+     "t": "@hai gói",
+     "db": -10
+    }
+   ]
+  },
+  {
+   "say": "Giờ bạn đi tìm sữa.",
+   "set": {
+    "name": "trong",
+    "color": "#6fa8dc"
+   },
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      -1.1,
+      0
+     ],
+     "pose": "salute",
+     "face": "think",
+     "look": 0.8
+    }
+   ],
+   "props": [
+    {
+     "type": "icon",
+     "icon": "🥛",
+     "size": 1,
+     "at": [
+      1,
+      0.5,
+      0
+     ],
+     "enter": "bung",
+     "t0": "@sữa"
+    }
+   ],
+   "title": {
+    "text": "CHIÊU 5: ĐƯỜNG DÀI",
+    "y": 0.13,
+    "t": 0.1
+   },
+   "trans": "vut_trai",
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0,
+     1.1,
+     0
+    ],
+    "h": 2.8,
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Sữa gần như luôn nằm ở tận cuối siêu thị.",
+   "set": {
+    "name": "sieu_thi",
+    "sign": "SỮA: ĐI TIẾP"
+   },
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      0,
+      1.2
+     ],
+     "pose": "back",
+     "face": "sad"
+    }
+   ],
+   "props": [
+    {
+     "type": "icon",
+     "icon": "🥛",
+     "size": 0.8,
+     "at": [
+      0,
+      0.2,
+      -11
+     ]
+    },
+    {
+     "type": "arrow",
+     "at": [
+      0,
+      1.7,
+      -11
+     ],
+     "size": 1
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0,
+     1.35,
+     0
+    ],
+    "h": 3,
+    "move": "dung",
+    "to": {
+     "shot": "toan",
+     "on": [
+      0,
+      1.2,
+      -11
+     ],
+     "h": 3.4,
+     "t": "@tận cuối",
+     "dur": 1.1
+    }
+   },
+   "sfx": [
+    {
+     "name": "vut",
+     "t": "@tận cuối",
+     "db": -10
+    }
+   ]
+  },
+  {
+   "say": "Nói cho công bằng, một phần là vì kho lạnh thường ở phía sau.",
+   "set": {
+    "name": "trong",
+    "color": "#b9d7e6",
+    "light": "lanh"
+   },
+   "actors": [
+    {
+     "id": "c",
+     "who": "cong_nhan",
+     "at": [
+      -1.1,
+      0.2
+     ],
+     "pose": "point_r",
+     "face": "calm"
+    }
+   ],
+   "props": [
+    {
+     "type": "fridge",
+     "id": "f",
+     "at": [
+      0.3,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "type": "fridge",
+     "at": [
+      1.4,
+      0,
+      -0.4
+     ]
+    },
+    {
+     "type": "snow",
+     "at": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0.1,
+     1.15,
+     0
+    ],
+    "h": 2.9,
+    "move": "phai"
+   }
+  },
+  {
+   "say": "Xe tải vừa lùi vào là chất thẳng lên kệ, khỏi sợ sữa hư.",
+   "set": "duong_pho",
+   "actors": [
+    {
+     "id": "c",
+     "who": "cong_nhan",
+     "at": [
+      -1.7,
+      0.4
+     ],
+     "pose": "thumb",
+     "face": "smile"
+    }
+   ],
+   "props": [
+    {
+     "type": "bus",
+     "at": [
+      4.5,
+      0,
+      -0.7
+     ],
+     "text": "SỮA TƯƠI",
+     "color": "#e9f1f7",
+     "move": [
+      {
+       "t": 0,
+       "dur": 1.6,
+       "to": [
+        1.4,
+        0,
+        -0.7
+       ]
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0,
+     1.3,
+     0
+    ],
+    "h": 3.2,
+    "move": "vao"
+   },
+   "sfx": [
+    {
+     "name": "xe",
+     "t": 0,
+     "db": -13
+    }
+   ]
+  },
+  {
+   "say": "Nhưng nó cũng bắt bạn phải đi ngang qua mọi thứ khác.",
+   "set": "ke_hang",
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      -3,
+      0.2
+     ],
+     "face": "suspicious",
+     "look": 0.3,
+     "move": [
+      {
+       "to": [
+        2,
+        0.2
+       ],
+       "dur": "het"
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": "an",
+    "follow": true,
+    "move": "dung"
+   }
+  },
+  {
+   "say": "Đi mua một hộp sữa, gặp ba trăm món không định mua.",
+   "keep": true,
+   "props": [
+    {
+     "type": "led",
+     "at": [
+      2,
+      2.06,
+      0.1
+     ],
+     "sub": "MÓN LƯỚT QUA",
+     "count": [
+      1,
+      300
+     ],
+     "t0": 0.1,
+     "dur": 2.2,
+     "size": [
+      1.7,
+      0.72
+     ],
+     "suf": " MÓN",
+     "fg": "#ff8a3c"
+    }
+   ],
+   "actors": [
+    {
+     "id": "an",
+     "pose": "head",
+     "face": "dizzy"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": "an",
+    "h": 2.7,
+    "dy": 0.12,
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Đến kệ hàng, mắt bạn nhìn thẳng.",
+   "set": {
+    "name": "ke_hang",
+    "sign": "DẦU ĂN",
+    "bg": "#d9822b",
+    "seed": 4
+   },
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      -0.9,
+      0.2
+     ],
+     "face": "calm",
+     "look": 0.9
+    }
+   ],
+   "title": {
+    "text": "CHIÊU 6: TẦM MẮT",
+    "y": 0.12,
+    "t": 0.1
+   },
+   "trans": "vut_trai",
+   "cam": {
+    "shot": "trung",
+    "on": "an",
+    "dx": 0.16,
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Và món lời nhất thường nằm đúng ở tầm mắt đó.",
+   "keep": true,
+   "props": [
+    {
+     "type": "arrow",
+     "at": [
+      0.75,
+      1.9,
+      -1
+     ],
+     "enter": "bung",
+     "t0": "@tầm mắt",
+     "color": "#f2b632",
+     "size": 0.6
+    },
+    {
+     "type": "icon",
+     "icon": "💰",
+     "size": 0.5,
+     "at": [
+      1.5,
+      1.3,
+      -1
+     ],
+     "enter": "bung",
+     "t0": "@lời nhất"
+    }
+   ],
+   "actors": [
+    {
+     "id": "an",
+     "pose": "reach",
+     "face": "happy"
+    }
+   ],
+   "cam": {
+    "shot": "trung",
+    "on": [
+     0.2,
+     1.4,
+     -0.4
+    ],
+    "move": "phai"
+   },
+   "sfx": [
+    {
+     "name": "tien",
+     "t": "@lời nhất",
+     "db": -13
+    }
+   ]
+  },
+  {
+   "say": "Món rẻ hơn thì nằm sát đất, phải cúi xuống mới thấy.",
+   "keep": true,
+   "props": [
+    {
+     "type": "arrow",
+     "at": [
+      0.7,
+      0.62,
+      -1
+     ],
+     "enter": "bung",
+     "t0": "@sát đất",
+     "size": 0.55
+    }
+   ],
+   "actors": [
+    {
+     "id": "an",
+     "at": [
+      -0.7,
+      0.2
+     ],
+     "pose": "point_down",
+     "face": "shock",
+     "lean": 14,
+     "look": 0.6
+    }
+   ],
+   "cam": {
+    "shot": "trung",
+    "on": "an",
+    "dx": 0.12,
+    "move": "dung",
+    "to": {
+     "shot": "can",
+     "on": [
+      0.6,
+      0.45,
+      -1
+     ],
+     "t": "@sát đất",
+     "dur": 0.7
+    }
+   }
+  },
+  {
+   "say": "Còn tầm mắt trẻ con? Dành cho kẹo và đồ chơi.",
+   "set": {
+    "name": "ke_hang",
+    "seed": 14,
+    "sign": "KẸO",
+    "bg": "#c94f9a"
+   },
+   "actors": [
+    {
+     "id": "b",
+     "who": "be_gai",
+     "at": [
+      -0.6,
+      0.4
+     ],
+     "face": "calm",
+     "look": 0.8,
+     "acts": [
+      {
+       "t": "@kẹo",
+       "face": "love",
+       "pose": "cheer",
+       "hop": true
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "icon",
+     "icon": "🍭",
+     "size": 0.6,
+     "at": [
+      0.55,
+      0.9,
+      -0.5
+     ],
+     "enter": "bung",
+     "t0": "@kẹo"
+    },
+    {
+     "type": "icon",
+     "icon": "🧸",
+     "size": 0.65,
+     "at": [
+      1.35,
+      0.85,
+      -0.5
+     ],
+     "enter": "bung",
+     "t0": "@đồ chơi"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0.2,
+     1,
+     0
+    ],
+    "h": 2.3,
+    "angle": "thap",
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Bé nhìn thấy, bé đòi, và bạn trả tiền.",
+   "set": "ke_hang",
+   "actors": [
+    {
+     "id": "b",
+     "who": "be_gai",
+     "at": [
+      -0.7,
+      0.3
+     ],
+     "pose": "cheer",
+     "face": "cry",
+     "shake": true,
+     "acts": [
+      {
+       "t": "@bạn trả",
+       "face": "happy",
+       "shake": false,
+       "hold": "🍭"
+      }
+     ]
+    },
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      0.6,
+      0
+     ],
+     "pose": "head",
+     "face": "worried",
+     "acts": [
+      {
+       "t": "@bạn trả",
+       "pose": "give",
+       "hold": "money",
+       "face": "sad"
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     "b",
+     "an"
+    ],
+    "h": 2.6,
+    "move": "vao"
+   },
+   "sfx": [
+    {
+     "name": "tien",
+     "t": "@trả tiền",
+     "db": -11
+    }
+   ]
+  },
+  {
+   "say": "Khoảng nửa mét kệ hàng, mà nhiều hãng phải trả tiền mới được nằm vào.",
+   "set": {
+    "name": "trong",
+    "color": "#4a78b5"
+   },
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      -0.6,
+      0.2
+     ],
+     "pose": "hold",
+     "hold": "money",
+     "face": "shock"
+    }
+   ],
+   "props": [
+    {
+     "type": "shelf",
+     "at": [
+      1.1,
+      0,
+      -0.3
+     ],
+     "w": 1.7,
+     "seed": 6
+    },
+    {
+     "type": "group",
+     "at": [
+      1.1,
+      1.05,
+      0.05
+     ],
+     "parts": [
+      {
+       "shape": "box",
+       "size": [
+        1.85,
+        0.07,
+        0.06
+       ],
+       "color": "#ffe27a",
+       "glow": 1.2
+      },
+      {
+       "shape": "box",
+       "at": [
+        0,
+        0.6,
+        0
+       ],
+       "size": [
+        1.85,
+        0.07,
+        0.06
+       ],
+       "color": "#ffe27a",
+       "glow": 1.2
+      }
+     ],
+     "enter": "bung",
+     "t0": "@nửa mét"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0.3,
+     1.15,
+     0
+    ],
+    "h": 2.7,
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Bạn có để ý nhạc trong siêu thị không?",
+   "set": "sieu_thi",
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      0,
+      0.3
+     ],
+     "pose": "scratch",
+     "face": "think",
+     "look": 0.5
+    }
+   ],
+   "props": [
+    {
+     "type": "icon",
+     "icon": "🎵",
+     "size": 0.5,
+     "at": [
+      -1.1,
+      1.6,
+      0
+     ],
+     "enter": "bung",
+     "t0": "@nhạc",
+     "swing": true,
+     "float": true
+    },
+    {
+     "type": "icon",
+     "icon": "🎶",
+     "size": 0.55,
+     "at": [
+      1.1,
+      1.8,
+      0
+     ],
+     "enter": "bung",
+     "t0": "@siêu",
+     "swing": true,
+     "float": true
+    }
+   ],
+   "title": {
+    "text": "CHIÊU 7: NHẠC CHẬM",
+    "y": 0.12,
+    "t": 0.1
+   },
+   "trans": "vut_trai",
+   "cam": {
+    "shot": "trung",
+    "on": "an",
+    "h": 2.3,
+    "dy": 0.06,
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Năm 1982, nhà nghiên cứu Milliman thử đổi nhạc nhanh sang nhạc chậm.",
+   "set": {
+    "name": "phong_thi_nghiem",
+    "sign": "♪"
+   },
+   "actors": [
+    {
+     "id": "k",
+     "who": "khoa_hoc",
+     "at": [
+      -0.5,
+      0.3
+     ],
+     "pose": "hold",
+     "hold": "remote",
+     "face": "smug"
+    }
+   ],
+   "props": [
+    {
+     "type": "led",
+     "at": [
+      1.3,
+      1.45,
+      0
+     ],
+     "sub": "NHỊP NHẠC",
+     "count": [
+      108,
+      60
+     ],
+     "delay": "@sang",
+     "dur": 1,
+     "size": [
+      1.5,
+      0.7
+     ]
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0.3,
+     1.25,
+     0
+    ],
+    "h": 2.7,
+    "move": "vao"
+   },
+   "sfx": [
+    {
+     "name": "tach",
+     "t": "@đổi"
+    }
+   ]
+  },
+  {
+   "say": "Nhạc chậm, khách đi chậm lại.",
+   "set": "sieu_thi",
+   "props": [
+    {
+     "type": "crowd",
+     "at": [
+      -1.5,
+      0,
+      0
+     ],
+     "n": 5,
+     "w": 4,
+     "seed": 7,
+     "face": [
+      "sleepy",
+      "calm",
+      "proud"
+     ],
+     "dx": 0.22,
+     "deep": 1.5,
+     "hold": "basket"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     -0.6,
+     1.2,
+     -0.6
+    ],
+    "h": 3,
+    "move": "trai"
+   }
+  },
+  {
+   "say": "Mà khách đi chậm, doanh số tăng khoảng 38 phần trăm.",
+   "set": {
+    "name": "trong",
+    "color": "#3f5f8f"
+   },
+   "actors": [
+    {
+     "id": "s",
+     "who": "sep",
+     "at": [
+      1.7,
+      0
+     ],
+     "face": "shock",
+     "look": -0.6,
+     "acts": [
+      {
+       "t": "@38",
+       "face": "money",
+       "pose": "cheer"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "bars",
+     "at": [
+      -0.8,
+      0,
+      0
+     ],
+     "values": [
+      100,
+      138
+     ],
+     "labels": [
+      "NHANH",
+      "CHẬM"
+     ],
+     "show": [
+      "100",
+      "138"
+     ],
+     "w": 0.75,
+     "h": 1.75,
+     "delay": 0.5,
+     "colors": [
+      "#8fa3b5",
+      "#f2b632"
+     ]
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0.3,
+     1.15,
+     0
+    ],
+    "h": 2.95,
+    "move": "vao"
+   },
+   "sfx": [
+    {
+     "name": "len_giong",
+     "t": 0.4,
+     "db": -15
+    },
+    {
+     "name": "tien",
+     "t": "@38"
+    }
+   ]
+  },
+  {
+   "say": "Không giảm giá, không quảng cáo, chỉ đổi bài hát.",
+   "keep": true,
+   "props": [],
+   "actors": [
+    {
+     "id": "s",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "shrug",
+     "face": "proud"
+    }
+   ],
+   "cam": {
+    "shot": "trung",
+    "on": "s",
+    "move": "vong_trai"
+   }
+  },
+  {
+   "say": "Giờ thử tìm cái đồng hồ treo tường trong siêu thị xem.",
+   "set": "sieu_thi",
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      0,
+      0.2
+     ],
+     "pose": "salute",
+     "face": "think",
+     "look": -0.8,
+     "acts": [
+      {
+       "t": "@siêu thị",
+       "look": 0.8
+      }
+     ]
+    }
+   ],
+   "title": {
+    "text": "CHIÊU 8: MẤT GIỜ",
+    "y": 0.12,
+    "t": 0.1,
+    "t1": "@treo tường"
+   },
+   "trans": "vut_trai",
+   "cam": {
+    "shot": "trung",
+    "on": "an",
+    "move": "lac"
+   }
+  },
+  {
+   "say": "Nhiều nơi bạn sẽ không thấy cái nào, và cũng hiếm khi thấy cửa sổ.",
+   "keep": true,
+   "actors": [
+    {
+     "id": "an",
+     "pose": "shrug",
+     "face": "worried"
+    }
+   ],
+   "props": [
+    {
+     "type": "clock",
+     "at": [
+      -1.3,
+      1.5,
+      0
+     ],
+     "r": 0.45,
+     "enter": "bung",
+     "t0": 0.2
+    },
+    {
+     "type": "cross",
+     "at": [
+      -1.3,
+      1,
+      0.3
+     ],
+     "size": 1,
+     "enter": "bung",
+     "t0": "@không thấy"
+    },
+    {
+     "type": "window",
+     "at": [
+      1.35,
+      0.9,
+      0
+     ],
+     "w": 1.1,
+     "h": 1.1,
+     "enter": "bung",
+     "t0": "@hiếm"
+    },
+    {
+     "type": "cross",
+     "at": [
+      1.35,
+      0.95,
+      0.3
+     ],
+     "size": 1,
+     "enter": "bung",
+     "t0": "@cửa sổ"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0,
+     1.25,
+     0
+    ],
+    "h": 2.7,
+    "move": "ra"
+   }
+  },
+  {
+   "say": "Không thấy nắng tắt, bạn không biết mình đã ở trong đó bao lâu.",
+   "set": {
+    "name": "duong_pho",
+    "night": true
+   },
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      0.5,
+      0.3
+     ],
+     "pose": "head",
+     "face": "shock"
+    }
+   ],
+   "props": [
+    {
+     "type": "shop",
+     "at": [
+      -1.4,
+      0,
+      -2.3
+     ],
+     "text": "SIÊU THỊ"
+    },
+    {
+     "type": "icon",
+     "icon": "🌙",
+     "size": 0.7,
+     "at": [
+      1.9,
+      2,
+      -1
+     ],
+     "enter": "bung",
+     "t0": "@nắng tắt"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0.2,
+     1.35,
+     0
+    ],
+    "h": 3.1,
+    "move": "vao"
+   },
+   "sfx": [
+    {
+     "name": "chuong",
+     "t": "@bao lâu",
+     "db": -14
+    }
+   ]
+  },
+  {
+   "say": "Định ghé năm phút, mà lúc ra thì trời đã tối.",
+   "keep": true,
+   "actors": [
+    {
+     "id": "an",
+     "pose": "phone",
+     "hold": "phone",
+     "face": "worried"
+    }
+   ],
+   "cam": {
+    "shot": "can",
+    "on": "an",
+    "move": "vao",
+    "yaw": -10
+   }
+  },
+  {
+   "say": "Tới cái bảng giá: 99.000 đồng.",
+   "set": {
+    "name": "trong",
+    "color": "#e2b23c"
+   },
+   "props": [
+    {
+     "type": "sign",
+     "id": "gia",
+     "at": [
+      0,
+      0.6,
+      0
+     ],
+     "size": [
+      2.7,
+      1.15
+     ],
+     "text": "99.000đ",
+     "bg": "#fff6df",
+     "fg": "#e2342d",
+     "enter": "tren"
+    }
+   ],
+   "title": {
+    "text": "CHIÊU 9: SỐ CHÍN",
+    "y": 0.13,
+    "t": 0.1
+   },
+   "trans": "vut_trai",
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0,
+     1.15,
+     0
+    ],
+    "h": 2.6,
+    "move": "vao"
+   },
+   "sfx": [
+    {
+     "name": "dong_dau",
+     "t": 0.3
+    }
+   ]
+  },
+  {
+   "say": "Não bạn đọc từ trái sang phải, nên thấy số chín trước.",
+   "keep": true,
+   "props": [
+    {
+     "type": "sign",
+     "at": [
+      0.7,
+      0.75,
+      0
+     ],
+     "size": [
+      2.4,
+      1
+     ],
+     "text": "99.000đ",
+     "bg": "#fff6df",
+     "fg": "#e2342d"
+    },
+    {
+     "type": "arrow",
+     "at": [
+      -0.1,
+      1.95,
+      0.2
+     ],
+     "enter": "bung",
+     "t0": "@số chín",
+     "size": 0.5
+    }
+   ],
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      -1.5,
+      0.2
+     ],
+     "face": "think",
+     "look": 0.8,
+     "acts": [
+      {
+       "t": "@số chín",
+       "face": "shock",
+       "pose": "point_r"
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     -0.1,
+     1.2,
+     0
+    ],
+    "h": 2.6,
+    "move": "phai"
+   }
+  },
+  {
+   "say": "Và nó xếp món này vào nhóm chín chục, chứ không phải một trăm.",
+   "set": {
+    "name": "trong",
+    "color": "#e2b23c"
+   },
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "open",
+     "face": "calm",
+     "acts": [
+      {
+       "t": "@chín chục",
+       "pose": "point_l",
+       "look": -0.7,
+       "face": "happy"
+      },
+      {
+       "t": "@một trăm",
+       "pose": "stop",
+       "look": 0.7,
+       "face": "angry"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "box",
+     "at": [
+      -1.6,
+      0,
+      -0.2
+     ],
+     "size": [
+      1.1,
+      1,
+      0.9
+     ],
+     "text": "9 CHỤC",
+     "color": "#57ab5a"
+    },
+    {
+     "type": "box",
+     "at": [
+      1.6,
+      0,
+      -0.2
+     ],
+     "size": [
+      1.1,
+      1,
+      0.9
+     ],
+     "text": "100",
+     "color": "#c8503c"
+    },
+    {
+     "type": "cross",
+     "at": [
+      1.6,
+      0.3,
+      0.6
+     ],
+     "t0": "@một trăm",
+     "enter": "bung",
+     "size": 0.9
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0,
+     1.1,
+     0
+    ],
+    "h": 2.8,
+    "move": "vao"
+   },
+   "sfx": [
+    {
+     "name": "sai",
+     "t": "@một trăm",
+     "db": -15
+    }
+   ]
+  },
+  {
+   "say": "Chênh có một nghìn, mà cảm giác rẻ hơn hẳn.",
+   "keep": true,
+   "props": [],
+   "actors": [
+    {
+     "id": "an",
+     "pose": "thumb",
+     "face": "smug",
+     "hold": "money"
+    }
+   ],
+   "cam": {
+    "shot": "can",
+    "on": "an",
+    "move": "vao",
+    "yaw": 8
+   }
+  },
+  {
+   "say": "Rồi kế bên là giá cũ, bị gạch ngang: 189.000.",
+   "set": {
+    "name": "trong",
+    "color": "#d3574a"
+   },
+   "props": [
+    {
+     "type": "sign",
+     "at": [
+      -1.15,
+      0.85,
+      0
+     ],
+     "size": [
+      1.8,
+      0.8
+     ],
+     "text": "189.000đ",
+     "bg": "#d9d5cc",
+     "fg": "#5b5660",
+     "sub": "GIÁ CŨ",
+     "subC": "#5b5660"
+    },
+    {
+     "type": "group",
+     "at": [
+      -1.15,
+      1.12,
+      0.08
+     ],
+     "tilt": 8,
+     "parts": [
+      {
+       "shape": "box",
+       "size": [
+        1.6,
+        0.07,
+        0.03
+       ],
+       "color": "#e2342d"
+      }
+     ],
+     "t0": "@gạch",
+     "enter": "trai"
+    },
+    {
+     "type": "sign",
+     "at": [
+      1.0,
+      0.7,
+      0.2
+     ],
+     "size": [
+      2.0,
+      1.05
+     ],
+     "text": "99.000đ",
+     "bg": "#fff14d",
+     "fg": "#e2342d",
+     "sub": "HÔM NAY",
+     "subC": "#1c1922",
+     "enter": "bung",
+     "t0": "@189"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0,
+     1.15,
+     0
+    ],
+    "h": 2.8,
+    "move": "vao"
+   },
+   "sfx": [
+    {
+     "name": "giay",
+     "t": "@gạch",
+     "db": -10
+    }
+   ]
+  },
+  {
+   "say": "Con số cũ đứng đó chỉ để làm một việc: cho con số mới trông thật rẻ.",
+   "keep": true,
+   "props": [
+    {
+     "type": "sign",
+     "at": [
+      -1.6,
+      0.9,
+      -0.2
+     ],
+     "size": [
+      1.7,
+      0.8
+     ],
+     "text": "189.000đ",
+     "bg": "#d9d5cc",
+     "fg": "#5b5660"
+    },
+    {
+     "type": "sign",
+     "at": [
+      1.7,
+      0.75,
+      0
+     ],
+     "size": [
+      1.9,
+      1
+     ],
+     "text": "99.000đ",
+     "bg": "#fff14d",
+     "fg": "#e2342d",
+     "pulse": true
+    }
+   ],
+   "actors": [
+    {
+     "id": "s",
+     "who": "sep",
+     "at": [
+      0,
+      0.2
+     ],
+     "pose": "point_l",
+     "face": "smug",
+     "acts": [
+      {
+       "t": "@con số mới",
+       "pose": "point_r"
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0,
+     1.2,
+     0
+    ],
+    "h": 3.3,
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Thế là bạn không hỏi món này có đáng tiền không,",
+   "set": "ke_hang",
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "think",
+     "face": "suspicious"
+    }
+   ],
+   "props": [
+    {
+     "type": "bubble",
+     "text": "ĐÁNG KHÔNG?",
+     "think": true,
+     "at": [
+      0.45,
+      1.95,
+      0.1
+     ],
+     "w": 1.35,
+     "h": 0.62,
+     "t1": "@có đáng"
+    }
+   ],
+   "cam": {
+    "shot": "trung",
+    "on": "an",
+    "h": 2.4,
+    "dy": 0.13,
+    "move": "vao"
+   }
+  },
+  {
+   "say": "bạn chỉ thấy mình vừa lời được 90.000.",
+   "keep": true,
+   "actors": [
+    {
+     "id": "an",
+     "pose": "cheer",
+     "face": "money"
+    }
+   ],
+   "props": [
+    {
+     "type": "moneyrain",
+     "at": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "cam": {
+    "shot": "trung",
+    "on": "an",
+    "move": "vao_nhanh"
+   },
+   "sfx": [
+    {
+     "name": "tien",
+     "t": "@lời"
+    }
+   ]
+  },
+  {
+   "say": "Qua kệ kế bên: mua ba, tính tiền hai.",
+   "set": {
+    "name": "ke_hang",
+    "seed": 18,
+    "sign": "MUA 3 TÍNH 2",
+    "bg": "#e2342d"
+   },
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      -0.9,
+      0.3
+     ],
+     "face": "calm",
+     "look": 0.6,
+     "acts": [
+      {
+       "t": "@tính tiền",
+       "face": "shock"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "icon",
+     "icon": "🧴",
+     "size": 0.75,
+     "at": [
+      0.3,
+      0.7,
+      0
+     ],
+     "enter": "bung",
+     "t0": "@ba"
+    },
+    {
+     "type": "icon",
+     "icon": "🧴",
+     "size": 0.75,
+     "at": [
+      1,
+      0.7,
+      0
+     ],
+     "enter": "bung",
+     "t0": "@ba+0.18"
+    },
+    {
+     "type": "icon",
+     "icon": "🧴",
+     "size": 0.75,
+     "at": [
+      1.7,
+      0.7,
+      0
+     ],
+     "enter": "bung",
+     "t0": "@ba+0.36"
+    }
+   ],
+   "title": {
+    "text": "CHIÊU 10: MUA NHIỀU",
+    "y": 0.12,
+    "t": 0.1,
+    "t1": "@mua ba"
+   },
+   "trans": "vut_trai",
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0.2,
+     1.3,
+     0
+    ],
+    "h": 3,
+    "move": "ra"
+   }
+  },
+  {
+   "say": "Bạn cần một chai dầu gội, nhưng mua một thì thấy lỗ.",
+   "keep": true,
+   "props": [],
+   "actors": [
+    {
+     "id": "an",
+     "at": [
+      0,
+      0.3
+     ],
+     "pose": "hold",
+     "hold": "🧴",
+     "face": "sad"
+    }
+   ],
+   "cam": {
+    "shot": "trung",
+    "on": "an",
+    "move": "vong_phai"
+   }
+  },
+  {
+   "say": "Thế là bạn ôm về ba chai, và cất hai chai trong tủ suốt một năm.",
+   "set": {
+    "name": "phong_ngu"
+   },
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      -0.8,
+      0.2
+     ],
+     "pose": "shrug",
+     "face": "sleepy"
+    }
+   ],
+   "props": [
+    {
+     "type": "icon",
+     "icon": "🧴",
+     "size": 0.6,
+     "at": [
+      0.4,
+      0,
+      0.2
+     ]
+    },
+    {
+     "type": "icon",
+     "icon": "🧴",
+     "size": 0.6,
+     "at": [
+      1,
+      0,
+      0.1
+     ]
+    },
+    {
+     "type": "icon",
+     "icon": "🕸️",
+     "size": 0.7,
+     "at": [
+      0.75,
+      0.55,
+      0.4
+     ],
+     "enter": "mo",
+     "t0": "@một năm"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0,
+     1.1,
+     0
+    ],
+    "h": 2.6,
+    "move": "vao"
+   },
+   "sfx": [
+    {
+     "name": "dong_ho",
+     "t": "@cất",
+     "db": -13
+    }
+   ]
+  },
+  {
+   "say": "Có một chiêu mà chính người bán cũng từng làm sai.",
+   "set": "van_phong",
+   "actors": [
+    {
+     "id": "s",
+     "who": "sep",
+     "at": [
+      0,
+      -0.55
+     ],
+     "pose": "head",
+     "face": "worried"
+    }
+   ],
+   "props": [
+    {
+     "type": "desk",
+     "at": [
+      0,
+      0,
+      0
+     ],
+     "text": "GIÁM ĐỐC"
+    },
+    {
+     "type": "stack",
+     "at": [
+      -0.85,
+      1.08,
+      0
+     ],
+     "w": 0.6,
+     "grow": [
+      0.1,
+      0.8
+     ],
+     "dur": "het"
+    }
+   ],
+   "title": {
+    "text": "CHIÊU 11: ÍT MÀ TRÚNG",
+    "y": 0.11,
+    "t": 0.1
+   },
+   "trans": "vut_trai",
+   "cam": {
+    "shot": "trung",
+    "on": "s",
+    "dy": 0.05,
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Năm 2000, hai nhà tâm lý học bày mứt cho khách nếm thử.",
+   "set": "sieu_thi",
+   "actors": [
+    {
+     "id": "a",
+     "who": "khoa_hoc",
+     "at": [
+      -1.3,
+      -0.3
+     ],
+     "pose": "open",
+     "face": "happy"
+    },
+    {
+     "id": "b",
+     "who": "bac_si",
+     "look_as": {
+      "hair": "long2",
+      "hairC": "#2b1a22"
+     },
+     "at": [
+      1.3,
+      -0.3
+     ],
+     "pose": "wave",
+     "face": "smile"
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "at": [
+      0,
+      0,
+      0.1
+     ],
+     "w": 1.8
+    },
+    {
+     "type": "icon",
+     "icon": "🍯",
+     "size": 0.5,
+     "at": [
+      -0.5,
+      0.86,
+      0.2
+     ]
+    },
+    {
+     "type": "icon",
+     "icon": "🍓",
+     "size": 0.45,
+     "at": [
+      0,
+      0.86,
+      0.2
+     ]
+    },
+    {
+     "type": "icon",
+     "icon": "🍯",
+     "size": 0.5,
+     "at": [
+      0.5,
+      0.86,
+      0.2
+     ]
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     "a",
+     "b"
+    ],
+    "h": 2.8,
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Lần một: 24 loại mứt. Khách bu lại rất đông.",
+   "set": "sieu_thi",
+   "props": [
+    {
+     "type": "table",
+     "at": [
+      0,
+      0,
+      0.4
+     ],
+     "w": 2.6
+    },
+    {
+     "type": "group",
+     "at": [
+      -1.1,
+      0.87,
+      0.35
+     ],
+     "parts": [
+      {
+       "shape": "cyl",
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "size": [
+        0.17,
+        0.26,
+        0.17
+       ],
+       "color": "#e8483a"
+      },
+      {
+       "shape": "cyl",
+       "at": [
+        0.2,
+        0,
+        0
+       ],
+       "size": [
+        0.17,
+        0.26,
+        0.17
+       ],
+       "color": "#f2b632"
+      },
+      {
+       "shape": "cyl",
+       "at": [
+        0.4,
+        0,
+        0
+       ],
+       "size": [
+        0.17,
+        0.26,
+        0.17
+       ],
+       "color": "#8f5fd0"
+      },
+      {
+       "shape": "cyl",
+       "at": [
+        0.6,
+        0,
+        0
+       ],
+       "size": [
+        0.17,
+        0.26,
+        0.17
+       ],
+       "color": "#3aa76d"
+      },
+      {
+       "shape": "cyl",
+       "at": [
+        0.8,
+        0,
+        0
+       ],
+       "size": [
+        0.17,
+        0.26,
+        0.17
+       ],
+       "color": "#e8483a"
+      },
+      {
+       "shape": "cyl",
+       "at": [
+        1,
+        0,
+        0
+       ],
+       "size": [
+        0.17,
+        0.26,
+        0.17
+       ],
+       "color": "#f28a2e"
+      },
+      {
+       "shape": "cyl",
+       "at": [
+        1.2,
+        0,
+        0
+       ],
+       "size": [
+        0.17,
+        0.26,
+        0.17
+       ],
+       "color": "#ef7fa8"
+      },
+      {
+       "shape": "cyl",
+       "at": [
+        1.4,
+        0,
+        0
+       ],
+       "size": [
+        0.17,
+        0.26,
+        0.17
+       ],
+       "color": "#3b82d6"
+      },
+      {
+       "shape": "cyl",
+       "at": [
+        1.6,
+        0,
+        0
+       ],
+       "size": [
+        0.17,
+        0.26,
+        0.17
+       ],
+       "color": "#f2b632"
+      },
+      {
+       "shape": "cyl",
+       "at": [
+        1.8,
+        0,
+        0
+       ],
+       "size": [
+        0.17,
+        0.26,
+        0.17
+       ],
+       "color": "#8f5fd0"
+      },
+      {
+       "shape": "cyl",
+       "at": [
+        2,
+        0,
+        0
+       ],
+       "size": [
+        0.17,
+        0.26,
+        0.17
+       ],
+       "color": "#e8483a"
+      },
+      {
+       "shape": "cyl",
+       "at": [
+        2.2,
+        0,
+        0
+       ],
+       "size": [
+        0.17,
+        0.26,
+        0.17
+       ],
+       "color": "#3aa76d"
+      }
+     ]
+    },
+    {
+     "type": "crowd",
+     "at": [
+      0,
+      0,
+      -0.5
+     ],
+     "n": 7,
+     "w": 4,
+     "seed": 3,
+     "face": [
+      "happy",
+      "love",
+      "laugh"
+     ],
+     "pose": [
+      "cheer",
+      "open",
+      "hold2"
+     ],
+     "enter": "bung",
+     "t0": "@Khách"
+    },
+    {
+     "type": "text",
+     "text": "24",
+     "h": 0.6,
+     "at": [
+      -2,
+      1.75,
+      0.3
+     ],
+     "enter": "bung",
+     "t0": "@24"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0,
+     1.25,
+     0
+    ],
+    "h": 3,
+    "move": "ra"
+   }
+  },
+  {
+   "say": "Lần hai: chỉ 6 loại. Ít người ghé hơn.",
+   "set": "sieu_thi",
+   "props": [
+    {
+     "type": "table",
+     "at": [
+      0,
+      0,
+      0.4
+     ],
+     "w": 2.6
+    },
+    {
+     "type": "group",
+     "at": [
+      -0.75,
+      0.87,
+      0.35
+     ],
+     "parts": [
+      {
+       "shape": "cyl",
+       "at": [
+        0,
+        0,
+        0
+       ],
+       "size": [
+        0.17,
+        0.26,
+        0.17
+       ],
+       "color": "#e8483a"
+      },
+      {
+       "shape": "cyl",
+       "at": [
+        0.3,
+        0,
+        0
+       ],
+       "size": [
+        0.17,
+        0.26,
+        0.17
+       ],
+       "color": "#f2b632"
+      },
+      {
+       "shape": "cyl",
+       "at": [
+        0.6,
+        0,
+        0
+       ],
+       "size": [
+        0.17,
+        0.26,
+        0.17
+       ],
+       "color": "#8f5fd0"
+      },
+      {
+       "shape": "cyl",
+       "at": [
+        0.9,
+        0,
+        0
+       ],
+       "size": [
+        0.17,
+        0.26,
+        0.17
+       ],
+       "color": "#3aa76d"
+      },
+      {
+       "shape": "cyl",
+       "at": [
+        1.2,
+        0,
+        0
+       ],
+       "size": [
+        0.17,
+        0.26,
+        0.17
+       ],
+       "color": "#3b82d6"
+      },
+      {
+       "shape": "cyl",
+       "at": [
+        1.5,
+        0,
+        0
+       ],
+       "size": [
+        0.17,
+        0.26,
+        0.17
+       ],
+       "color": "#f28a2e"
+      }
+     ]
+    },
+    {
+     "type": "crowd",
+     "at": [
+      0.6,
+      0,
+      -0.5
+     ],
+     "n": 2,
+     "w": 1.5,
+     "seed": 6,
+     "face": "calm"
+    },
+    {
+     "type": "text",
+     "text": "6",
+     "h": 0.6,
+     "at": [
+      -2,
+      1.75,
+      0.3
+     ],
+     "enter": "bung",
+     "t0": "@6"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0,
+     1.25,
+     0
+    ],
+    "h": 2.8,
+    "move": "vao",
+    "yaw": 6
+   }
+  },
+  {
+   "say": "Nhưng đoán xem, bên nào bán được nhiều hơn?",
+   "set": {
+    "name": "trong",
+    "color": "#8f5fd0"
+   },
+   "actors": [
+    {
+     "id": "c",
+     "who": "co_van",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "open",
+     "face": "smug",
+     "acts": [
+      {
+       "t": "@bên nào",
+       "pose": "shrug"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "text",
+     "text": "24",
+     "h": 0.75,
+     "at": [
+      -1.4,
+      1,
+      0
+     ],
+     "enter": "bung",
+     "t0": "@bên nào"
+    },
+    {
+     "type": "text",
+     "text": "6",
+     "h": 0.75,
+     "at": [
+      1.4,
+      1,
+      0
+     ],
+     "enter": "bung",
+     "t0": "@bên nào+0.25"
+    },
+    {
+     "type": "text",
+     "text": "?",
+     "h": 0.5,
+     "at": [
+      0.75,
+      1.75,
+      0
+     ],
+     "enter": "bung",
+     "t0": "@nhiều",
+     "swing": true
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": "c",
+    "h": 2.8,
+    "dy": 0.06,
+    "move": "vao"
+   },
+   "pause": 0.55
+  },
+  {
+   "say": "Bàn 24 loại: 3 phần trăm khách mua. Bàn 6 loại: 30 phần trăm.",
+   "set": {
+    "name": "trong",
+    "color": "#8f5fd0"
+   },
+   "props": [
+    {
+     "type": "group",
+     "at": [
+      -1,
+      0,
+      0
+     ],
+     "t0": 0.3,
+     "enter": "duoi",
+     "parts": [
+      {
+       "shape": "box",
+       "size": [
+        0.9,
+        0.18,
+        0.8
+       ],
+       "color": "#8fa3b5"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "3%",
+     "h": 0.5,
+     "at": [
+      -1,
+      0.25,
+      0
+     ],
+     "enter": "bung",
+     "t0": "@3 phần"
+    },
+    {
+     "type": "group",
+     "at": [
+      1,
+      0,
+      0
+     ],
+     "t0": "@Bàn 6",
+     "enter": "duoi",
+     "parts": [
+      {
+       "shape": "box",
+       "size": [
+        0.9,
+        1.8,
+        0.8
+       ],
+       "color": "#f2b632"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "30%",
+     "h": 0.55,
+     "at": [
+      1,
+      1.85,
+      0
+     ],
+     "enter": "bung",
+     "t0": "@30"
+    },
+    {
+     "type": "sign",
+     "at": [
+      -1,
+      0,
+      0.6
+     ],
+     "size": [
+      1.2,
+      0.32
+     ],
+     "text": "24 LOẠI",
+     "bg": "#fffdf4",
+     "fg": "#1c1922"
+    },
+    {
+     "type": "sign",
+     "at": [
+      1,
+      0,
+      0.6
+     ],
+     "size": [
+      1.2,
+      0.32
+     ],
+     "text": "6 LOẠI",
+     "bg": "#fffdf4",
+     "fg": "#1c1922"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0,
+     1.2,
+     0
+    ],
+    "h": 3,
+    "move": "vao"
+   },
+   "sfx": [
+    {
+     "name": "bup",
+     "t": "@3 phần"
+    },
+    {
+     "name": "chien_thang",
+     "t": "@30",
+     "db": -12
+    }
+   ]
+  },
+  {
+   "say": "Nhiều lựa chọn quá, não mệt, mà não mệt thì bỏ đi.",
+   "set": {
+    "name": "ke_hang",
+    "seed": 25
+   },
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      0,
+      0.2
+     ],
+     "pose": "head",
+     "face": "dizzy",
+     "acts": [
+      {
+       "t": "@bỏ đi",
+       "pose": "drop",
+       "face": "sad"
+      }
+     ],
+     "move": [
+      {
+       "t": "@bỏ đi",
+       "to": [
+        2.6,
+        0.4
+       ],
+       "dur": 1.3
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0.3,
+     1.2,
+     0
+    ],
+    "h": 2.5,
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Nói thêm cho rõ: các nghiên cứu sau này không phải lúc nào cũng ra kết quả như vậy.",
+   "set": "phong_hop",
+   "actors": [
+    {
+     "id": "c",
+     "who": "co_van",
+     "at": [
+      -0.7,
+      0.2
+     ],
+     "pose": "hold",
+     "hold": "clipboard",
+     "face": "calm"
+    },
+    {
+     "id": "k",
+     "who": "khoa_hoc",
+     "at": [
+      0.8,
+      0
+     ],
+     "pose": "shrug",
+     "face": "think",
+     "look": -0.5
+    }
+   ],
+   "cam": {
+    "shot": "trung",
+    "on": [
+     "c",
+     "k"
+    ],
+    "move": "vong_phai"
+   }
+  },
+  {
+   "say": "Nhưng nó giải thích vì sao trên kệ hay có một món gắn chữ bán chạy nhất.",
+   "set": {
+    "name": "ke_hang",
+    "seed": 30
+   },
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      -0.9,
+      0.2
+     ],
+     "face": "suspicious",
+     "look": 0.7,
+     "acts": [
+      {
+       "t": "@bán chạy",
+       "pose": "reach",
+       "face": "happy"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "sign",
+     "at": [
+      0.9,
+      1.55,
+      -0.9
+     ],
+     "size": [
+      1.6,
+      0.42
+     ],
+     "text": "BÁN CHẠY NHẤT",
+     "bg": "#fff14d",
+     "fg": "#e2342d",
+     "enter": "bung",
+     "t0": "@bán chạy",
+     "pulse": true
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0,
+     1.25,
+     0
+    ],
+    "h": 2.5,
+    "move": "phai"
+   },
+   "sfx": [
+    {
+     "name": "ding",
+     "t": "@bán chạy"
+    }
+   ]
+  },
+  {
+   "say": "Và cuối cùng, quầy tính tiền.",
+   "set": {
+    "name": "thu_ngan"
+   },
+   "actors": [
+    {
+     "id": "b",
+     "who": "ban_hang",
+     "at": [
+      1.9,
+      -1.7
+     ],
+     "face": "happy",
+     "pose": "wave"
+    },
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      -1.6,
+      0.3
+     ],
+     "pose": "push",
+     "face": "sleepy"
+    }
+   ],
+   "props": [
+    {
+     "type": "cart",
+     "at": [
+      -0.4,
+      0,
+      0.35
+     ],
+     "fill": 12
+    }
+   ],
+   "title": {
+    "text": "CHIÊU CUỐI: LÚC BẠN MỆT",
+    "y": 0.1,
+    "t": 0.1
+   },
+   "trans": "vut_trai",
+   "cam": {
+    "shot": "rong",
+    "on": [
+     0,
+     1.45,
+     0
+    ],
+    "h": 3.7,
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Bạn vừa chọn cả trăm thứ, và ý chí thì đã cạn.",
+   "keep": true,
+   "cam": {
+    "shot": "can",
+    "on": "an",
+    "move": "xuong"
+   },
+   "props": [
+    {
+     "type": "icon",
+     "icon": "🪫",
+     "size": 0.45,
+     "at": [
+      -0.7,
+      1.25,
+      0.3
+     ],
+     "enter": "bung",
+     "t0": "@cạn"
+    }
+   ],
+   "actors": [
+    {
+     "id": "an",
+     "pose": "drop",
+     "face": "sleepy",
+     "acts": [
+      {
+       "t": "@cạn",
+       "face": "dead"
+      }
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "name": "bup",
+     "t": "@cạn"
+    }
+   ]
+  },
+  {
+   "say": "Đúng lúc đó, kẹo, nước ngọt và pin đứng ngay cạnh tay bạn.",
+   "set": "thu_ngan",
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      -1.3,
+      0.3
+     ],
+     "face": "sleepy",
+     "look": 0.6,
+     "acts": [
+      {
+       "t": "@cạnh tay",
+       "face": "suspicious"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "table",
+     "at": [
+      0.7,
+      0,
+      0.2
+     ],
+     "w": 2.2,
+     "color": "#e2342d"
+    },
+    {
+     "type": "icon",
+     "icon": "🍬",
+     "size": 0.6,
+     "at": [
+      0,
+      0.86,
+      0.3
+     ],
+     "enter": "bung",
+     "t0": "@kẹo"
+    },
+    {
+     "type": "icon",
+     "icon": "🥤",
+     "size": 0.65,
+     "at": [
+      0.7,
+      0.86,
+      0.3
+     ],
+     "enter": "bung",
+     "t0": "@nước"
+    },
+    {
+     "type": "icon",
+     "icon": "🔋",
+     "size": 0.55,
+     "at": [
+      1.4,
+      0.86,
+      0.3
+     ],
+     "enter": "bung",
+     "t0": "@pin"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0,
+     1.1,
+     0
+    ],
+    "h": 2.5,
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Món nào cũng nhỏ, cũng rẻ, còn bạn thì đang đứng đợi.",
+   "keep": true,
+   "cam": {
+    "shot": "trung",
+    "on": "an",
+    "dx": 0.1,
+    "move": "vong_trai"
+   },
+   "props": [
+    {
+     "type": "clock",
+     "at": [
+      -0.4,
+      1.6,
+      0
+     ],
+     "speed": 6,
+     "r": 0.35,
+     "enter": "bung",
+     "t0": "@đứng đợi"
+    }
+   ],
+   "actors": [
+    {
+     "id": "an",
+     "pose": "cross",
+     "face": "neutral"
+    }
+   ],
+   "sfx": [
+    {
+     "name": "dong_ho",
+     "t": "@đứng đợi"
+    }
+   ]
+  },
+  {
+   "say": "Mà đứng đợi thì buồn tay, nên tay phải làm gì đó.",
+   "set": "thu_ngan",
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      -0.4,
+      0.2
+     ],
+     "pose": "back",
+     "face": "smug",
+     "look": -0.6,
+     "acts": [
+      {
+       "t": "@tay phải",
+       "pose": "hold",
+       "hold": "🍬",
+       "face": "smug",
+       "look": 0
+      }
+     ]
+    }
+   ],
+   "cam": {
+    "shot": "trung",
+    "on": "an",
+    "move": "vao"
+   },
+   "sfx": [
+    {
+     "name": "bung",
+     "t": "@tay phải"
+    }
+   ]
+  },
+  {
+   "say": "Cộng từng món nhỏ lại, bạn tốn thêm cả một bữa ăn.",
+   "keep": true,
+   "actors": [
+    {
+     "id": "an",
+     "pose": "hold",
+     "hold": "bill",
+     "face": "cry"
+    }
+   ],
+   "props": [
+    {
+     "type": "led",
+     "at": [
+      0.95,
+      1.15,
+      0.1
+     ],
+     "sub": "KẸO + NƯỚC + PIN",
+     "count": [
+      0,
+      87000
+     ],
+     "suf": "đ",
+     "dur": 1.8,
+     "size": [
+      1.5,
+      0.75
+     ],
+     "fg": "#ff8a3c"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0.2,
+     1.2,
+     0
+    ],
+    "h": 2.5,
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Vậy làm sao để thoát?",
+   "set": {
+    "name": "trong",
+    "color": "#2f8f83"
+   },
+   "actors": [
+    {
+     "id": "c",
+     "who": "co_van",
+     "at": [
+      0,
+      0
+     ],
+     "pose": "point_up",
+     "face": "smile"
+    }
+   ],
+   "props": [
+    {
+     "type": "icon",
+     "icon": "💡",
+     "size": 0.6,
+     "at": [
+      0.9,
+      1.4,
+      0
+     ],
+     "enter": "bung",
+     "t0": "@thoát"
+    }
+   ],
+   "trans": "chop",
+   "cam": {
+    "shot": "trung",
+    "on": "c",
+    "h": 2.3,
+    "dy": 0.05,
+    "move": "vao"
+   },
+   "sfx": [
+    {
+     "name": "a_ha",
+     "t": "@thoát"
+    }
+   ]
+  },
+  {
+   "say": "Một: viết danh sách trước khi đi, và chỉ mua theo danh sách.",
+   "set": "bep",
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      -0.5,
+      0.2
+     ],
+     "pose": "hold",
+     "hold": "clipboard",
+     "face": "smile"
+    }
+   ],
+   "props": [
+    {
+     "type": "text",
+     "text": "1",
+     "h": 0.8,
+     "at": [
+      1.1,
+      1.2,
+      0
+     ],
+     "enter": "bung"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0.1,
+     1.2,
+     0
+    ],
+    "h": 2.6,
+    "move": "vao"
+   },
+   "sfx": [
+    {
+     "name": "giay",
+     "t": 0.5
+    }
+   ]
+  },
+  {
+   "say": "Hai: mua ít thì lấy giỏ, đừng lấy xe.",
+   "set": "sieu_thi",
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      -0.7,
+      0.3
+     ],
+     "pose": "drop",
+     "hold": "basket",
+     "face": "proud"
+    }
+   ],
+   "props": [
+    {
+     "type": "cart",
+     "at": [
+      0.9,
+      0,
+      0.1
+     ],
+     "fill": 0
+    },
+    {
+     "type": "cross",
+     "at": [
+      0.9,
+      0.35,
+      0.7
+     ],
+     "enter": "bung",
+     "t0": "@đừng",
+     "size": 1
+    },
+    {
+     "type": "text",
+     "text": "2",
+     "h": 0.8,
+     "at": [
+      -1.8,
+      1.2,
+      0
+     ],
+     "enter": "bung"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     -0.2,
+     1.15,
+     0
+    ],
+    "h": 2.7,
+    "move": "ra"
+   },
+   "sfx": [
+    {
+     "name": "sai",
+     "t": "@đừng",
+     "db": -14
+    }
+   ]
+  },
+  {
+   "say": "Tay mỏi sẽ nhắc bạn dừng lại, đúng như điều ông Goldman từng lo.",
+   "keep": true,
+   "props": [],
+   "actors": [
+    {
+     "id": "an",
+     "at": [
+      -0.8,
+      0.3
+     ],
+     "face": "pain",
+     "lean": 7
+    },
+    {
+     "id": "s",
+     "who": "sep",
+     "at": [
+      1,
+      -0.6
+     ],
+     "pose": "head",
+     "face": "cry",
+     "enter": "bung",
+     "t0": "@ông"
+    }
+   ],
+   "cam": {
+    "shot": "trung",
+    "on": [
+     "an",
+     "s"
+    ],
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Ba: ăn no rồi hẵng đi. Bụng đói thì món gì trông cũng cần thiết.",
+   "set": {
+    "name": "quan_an",
+    "sign": "ĂN TRƯỚC ĐÃ"
+   },
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      -0.4,
+      0
+     ],
+     "pose": "belly",
+     "face": "happy",
+     "acts": [
+      {
+       "t": "@Bụng đói",
+       "face": "love",
+       "pose": "carry"
+      }
+     ]
+    }
+   ],
+   "props": [
+    {
+     "type": "icon",
+     "icon": "🍜",
+     "size": 0.7,
+     "at": [
+      0.8,
+      1,
+      0.1
+     ],
+     "enter": "bung",
+     "t0": "@no"
+    },
+    {
+     "type": "text",
+     "text": "3",
+     "h": 0.8,
+     "at": [
+      -1.6,
+      1.3,
+      0
+     ],
+     "enter": "bung"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     -0.2,
+     1.2,
+     0
+    ],
+    "h": 2.6,
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Bốn: nhìn xuống kệ dưới, và so giá trên mỗi ký, đừng nhìn con số to.",
+   "set": {
+    "name": "ke_hang",
+    "seed": 8
+   },
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      -0.7,
+      0.3
+     ],
+     "pose": "hold",
+     "hold": "magnifier",
+     "face": "suspicious",
+     "look": 0.6
+    }
+   ],
+   "props": [
+    {
+     "type": "sign",
+     "at": [
+      1.05,
+      0.8,
+      0
+     ],
+     "size": [
+      1.7,
+      0.9
+     ],
+     "text": "62.000đ / KG",
+     "sub": "GIÁ THẬT",
+     "subC": "#1c1922",
+     "bg": "#fff6df",
+     "fg": "#1f7a4d",
+     "enter": "bung",
+     "t0": "@giá"
+    },
+    {
+     "type": "text",
+     "text": "4",
+     "h": 0.8,
+     "at": [
+      -1.8,
+      1.2,
+      0
+     ],
+     "enter": "bung"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0,
+     1.15,
+     0
+    ],
+    "h": 2.6,
+    "move": "vao"
+   },
+   "sfx": [
+    {
+     "name": "ding",
+     "t": "@giá"
+    }
+   ]
+  },
+  {
+   "say": "Năm: vào siêu thị thì đặt đồng hồ, mười lăm phút thôi.",
+   "set": "sieu_thi",
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      -0.5,
+      0.3
+     ],
+     "pose": "hold",
+     "hold": "stopwatch",
+     "face": "proud"
+    }
+   ],
+   "props": [
+    {
+     "type": "clock",
+     "at": [
+      0.95,
+      1.4,
+      0
+     ],
+     "r": 0.5,
+     "speed": 4,
+     "enter": "bung",
+     "t0": "@đồng hồ"
+    },
+    {
+     "type": "text",
+     "text": "5",
+     "h": 0.8,
+     "at": [
+      -1.5,
+      1.2,
+      0
+     ],
+     "enter": "bung"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     -0.2,
+     1.2,
+     0
+    ],
+    "h": 2.6,
+    "move": "phai"
+   },
+   "sfx": [
+    {
+     "name": "dong_ho",
+     "t": "@đồng hồ"
+    }
+   ]
+  },
+  {
+   "say": "Vì ở càng lâu, bạn càng dễ gặp thêm một món mình đâu có cần.",
+   "set": "ke_hang",
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      -0.5,
+      0.2
+     ],
+     "face": "love",
+     "pose": "reach"
+    }
+   ],
+   "props": [
+    {
+     "type": "icon",
+     "icon": "🦄",
+     "size": 0.8,
+     "at": [
+      0.9,
+      1,
+      0
+     ],
+     "enter": "bung",
+     "t0": "@một món",
+     "float": true
+    }
+   ],
+   "cam": {
+    "shot": "trung",
+    "on": [
+     0.1,
+     1.35,
+     0
+    ],
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Siêu thị không lừa bạn.",
+   "set": {
+    "name": "sieu_thi"
+   },
+   "actors": [
+    {
+     "id": "s",
+     "who": "sep",
+     "at": [
+      0,
+      0.2
+     ],
+     "pose": "pray",
+     "face": "calm"
+    }
+   ],
+   "cam": {
+    "shot": "trung",
+    "on": "s",
+    "move": "vao"
+   }
+  },
+  {
+   "say": "Nó chỉ hiểu bạn kỹ hơn bạn hiểu chính mình.",
+   "keep": true,
+   "actors": [
+    {
+     "id": "s",
+     "at": [
+      -0.75,
+      0.2
+     ],
+     "pose": "point_r",
+     "face": "smug",
+     "look": 0.7
+    },
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      0.9,
+      0.2
+     ],
+     "face": "shock"
+    }
+   ],
+   "cam": {
+    "shot": "trung",
+    "on": [
+     "s",
+     "an"
+    ],
+    "move": "vong_trai"
+   }
+  },
+  {
+   "say": "Lần tới vào mua chai nước, bạn sẽ chỉ mua đúng chai nước thôi.",
+   "set": "thu_ngan",
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      -0.6,
+      0.3
+     ],
+     "pose": "hips",
+     "face": "proud"
+    },
+    {
+     "id": "b",
+     "who": "ban_hang",
+     "at": [
+      1.9,
+      -1.7
+     ],
+     "face": "smile"
+    }
+   ],
+   "props": [
+    {
+     "type": "bottle",
+     "size": 0.7,
+     "at": [
+      0.8,
+      1.02,
+      -0.6
+     ],
+     "enter": "bung",
+     "t0": "@đúng"
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     0.3,
+     1.2,
+     0
+    ],
+    "h": 2.8,
+    "move": "vao"
+   }
+  },
+  {
+   "say": "À, và một gói kẹo.",
+   "keep": true,
+   "actors": [
+    {
+     "id": "an",
+     "pose": "hold",
+     "hold": "🍬",
+     "face": "smug",
+     "look": -0.7
+    }
+   ],
+   "cam": {
+    "shot": "can",
+    "on": "an",
+    "move": "vao_nhanh"
+   },
+   "sfx": [
+    {
+     "name": "bung",
+     "t": 0.1
+    }
+   ],
+   "lead": 0.3
+  },
+  {
+   "say": "Vì nó đang giảm giá.",
+   "set": {
+    "name": "ke_hang",
+    "sign": "GIẢM 50%"
+   },
+   "actors": [
+    {
+     "id": "an",
+     "who": "an",
+     "at": [
+      -0.6,
+      0.2
+     ],
+     "pose": "cheer",
+     "hold": "🍬",
+     "face": "laugh"
+    },
+    {
+     "id": "s",
+     "who": "sep",
+     "at": [
+      0.8,
+      0
+     ],
+     "pose": "thumb",
+     "face": "money"
+    }
+   ],
+   "props": [
+    {
+     "type": "confetti",
+     "at": [
+      0,
+      0,
+      0
+     ]
+    }
+   ],
+   "cam": {
+    "shot": "toan",
+    "on": [
+     "an",
+     "s"
+    ],
+    "move": "vao"
+   },
+   "sfx": [
+    {
+     "name": "tien",
+     "t": "@giảm"
+    }
+   ],
+   "pause": 0.6
+  }
+ ]
+}
