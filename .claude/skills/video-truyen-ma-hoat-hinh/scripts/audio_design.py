@@ -24,6 +24,12 @@ cues.json (tuỳ chọn):
 at = giây bắt đầu (tuyệt đối theo timeline); gain_db = đỉnh cue so với RMS lời đọc
 (vd -12 dB = nhỏ hơn giọng 12 dB, không lấn tiếng). Không có cues.json thì script
 tự đặt gong nhẹ ở đầu mỗi chương (trừ chương 0) và riser 2.2 s ngay trước đó.
+
+Ngoài các tiếng tự sinh, "type" có thể là tên một file CC0 trong assets/sounds/am-thanh.json
+(xem references/thu-vien-am-thanh.md):
+    {"type": "nhac_bong_toi", "at": 120, "to": 165, "gain_db": -15}   nhạc: gain theo RMS, tự nối vòng
+    {"type": "don_sau_tram", "peak_at": 133.2, "gain_db": -8}         đỉnh tiếng rơi đúng giây này
+"bed": "nen_hang_dong" ở cấp ngoài cùng thay nền drone tự sinh.
 """
 from __future__ import annotations
 
@@ -37,6 +43,7 @@ import soundfile as sf
 from scipy import signal
 
 SR = 44100
+SOUNDS_DIR = Path(__file__).resolve().parents[1] / "assets" / "sounds"
 
 
 def rng(seed: int) -> np.random.Generator:
@@ -241,6 +248,52 @@ def resample_to(x: np.ndarray, sr_in: int, sr_out: int = SR) -> np.ndarray:
     return signal.resample_poly(x, sr_out // g, sr_in // g).astype(np.float32)
 
 
+def load_library() -> dict:
+    p = SOUNDS_DIR / "am-thanh.json"
+    return json.loads(p.read_text(encoding="utf-8"))["am_thanh"] if p.exists() else {}
+
+
+def cue_span(c: dict, meta: dict | None) -> tuple[float, float]:
+    """(bắt đầu, kết thúc) của cue; peak_at đặt đỉnh của file đúng vào giây đó."""
+    if "peak_at" in c and not meta:
+        raise SystemExit(f"peak_at chi dung cho am thanh trong thu vien, khong dung cho '{c.get('type')}'")
+    at = max(0.0, float(c["peak_at"]) - meta["dinh"]) if "peak_at" in c else float(c.get("at", 0))
+    if "to" in c:
+        end = float(c["to"])
+        if end <= at:
+            raise SystemExit(f"cue {c.get('type')}: 'to' phai lon hon 'at'")
+        return at, end
+    return at, at + float(c.get("dur") or (meta["thoi_luong"] if meta else 0))
+
+
+def loop_to(x: np.ndarray, n: int, cross: float) -> np.ndarray:
+    """Nối vòng x cho đủ n mẫu, chỗ nối chồng mờ cross giây."""
+    c = min(int(cross * SR), len(x) // 3)
+    if len(x) >= n:
+        return x[:n].copy()
+    up = np.sqrt(np.linspace(0, 1, c, dtype=np.float32))
+    out = np.zeros(n + len(x), dtype=np.float32)
+    s = 0
+    while s < n:
+        y = x.copy()
+        if s and c:
+            y[:c] *= up
+        if c:
+            y[-c:] *= up[::-1]
+        out[s:s + len(x)] += y
+        s += len(x) - c
+    return out[:n]
+
+
+def load_sound(meta: dict, dur: float | None = None) -> np.ndarray:
+    x, sr = sf.read(str(SOUNDS_DIR / meta["file"]), dtype="float32", always_2d=True)
+    x = resample_to(x.mean(axis=1), sr)
+    if dur is None:
+        return x
+    n = int(dur * SR)
+    return loop_to(x, n, meta["noi_vong"]) if meta["noi_vong"] else x[:n].copy()
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Ambient bed + SFX mixer cho video truyện ma 2D")
     ap.add_argument("timeline", type=Path, help=".build/timeline.json hoặc thư mục build")
@@ -279,15 +332,34 @@ def main() -> int:
     mix = np.zeros(len(voice), dtype=np.float32)
     mix += voice
 
+    library = load_library()
+    cues = list(cfg.get("cues") or [])
+    unknown = sorted({str(c.get("type")) for c in cues} - set(GENERATORS) - set(library))
+    bed_name = cfg.get("bed")
+    if bed_name and bed_name not in library:
+        unknown.append(bed_name)
+    if unknown:
+        raise SystemExit(f"Khong co am thanh: {', '.join(unknown)}. Xem ten trong {SOUNDS_DIR / 'am-thanh.json'}")
+
     if not args.no_bed:
-        bed = gen_bed(total)
-        bed = resample_to(bed, SR)
+        bed = fade(load_sound(library[bed_name], total), SR, 1.5, 2.5) if bed_name else gen_bed(total)
+        if len(bed) < len(mix):
+            bed = np.pad(bed, (0, len(mix) - len(bed)))
+        # hạ nền 8 dB trong lúc có nhạc để hai lớp không chồng đục
+        duck = np.zeros(len(bed) // 441 + 1, dtype=np.float32)
+        for c in cues:
+            if library.get(c["type"], {}).get("loai") == "nhac":
+                a, b = cue_span(c, library[c["type"]])
+                duck[max(0, int(a * 100)):max(0, int(b * 100))] = 1
+        if duck.any():
+            duck = np.convolve(duck, np.ones(150, dtype=np.float32) / 150, mode="same")
+            env = np.interp(np.arange(len(bed)) / 441, np.arange(len(duck)), duck)
+            bed = bed * (10 ** (-8 * env / 20)).astype(np.float32)
         bed_rms = float(np.sqrt(np.mean(bed ** 2)) + 1e-9)
         scale = (voice_rms * (10 ** (bed_db / 20.0))) / bed_rms
         mix += bed[: len(mix)] * scale
         print(f"bed {bed_db:.1f} dB duoi giong (RMS nen = {20*math.log10(bed_rms*scale+1e-9):.1f} dBFS)")
 
-    cues = list(cfg.get("cues") or [])
     if not cues and not args.no_bed:
         # mặc định: gong nhẹ + riser trước mỗi chương (trừ chương đầu)
         for ch in tl.get("chapters", []):
@@ -299,16 +371,23 @@ def main() -> int:
 
     for c in cues:
         kind = c.get("type")
-        if kind not in GENERATORS:
-            print(f"! bo qua cue la: {kind}")
-            continue
-        dur = c.get("dur")
-        cue = GENERATORS[kind](dur)
+        meta = library.get(kind)
+        music = bool(meta) and meta["loai"] == "nhac"
+        at, end = cue_span(c, meta)
+        dur = end - at if "to" in c else c.get("dur")
+        if meta:
+            cue = load_sound(meta, dur)
+            if music or dur:
+                f_in, f_out = (2.0, 3.0) if music else (0.01, 0.4)
+                cue = fade(cue, SR, float(c.get("fade_in", f_in)), float(c.get("fade_out", f_out)))
+        else:
+            cue = GENERATORS[kind](dur)
         cue = resample_to(cue, SR)
-        gain_db = float(c.get("gain_db", -14))
+        gain_db = float(c.get("gain_db", -16 if music else -14))
         amp = voice_rms * (10 ** (gain_db / 20.0))
-        pk = float(np.abs(cue).max()) or 1.0
-        s = int(float(c.get("at", 0)) * SR)
+        # nhạc neo theo RMS (như nền), hiệu ứng neo theo đỉnh
+        pk = float(np.sqrt(np.mean(cue ** 2)) if music else np.abs(cue).max()) or 1.0
+        s = int(at * SR)
         if s < 0 or s >= len(mix):
             print(f"! cue {kind}@{c.get('at')} nam ngoai timeline ({total:.1f}s)")
             continue

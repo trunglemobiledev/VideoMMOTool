@@ -1,31 +1,29 @@
-# Viết kịch bản truyện ma nhiều lời kể
+# Viết kịch bản truyện ma
 
 ## 1. Chọn "cái sợ" và thời lượng
 
 | Thời lượng | Ký tự lời đọc (≈15,5 ký tự/s) | Số lời kể | Công thức |
 |---|---|---|---|
-| 10 phút | ~9.300 – 9.900 | 3-4 lời kể | chào kênh + đọc tên truyện 10-15 s → mở màn 40-50 s → dựng truyện 2,5 phút → 3 lời kể × 1,8-2,2 phút → lật mặt 1,8 phút → kết 40 s → cảm ơn + kêu gọi gửi truyện 25-30 s |
-| 15 phút | ~14.000 – 14.800 | 4 lời kể | chào kênh + đọc tên truyện 10-15 s → mở màn 1 phút → dựng 3,5 phút → 4 lời kể × 2-2,5 phút → lật mặt 2,2 phút → kết 1 phút → cảm ơn + kêu gọi gửi truyện 25-30 s |
-| 24 phút | ~22.200 – 23.200 | 4-5 lời kể | chào kênh + đọc tên truyện 10-15 s → mở màn 1 phút → dựng 4 phút → 4 lời kể × 3,8-4,3 phút → chương cuối lật mặt 6-7 phút → kết 2 phút → cảm ơn + kêu gọi gửi truyện 25-30 s |
+| 10 phút | ~9.300 – 9.900 | 3-4 lời kể | cảnh sốc + chào kênh 15 s → luật + lời khai 20 s → dựng truyện 2,5 phút → 3 lời kể × 1,8-2,2 phút → lật mặt 1,8 phút → kết 40 s → cảm ơn + kêu gọi gửi truyện 25-30 s |
+| 15 phút | ~14.000 – 14.800 | 4 lời kể | cảnh sốc + chào kênh 15 s → luật + lời khai 20 s → dựng 3,5 phút → 4 lời kể × 2-2,5 phút → lật mặt 2,2 phút → kết 1 phút → cảm ơn + kêu gọi gửi truyện 25-30 s |
+| 24 phút | ~22.200 – 23.200 | 4-5 lời kể | cảnh sốc + chào kênh 15 s → luật + lời khai 20 s → dựng 4 phút → 4 lời kể × 3,8-4,3 phút → chương cuối lật mặt 6-7 phút → kết 2 phút → cảm ơn + kêu gọi gửi truyện 25-30 s |
 
 Luôn tính ký tự **trước khi** sinh giọng (gồm cả dấu câu, khoảng trắng) rồi đo lại sau khi có
 `timeline.json`; lệch quá ±8% thì cắt/thêm đoạn.
 
 ## 2. Khung 8 nhịp (nhịp 0 + 7 nhịp, áp cho mọi thời lượng)
 
-0. **Chào kênh + đọc tên truyện sắp kể (10-15 s đầu):** narrator đọc một trong hai mẫu trong
-   `assets/brand.json`, giữ nhịp chậm, rõ tên chuyện:
-   - `"Bách Quỷ Dạ Hành. Hôm nay, chúng tôi kể bạn nghe chuyện [Tên truyện]."`
-   - hoặc `"Chào bạn, đến với Bách Quỷ Dạ Hành. Đêm nay là chuyện [Tên truyện]."`
-   Pause 0,8-1,0 s rồi mới qua nhịp 1. Trên hình song song hiện tiêu đề + địa danh (kicker
-   `BÁCH QUỶ DẠ HÀNH` + tên truyện + năm/nơi xảy ra), watermark `BÁCH QUỶ DẠ HÀNH` góc phải trên
-   có suốt video. Tuyệt đối không vào luật dân gian ngay từ chữ đầu khi chưa đọc tên chuyện.
+0. **Cảnh sốc (0-10 s, đoạn đầu tiên trong `segments`, ≤ 150 ký tự):** 1-2 câu ngắn, ngôi "tôi",
+   chép khoảnh khắc đáng sợ nhất ở nhịp 4 hoặc một lời kể, **dừng trước lời giải thích**. Pause 0,8 s.
+   - Được: *"Đêm đó, cái xác ngồi dậy. Nó đi ngang qua cả nhà, rồi đặt tay lên đầu tôi."*
+   - Không: chào kênh, *"Hôm nay…"*, luật dân gian, câu hỏi chung chung, hoặc lộ hung thủ.
+   Ngay sau đó là **câu chào kênh** (đoạn thứ hai, mẫu trong `assets/brand.json`), pause 0,9 s:
+   `"Bách Quỷ Dạ Hành. Hôm nay, chúng tôi kể bạn nghe chuyện [Tên truyện]."`
+   Khối tiêu đề tự hiện đúng lúc này; watermark có suốt video.
 
-1. **Mở màn — luật dân gian (0 – ~4%):** câu đầu là một tập tục/điều kiêng kỵ có vẻ thật ("Ở quê
-   tôi, nhà nào có người mất, việc đầu tiên người ta làm không phải là khóc, mà là…"). Tả hậu quả
-   bằng động từ cụ thể (bật dậy, đi thẳng đơ, hai tay giơ ra trước, gặp ai ôm chặt tới chết).
-   Kết bằng lời khai cá nhân + lời hẹn kể nhiều góc nhìn ("Tôi đã nghe đủ bốn lời kể. Lời kể cuối
-   cùng…").
+1. **Luật dân gian + lời khai (tối đa ~20 s, ≤ 300 ký tự):** 1-2 câu tục lệ có vẻ thật, một câu lời
+   khai cá nhân (*"Năm tôi mười hai tuổi, ông nội tôi mất."*), rồi `{"chapter": ...}` đầu tiên
+   **trước giây 40**. Các luật khác rải vào thân truyện, đúng lúc nhân vật phạm phải.
 2. **Bối cảnh — người, vật, món nợ (~4 – 18%):** giới thiệu người sắp chết, một **đồ vật chứng**
    (mèo đen Mun, hũ rượu thuốc, khăn len đỏ, bọc thư, chiếc xích đu…), một **xung đột lợi ích**
    (đất đai, nợ nần, bỏ mặc cha mẹ, tranh giành của thừa kế…). Nếu là bối cảnh lịch sử (Đồng Tháp
@@ -62,6 +60,23 @@ Luôn tính ký tự **trước khi** sinh giọng (gồm cả dấu câu, kho�
    Lời kêu gọi gửi truyện/video phải rõ cả 2 kênh nhận (email + bình luận), có tên kênh; nếu
    người dùng đổi email thì sửa trong `assets/brand.json` trước khi viết script.
 
+## 2b. Bốn kiểu kể (đổi kiểu mỗi tập, ghi `"kieu_ke"` vào `script.json`)
+
+Khung nhịp ở mục 2 giữ nguyên phần mở, biến cố, lật mặt, kết. Chỉ **nhịp 5** đổi theo kiểu:
+
+| `kieu_ke` | Nhịp 5 (28-78%) | Hợp với |
+|---|---|---|
+| `4-loi-ke` | 4 nhân chứng, mỗi người một mảnh, căng dần (cách viết ở nhịp 5 phía trên) | chuyện cả xóm biết, có tin đồn |
+| `mot-mach` | "Tôi" sống qua 3-4 đêm liên tiếp, mỗi đêm nặng hơn một bậc; không phỏng vấn ai | phòng trọ, xe đêm, ca trực, đi lạc |
+| `dieu-tra` | Lần theo **một đồ vật** qua 4 nơi; mỗi nơi lật một mặt của nó và làm sai lời kể trước | áo cưới, điện thoại, gia phả, máy may |
+| `hoi-dap` | Một đêm, hai người đối chất: người hỏi biết một nửa, người trả lời giấu một nửa | má và con, ngoại và cháu |
+
+- Không làm hai tập liền cùng kiểu; `kiem_tra_kich_ban.py` sẽ cảnh báo.
+- Đổi kiểu phải đổi cả cách chia chương: `mot-mach` đặt chương theo đêm, `dieu-tra` theo nơi chốn.
+  Đừng chỉ đổi nhãn rồi vẫn viết "Lời kể ông A, Lời kể bà B".
+- Hai tập liền cũng không dùng chung mô-típ, nghề nhân vật, hay cách lật mặt.
+- Tập nhiều kỳ: mỗi tập phải hiểu được khi xem riêng; không đặt "Tập N" ở đầu tiêu đề.
+
 ## 3. Giọng kể & văn phong
 
 - Ngôi thứ nhất "tôi" — người kể chuyện về sau đã đi hỏi lại từng người (15 năm sau, 20 năm sau…).
@@ -94,7 +109,9 @@ Luôn tính ký tự **trước khi** sinh giọng (gồm cả dấu câu, kho�
 
 ```json
 {
-  "title": "Tên truyện",
+  "title": "Dấu tay trên ngực",
+  "youtube_title": "Hai người trong xóm chết, sáng ra trên ngực tôi cũng in bàn tay đen",
+  "kieu_ke": "4-loi-ke",
   "voices": {
     "narrator": {"voice": "ngocngan3701", "length_scale": 0.98},
     "co_tu": {"voice": "mytam2", "length_scale": 1.11},
@@ -104,8 +121,9 @@ Luôn tính ký tự **trước khi** sinh giọng (gồm cả dấu câu, kho�
   "sentence_silence": 0.32,
   "paragraph_silence": 0.55,
   "segments": [
+    {"speaker": "narrator", "text": "Sáng đó tôi cởi áo ra. Trên ngực tôi, năm dấu ngón tay đen còn lạnh ngắt.", "pause": 0.8},
     {"speaker": "narrator", "text": "Bách Quỷ Dạ Hành. Hôm nay, chúng tôi kể bạn nghe chuyện Dấu tay trên ngực.", "pause": 0.9},
-    {"speaker": "narrator", "text": "Đoạn mở màn...", "pause": 0.9},
+    {"speaker": "narrator", "text": "Luật dân gian một hai câu, rồi lời khai cá nhân...", "pause": 0.9},
     {"chapter": "Lời kể ông Ẩn"},
     {"speaker": "narrator", "text": "Ông Ẩn năm nay chín mươi ba tuổi..."},
     {"speaker": "narrator", "text": "Tôi làm thầy cúng năm chục năm...", "pause": 0.6},
@@ -129,24 +147,41 @@ Luôn tính ký tự **trước khi** sinh giọng (gồm cả dấu câu, kho�
 
 ## 6. Tiêu đề, mô tả, chapter
 
-- **Tiêu đề:** `[Tình huống đời thường, cụ thể], [hành động kỳ dị ngắn] - [Tên truyện/series]`
-  vd: *"Đêm canh xác ông nội, con mèo đen nhảy qua quan tài - Quỷ nhập tràng kỳ truyện"*.
-  Có thể đổi chữ "kỳ truyện" → "truyện ma dân gian", "truyện tâm linh".
+- **Tiêu đề (≤ 75 ký tự, ghi vào `youtube_title`):** `[người thân/nghề của tôi] + [con số hoặc thói
+  quen] + [điều không thể]`. Chốt **trước khi viết kịch bản**, vì nó quyết định cảnh sốc và thumbnail.
+  - Được: *"Ba tôi đóng hòm hai mươi năm, có một cái không ai đặt"*, *"Phòng trọ rẻ nhất Cần Thơ, đêm
+    nào cũng có người nằm cạnh tôi"*.
+  - Chưa được: *"Tiếng võng đưa trong căn nhà không còn ai | Truyện ma gia đình miền Tây | Hoạt hình
+    2D"* (không có người kể, đuôi từ khóa chiếm chỗ).
+  - Căn cứ: 8/10 video nhiều lượt xem nhất của kênh mẫu kể ở ngôi "tôi" (đọc ngày 25/12/2026).
 - **Mô tả:** 3-4 đoạn ngắn: (1) luật/lời đồn mở màn, (2) biến cố cá nhân + lời hẹn nhiều lời kể,
   (3) liệt kê linh hồn của truyện (nhân vật, đồ vật, chủ đề) bằng gạch đầu dòng; sau đó là
   `⏱ CHƯƠNG` kèm mốc thời gian thật từ `timeline.json`, **1 dòng miễn trừ hư cấu thật ngắn đặt
   nhỏ cuối mô tả** (*"📌 Truyện hư cấu từ lời kể dân gian, thêm tình tiết cho hấp dẫn — không ám
   chỉ ai."* — không viết đoạn pháp lý dài dòng), dòng "🎧 Nên nghe bằng tai nghe, vào ban đêm.",
   câu kêu gọi đăng ký / gửi truyện-video.
-- **Thumbnail:** nền tối gần đặc, 1 nhân vật/vật chủ chốt to rõ ở 1/2 khung phải (mèo đen mắt
-  vàng, cái xác ngồi dậy, hũ rượu, bóng người), chữ tiêu đề 2-3 chữ to kiểu in hoa đậm ở trái
-  (trắng/vàng kem), thêm chấm sáng ấm quanh chi tiết chính.
+- **Thumbnail:** `scripts/lam_thumbnail.py`; tối đa **4 chữ, 2 dòng**, một vật chứng hoặc một gương mặt
+  chiếm nửa khung còn lại, sáng rõ. Không dòng phụ, không địa danh, không sương phủ vật chính. Chữ
+  thumbnail **không lặp nguyên tiêu đề** (tiêu đề kể chuyện, thumbnail gọi tên vật: `CÁI HÒM DƯ`).
 
-## 7. Checklist trước khi sinh giọng
+## 7. Viết sẵn "đoạn short" ngay trong kịch bản
 
-- [ ] **Nhịp 0:** narrator đọc tên kênh `Bách Quỷ Dạ Hành` + tên truyện sắp kể ngay đầu video
-      (theo `assets/brand.json`), pause ~0,9 s rồi mới vào luật dân gian.
-- [ ] Mở màn có luật dân gian + lời khai cá nhân + lời hẹn nhiều lời kể trong 45-60 giây đầu.
+Mỗi video dài được cắt 2 short (`references/short-video.md`). Khi viết kịch bản, cố ý chừa **1 đoạn
+30-45 s (short A) và 1 đoạn khác 19-24 s (short B) tự đứng được** ở nhịp 4 (vỡ òa) hoặc trong một lời kể:
+- câu đầu đoạn đủ ngữ cảnh mà không cần nghe trước (*"Đêm đó, đúng giờ Tý, từ bụi chuối sau vườn
+  vang lên một tiếng gà gáy."*), không mở bằng "Rồi…/Nhưng…";
+- trong đoạn có **1 câu đinh ≤ 12 chữ** làm móc (*"Và ông tôi đã đứng dậy."*);
+- kết đoạn bằng câu lửng gây tò mò, **chưa** lộ hung thủ/đáp án (đáp án để dành cho chương lật mặt);
+- đánh dấu 1-2 cue hiệu ứng mạnh trong `cues.json` ở đoạn này (giúp `lam_short.py --goi-y` chấm đúng).
+Ghi luôn **câu hỏi móc mở đầu short** (1 câu hỏi nghịch lý ≤ 16 chữ, vd *"Chở sáu người qua sông,
+vì sao cập bến lại thành bảy?"*), bản rút gọn in hoa 2 dòng, và câu hỏi lửng cho thẻ cuối vào `mo-ta.txt`.
+
+## 8. Checklist trước khi sinh giọng
+
+- [ ] **Đoạn 1 là cảnh sốc** ≤ 150 ký tự, chưa giải thích; đoạn 2 mới là câu chào kênh.
+- [ ] Luật + lời khai ≤ 300 ký tự; chương đầu tiên bắt đầu trước giây 40.
+- [ ] `youtube_title` ngôi "tôi", ≤ 75 ký tự; chữ thumbnail ≤ 4 chữ đã chốt.
+- [ ] `kieu_ke` khác tập trước, và cách chia chương thật sự theo kiểu đó.
 - [ ] Có ít nhất 3 đồ vật chứng xuyên suốt; tất cả đều được nhắc lại ở chương lật mặt.
 - [ ] Mỗi lời kể tiết lộ ≥ 1 thông tin mới; không lời kể nào kể lại y nguyên lời trước.
 - [ ] Chương lật mặt giải thích được: mùi lạ, hành vi cái xác, động cơ hung thủ, lý do "hồn ma"
@@ -157,5 +192,7 @@ Luôn tính ký tự **trước khi** sinh giọng (gồm cả dấu câu, kho�
 - [ ] Watermark kế hoạch là `BÁCH QUỶ DẠ HÀNH`; có `titles.ass` với kicker `BÁCH QUỶ DẠ HÀNH` +
       tên truyện + địa danh.
 - [ ] Đủ ký tự theo thời lượng; số viết bằng chữ; tên nhân vật/speaker khớp `voices`.
+- [ ] Có 1 đoạn 30-45 s và 1 đoạn khác 19-24 s tự đứng được, có câu đinh, kết lửng, đều nằm
+      **trước** chương lật mặt — để cắt short A và short B.
 - [ ] Có miễn trừ hư cấu **ngắn 1 dòng, đặt nhỏ cuối mô tả**, nêu rõ truyện hư cấu từ lời kể dân
       gian và thêm tình tiết cho hấp dẫn; không dùng tên người thật/tổ chức có thật theo cách bôi nhọ.
