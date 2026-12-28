@@ -87,6 +87,8 @@ set; nhân vật đặt theo `x%`, `scale` để có lớp trước/sau.
 
 ## 5. Nhịp cảnh & chuyển động
 
+> Video mới dựng theo `references/a-roll-b-roll.md` (2,5-4 giây/khung). Mục này là số đo của video mẫu.
+
 - Tỉ lệ: **150-190 cảnh / 24 phút** (~8-9 giây/cảnh); 15 phút ≈ 105-125 cảnh; 10 phút ≈ 70-85
   cảnh. Trung bình **mỗi cảnh 1-3 câu** trong `timeline.json`; cắt sang cảnh mới khi đổi bối cảnh,
   đổi người nói, đổi hành động; riêng đoạn cao trào cắt nhanh 2-4 giây/cảnh.
@@ -100,21 +102,44 @@ set; nhân vật đặt theo `x%`, `scale` để có lớp trước/sau.
   máy **push-in chậm** (1.0 → 1.10-1.15) hoặc lia ngang rất nhẹ; đèn lập loè; khói hương bay,
   tiền vàng bay; mèo ngồi bất động chỉ động đuôi/mắt; cảnh bà nội cuối truyện push-in chậm tới
   cận mặt.
+- **Không để nhân vật đứng im (đo được):** 7/11 tập đầu có 100% cảnh không ai cử động tay hay hành
+  động, nên các tập nhìn giống hệt nhau. Mỗi cảnh hỏi: *nhân vật đang LÀM gì?* rồi đặt vào `plan.json`:
+
+  | Lời đọc | `arms` / `action` / `pose` |
+  |---|---|
+  | chỉ, dặn, cấm, tố cáo | `point`, `akimbo` |
+  | cầm đèn, chén, thư, áo | `hold` |
+  | sợ, giật mình, khóc | `face`, `up` + `tremble` |
+  | cúng, xin, thề | `pray`, `bow` |
+  | tới, bỏ đi, đuổi theo | `walk_in_left`, `walk_out_right`… |
+  | nghe kể, đồng ý, ăn cơm | `nod`, `pose: "sit"` |
+  | hồn ma | `float` |
+
+  Mức cần đạt: **≥ 35% cảnh có cử chỉ/hành động, không cỡ cảnh nào > 45%, sương ≤ 35% cảnh**.
+  `kiem_tra_plan.py` in ba số này và cảnh báo khi lệch. Mỗi phút có ít nhất một cảnh `wide` và một
+  cảnh `close`. Không đặt cùng một `set` + cùng vị trí nhân vật cho hai cảnh liền nhau.
 - **Cảnh sốc:** 1 khung chuyển sắc bất thường (trắng đen, tối sầm), máy giật nhẹ 1-2 px 2-3 khung,
   thêm ánh chớp; cắt ra cảnh tĩnh lặng ngay sau để nhấc cảm xúc.
 - **Nhịp vàng:** cảnh bình ~7-10 s; đoạn kể lời khai ~6-8 s; đoạn dọa/cao trào ~2-5 s; khoảng
   10-15% cảnh được giữ >12 s (để người xem thở).
 
-## 6. Chữ trên hình (bắt buộc giống mẫu)
+## 6. Chữ trên hình (bắt buộc giống mẫu + thương hiệu Bách Quỷ Dạ Hành)
 
-**Tiêu đề mở đầu (giây 1,5-5):** góc trái trên, cách mép ~3-4% ngang / 8-10% dọc:
-- Dòng lớn: tên truyện (vd `Quỷ nhập tràng`), màu kem vàng `#f3d9a4`, đậm, 52-64 px (ở 720p).
-- Dòng nhỏ dưới: địa danh viết hoa giãn chữ (vd `CẦN GIUỘC, LONG AN`), trắng 85%, 16-18 px,
-  letter-spacing 3-4 px.
-- Có thể hiện ngay từ giây 0-1 cùng cảnh nền tối, fade chậm 0,5 s; tắt trước khi vào mở màn.
+**Khối tiêu đề mở đầu (hiện đúng lúc narrator đọc câu chào kênh, sau cảnh sốc):** góc trái trên, cách
+mép ~3-4% ngang / ~6-10% dọc, sinh tự động bằng `scripts/lam_tieu_de.py` (`titles.ass`):
+- Kicker nhỏ trên cùng: `BÁCH QUỶ DẠ HÀNH` — vàng nghệ `#ffd54f`, 15-16 px (720p), đậm, giãn chữ
+  3-4 px.
+- Dòng lớn giữa: **tên truyện** (vd `Dấu tay trên ngực`), màu kem vàng `#f3d9a4`, đậm, 46-52 px
+  (720p).
+- Dòng nhỏ dưới: địa danh + năm viết hoa giãn chữ (vd `CÂY DỪA, LONG HỒ, VĨNH LONG — NĂM 1983`),
+  trắng 90%, 15-16 px, letter-spacing 4 px.
+- Fade in/out mềm (~0,4 s), tắt trước khi hết câu chào kênh + tên truyện.
 
-**Watermark góc phải trên:** tên kênh in hoa nhỏ (16-18 px, trắng 55-65%, đậm, giãn chữ nhẹ) +
-dòng `@handle` 10-12 px bên dưới; canh phải tới ~97% khung, cách mép trên ~3-4%.
+**Watermark góc phải trên (mark kênh):** in hoa **`BÁCH QUỶ DẠ HÀNH`** (lấy từ `assets/brand.json`),
+trắng 55-65%, đậm, giãn chữ nhẹ, cỡ ~16-18 px (720p); canh phải tới ~97% khung, cách mép trên
+~3-4%; hiện suốt video (kể cả phần mở/đóng). Trong `plan.json` đặt `"watermark": "BÁCH QUỶ DẠ
+HÀNH"` — `kiem_tra_plan.py` sẽ cảnh báo nếu khác tên này. Có thể thêm `@BachQuyDaHanh2D` nhỏ bên
+dưới nếu tự vẽ overlay; engine mặc định 1 dòng.
 
 **Phụ đề (karaoke, luôn hiện):**
 - Font: sans đậm **bo tròn** — ưu tiên `Baloo 2 ExtraBold` / `Be Vietnam Pro ExtraBold` /
@@ -160,6 +185,8 @@ dòng `@handle` 10-12 px bên dưới; canh phải tới ~97% khung, cách mép 
 
 ## 7. Quy trình dựng hình thực tế (gợi ý chọn cách)
 
+> Mặc định dùng khung có sẵn `assets/khung-du-an/`, xem `references/a-roll-b-roll.md`.
+
 **Đường nhanh — "cảnh tĩnh + chuyển động nhẹ" (khuyến nghị vì đúng chất mẫu, nhanh gấp 5-10 lần):**
 1. Đọc `timeline.json`: lấy mốc câu; gom mỗi 1-3 câu thành 1 cảnh (gộp đoạn ngắn < 2 s vào câu kế;
    tách trước câu chốt/cảnh đổi nơi).
@@ -179,7 +206,9 @@ dòng `@handle` 10-12 px bên dưới; canh phải tới ~97% khung, cách mép 
    chụp cùng khung:
    - `\kf`/`\k` cho karaoke từng chữ, hoặc chèn từng từ bằng thẻ `\t` alpha; nhãn tên vàng là một
      dòng riêng phía trên (dùng `\N` + `{\c&H4FD5FF&}` với màu BGR; hoặc 2 sự kiện chồng nhau).
-   - Phụ đề cứng (burn-in) vào video như mẫu: `ffmpeg -i picture.mp4 -vf "ass=subs.ass" ...`.
+   - Phụ đề cứng (burn-in) + khối tiêu đề vào video như mẫu:
+  `ffmpeg -i picture.mp4 -i mix.wav -filter_complex "[0:v]ass=subs.ass:fontsdir=fonts,ass=titles.ass:fontsdir=fonts,fade=t=in:st=0:d=0.6,fade=t=out:st=<total-1.2>:d=1.0[v]" -map "[v]" -map 1:a -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart video.mp4`
+  (chạy trong thư mục `.build/` có `fonts/`, `subs.ass`, `titles.ass`; `titles.ass` sinh từ `scripts/lam_tieu_de.py`).
 7. Ghép tiếng: `ffmpeg -i picture.mp4 -i .build/mix.wav -c:v libx264 -crf 22 -preset medium -c:a aac
    -b:a 160k -shortest -movflags +faststart video.mp4`. Kiểm tra đúng độ dài với audio (video ngắn
    hơn audio 1-2 s thì kéo cảnh cuối bằng `tpad`; audio ngắn hơn thì `apad`).
@@ -204,7 +233,16 @@ dòng `@handle` 10-12 px bên dưới; canh phải tới ~97% khung, cách mép 
       quá 2 dòng, chữ nằm trong vùng an toàn (cách đáy ≥ 4%).
 - [ ] Kiểm tra 3-5 khung liên tiếp ở cảnh có chuyển động: chữ karaoke sáng dần đúng nhịp, không
       nhảy giật; miệng khớp lúc speaker nói.
-- [ ] Tiêu đề + địa danh hiện đúng giây đầu, tắt trước 5-6 s; watermark không đè mặt nhân vật.
+- [ ] Tiêu đề + địa danh + kicker `BÁCH QUỶ DẠ HÀNH` hiện đúng câu chào kênh, không đè lên
+      cảnh sốc; watermark `BÁCH QUỶ DẠ HÀNH` góc phải trên suốt video,
+      không đè mặt nhân vật.
+- [ ] Đầu video là cảnh sốc ≤ 10 s có chuyển động, rồi mới đọc tên kênh + tên truyện; cuối video sau CTA có cảm
+      ơn + kêu gọi gửi truyện/video (email + bình luận) và vẫn hiện watermark kênh.
 - [ ] Cảnh kết CTA: chữ hỏi rõ 3 lựa chọn, nền tối giữ được không khí (như mắt mèo vàng trong
       phòng tối), không chèn banner rực rỡ.
 - [ ] Phát thử 1 đoạn có tiếng để chắc hình không lệch tiếng (miệng nói, chuyển cảnh trùng câu).
+- [ ] `kiem_tra_plan.py` không còn cảnh báo đứng im / lặp cỡ cảnh / nhiều sương.
+- [ ] `thumbnail-nho.png`: nhận ra vật chính và đọc được chữ ở cỡ 168×94.
+- [ ] Đã xuất `short.mp4` và `short2.mp4` 9:16 bằng `scripts/lam_short.py` (bố cục, chữ móc, thẻ cuối: xem
+      `references/short-video.md`); soi 5-6 khung: chữ móc ≤ 3 dòng, phụ đề không lệch chỗ, không
+      còn watermark bị cắt cụt, thẻ cuối rõ chữ.

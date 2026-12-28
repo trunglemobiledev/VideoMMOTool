@@ -20,11 +20,13 @@ from pathlib import Path
 EXPRS = {"neutral", "happy", "sad", "angry", "scared", "surprised", "worried", "crying", "sleepy", "smirk"}
 POSES = {"stand", "sit"}
 ACTIONS = {"idle", "nod", "tremble", "jump", "bow", "sway", "float", "walk_in_left", "walk_in_right",
-           "walk_out_left", "walk_out_right"}
+           "walk_out_left", "walk_out_right", "walk", "run", "shake"}
 ARMS = {"auto", "down", "hold", "face", "up", "point", "akimbo", "pray", "wave"}
 FX = {"night", "lamp", "red", "cold", "sepia", "dark", "fog", "rain", "smoke", "dust", "flicker",
-      "lightning", "rays", "glow", "vignette", "grain", "shake"}
-CAMS = {"push_in", "pull_out", "pan_left", "pan_right", "wide", "medium", "close", "tilt_up", "static", "shake"}
+      "lightning", "rays", "glow", "vignette", "grain", "shake", "letterbox", "moon", "warm", "torch", "bw", "heart",
+      "embers", "fireflies", "leaves", "ash", "splash", "motes", "handheld"}
+CAMS = {"push_in", "pull_out", "pan_left", "pan_right", "wide", "medium", "close", "tilt_up", "static", "shake",
+        "tilt_down", "dolly", "crash", "dutch", "aroll", "slide_left", "slide_right", "drop"}
 
 
 def check(plan_path: Path) -> int:
@@ -34,6 +36,20 @@ def check(plan_path: Path) -> int:
     cast = plan.get("cast") or {}
     sets = plan.get("sets") or {}
     scenes = plan.get("scenes") or []
+    # --- thương hiệu kênh: watermark phải là BÁCH QUỶ DẠ HÀNH
+    brand_path = Path(__file__).resolve().parents[1] / "assets" / "brand.json"
+    brand = {}
+    if brand_path.exists():
+        try:
+            brand = json.loads(brand_path.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            brand = {}
+    wm_expected = brand.get("watermark") or "BÁCH QUỶ DẠ HÀNH"
+    wm = (plan.get("watermark") or "").strip()
+    if not wm:
+        warns.append(f"plan.watermark trống — phải là '{wm_expected}' (mark kênh góc phải trên)")
+    elif wm != wm_expected:
+        warns.append(f"plan.watermark='{wm}' khác mặc định kênh '{wm_expected}'")
     if not scenes:
         errors.append("plan không có scenes")
     total = plan.get("duration") or (max((s.get("end", 0) for s in scenes), default=0))
@@ -49,7 +65,7 @@ def check(plan_path: Path) -> int:
         if a < prev_end - 0.05:
             warns.append(f"{sid}: start {a:.2f} chồng lên cảnh trước ({prev_end:.2f})")
         prev_end = max(prev_end, b)
-        if not sc.get("actors"):
+        if not sc.get("actors") and sc.get("loai") is None:
             warns.append(f"{sid}: cảnh trống, không có nhân vật")
         fx = sc.get("fx") or []
         for f in fx:
@@ -97,6 +113,26 @@ def check(plan_path: Path) -> int:
                     errors.append(f"{tag}: talk [{ta},{tb}] sai thứ tự")
                 if ta < a - 0.3 or tb > b + 0.3:
                     warns.append(f"{tag}: talk [{ta:.1f},{tb:.1f}] lấn ngoài cảnh [{a:.1f},{b:.1f}]")
+    print(f"plan: {plan_path}")
+    # --- chống "nhân vật đứng im nhìn thẳng": đo cử chỉ, cỡ cảnh, sương
+    if scenes:
+        co_nguoi = [s for s in scenes if s.get("actors")] or scenes; n = len(scenes)
+        moving = sum(any(a.get("arms", "auto") not in ("auto", "down") or a.get("action", "idle") != "idle"
+                         for a in s.get("actors") or []) for s in co_nguoi) / len(co_nguoi)  # B-roll không người không tính
+        cams: dict = {}
+        for s in scenes:
+            c = (s.get("camera") or {}).get("preset") or "static"
+            cams[c] = cams.get(c, 0) + 1
+        top, cnt = max(cams.items(), key=lambda kv: kv[1])
+        fog = sum("fog" in (s.get("fx") or []) for s in scenes) / n
+        print(f"nhịp hình: {moving:.0%} cảnh có người có cử chỉ/hành động | cỡ cảnh nhiều nhất '{top}' {cnt / n:.0%} | sương {fog:.0%}")
+        if moving < 0.35:
+            warns.insert(0, f"chỉ {moving:.0%} cảnh có cử chỉ/hành động (cần ≥ 35%): dùng arms point/hold/face/up/pray/wave/akimbo, "
+                            "action nod/tremble/bow/walk_*/float")
+        if cnt / n > 0.45:
+            warns.insert(0, f"{cnt / n:.0%} cảnh cùng cỡ '{top}' (nên ≤ 45%): xen wide, close, push_in, pan")
+        if fog > 0.35:
+            warns.insert(0, f"{fog:.0%} cảnh có sương (nên ≤ 35%): sương làm mờ nhân vật, chỉ dùng khi ma hiện/ngoài trời đêm")
     print(f"plan: {plan_path}")
     print(f"  {len(scenes)} cảnh, {n_actors} actor, {len(cast)} cast, {len(sets)} set, {total:.1f}s")
     if errors:

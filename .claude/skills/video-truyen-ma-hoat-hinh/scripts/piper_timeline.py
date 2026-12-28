@@ -15,7 +15,7 @@ Cách dùng (luôn -X utf8):
 {
   "title": "Quỷ nhập tràng",
   "voices": {
-    "narrator": {"voice": "taian2", "length_scale": 1.19},
+    "narrator": {"voice": "ngocngan3701", "length_scale": 0.98},
     "co_tu":    {"voice": "mytam2", "length_scale": 1.11},
     "ba_noi":   {"voice": "vietthao3886", "length_scale": 1.39}
   },
@@ -45,6 +45,8 @@ except Exception as exc:  # noqa: BLE001
 
 ROOT = Path(__file__).resolve().parents[4]
 DEFAULT_VOICES_DIR = ROOT / "data" / "piper"
+if not DEFAULT_VOICES_DIR.exists() and ROOT.parent.name == "worktrees":  # git worktree: giọng chỉ có ở bản chính
+    DEFAULT_VOICES_DIR = ROOT.parents[2] / "data" / "piper"
 
 _SENT_END = re.compile(r"(?<=[.!?…])\s+|\n+")
 
@@ -114,6 +116,21 @@ def trim_silence(x: np.ndarray, sr: int, thr: float = 0.004, pad: float = 0.03) 
     return x[lo:hi]
 
 
+def loc_giong(x: np.ndarray, sr: int, kieu: str) -> np.ndarray:
+    """Giọng qua loa sắt ("loa") hoặc vọng xa ("vong"). Khai trong VOICES: {"voice":…, "loc":"loa"}."""
+    y = np.concatenate([x, np.zeros(int(sr * .22), dtype=np.float32)])
+    if kieu == "loa":
+        f = np.fft.rfftfreq(len(y), 1 / sr); lo, hi = 380.0, 3600.0
+        g = 1 / (1 + (lo / np.maximum(f, 1)) ** 6) ** .5 / (1 + (f / hi) ** 6) ** .5 * (1 + 1.1 * np.exp(-((f - 1700) / 700) ** 2))
+        y = np.fft.irfft(np.fft.rfft(y) * g, len(y)); y = np.tanh(y / (np.abs(y).max() + 1e-6) * 2.2)
+    r = y.copy()
+    for tre, muc in ((.085, .26), (.15, .13)) if kieu == "loa" else ((.11, .4), (.21, .24)):
+        d = int(sr * tre); r[d:] += y[:-d] * muc
+    e = lambda v: float(np.sqrt(np.mean(v[np.abs(v) > .02] ** 2))) if (np.abs(v) > .02).any() else 1.0
+    r = r / e(r) * e(x)
+    return np.clip(r, -.97, .97).astype(np.float32)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Piper multi-voice timeline builder")
     ap.add_argument("script", type=Path, help="script.json (segments theo speaker)")
@@ -134,11 +151,11 @@ def main() -> int:
         cache_dir.mkdir(parents=True, exist_ok=True)
 
     manifest = load_manifest(args.voices_dir)
-    voices_spec = script.get("voices") or {"narrator": {"voice": "ngoc_huyen"}}
+    voices_spec = script.get("voices") or {"narrator": {"voice": "ngocngan3701"}}
     voices_cfg: dict[str, dict] = {}
     for role, spec in voices_spec.items():
         model, ls, voice_name = resolve_voice(spec, manifest, args.voices_dir)
-        voices_cfg[role] = {"model": model, "length_scale": ls, "voice_name": voice_name}
+        voices_cfg[role] = {"model": model, "length_scale": ls, "voice_name": voice_name, "loc": spec.get("loc") if isinstance(spec, dict) else None}
 
     sent_gap = float(script.get("sentence_silence", 0.32))
     para_gap = float(script.get("paragraph_silence", 0.55))
@@ -217,6 +234,7 @@ def main() -> int:
                 audio = trim_silence(audio, sr)
                 if not args.no_cache:
                     sf.write(str(cache_wav), audio, sr, subtype="PCM_16")
+            if cfg.get("loc"): audio = loc_giong(audio, sr, cfg["loc"])
             dur = len(audio) / sr
             sent_counter += 1
             clip_name = f"seg{idx:04d}_s{si + 1:02d}.wav"

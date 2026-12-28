@@ -32,6 +32,7 @@ $PY -X utf8 $S/scripts/audio_design.py workspace/ten/.build \
 - Đọc `.build/timeline.json` + `.build/narration.wav`; nếu không có `cues.json` thì tự đặt **gong
   nhẹ (-18 dB) ở đầu mỗi chương** (trừ chương 0) và **riser 2,2 s ngay trước đó (-22 dB)**.
 - `bed_db` mặc định -19 dB; đổi bằng `--bed-db -18` hoặc trường `"bed_db"` trong `cues.json`.
+- In mức giọng cao hơn nền của từng câu và nêu câu nào dưới 9 dB; danh sách đó phải rỗng.
 - Ghi `mix.wav` 44,1 kHz stereo dual-mono, chuẩn hoá đỉnh -1 dBFS.
 
 ### Thư viện cue tự sinh
@@ -80,7 +81,7 @@ Cách đặt cue ăn điểm (bám câu chốt):
 - **Heartbeat** cho đoạn nhân vật nín thở trốn trong buồng / lúc chờ xác đứng dậy.
 - **Thunder/wind** cho cảnh đêm mưa, thổi lửa, lũ; **footsteps** cho cảnh xác đi trong nhà;
   **whisper** rất khẽ khi có bóng người/tiếng gọi.
-- Trung bình **8-15 cue / 24 phút** (tương đương 37 nhãn `[âm nhạc]` trong phụ đề tự động của
+- Dựng kiểu A-roll/B-roll (mặc định mới): theo mật độ trong `thu-vien-am-thanh.md`. Riêng kiểu tĩnh như video mẫu: **8-15 cue / 24 phút** (tương đương 37 nhãn `[âm nhạc]` trong phụ đề tự động của
   video mẫu nếu tính cả bed swell). Đừng nhồi cue mỗi 10 giây làm mất không khí tĩnh lặng.
 - Một số cảnh nên thêm **tiếng động thật** nếu có sẵn (ghi âm mèo kêu, gà gáy, đồ bể, cửa kẽo
   kẹt) — chèn thủ công vào `mix.wav` sau khi chạy script hoặc trộn trong editor; giữ dưới giọng
@@ -91,6 +92,8 @@ Cách đặt cue ăn điểm (bám câu chốt):
 - **Nhạc thuê/YouTube:** không dùng nhạc có bản quyền; nếu dùng nhạc free phải tải về và ghi nguồn.
   Bed tự sinh của script là an toàn; người dùng có file drone riêng thì thay `narration` mix.
 - **Fade:** bed fade-in 1,5 s đầu, fade-out 2,5 s cuối; trước CTA cuối cùng có thể giảm bed -2 dB.
+  Lời **cảm ơn + kêu gọi gửi truyện/video** sau CTA vẫn đọc trên nền bed -19 dB rồi mới fade out
+  ở 2,5-3 s cuối (không cắt tiếng đột ngột, không tắt bed trước khi hết lời).
 - **Đo kiểm cuối:**
   - Khoảng lặng giữa các câu: RMS nền phải thấp hơn giọng ~18-20 dB (dùng Python/soundfile hoặc
     `ffmpeg -af ebur128`).

@@ -1,0 +1,11 @@
+{
+ "start": 180.0,
+ "end": 222.0,
+ "hook_text": "XE ĐẠP CŨ\nSAO TỰ QUẸO?",
+ "hook_voice": "Vì sao chiều nào, đúng năm giờ mười lăm, chiếc xe đạp này cũng tự quẹo?",
+ "hook_at": 188.6,
+ "outro_voice": "Ngọc là ai? Xem trọn chuyện Xe tự quẹo, trên kênh Bách Quỷ Dạ Hành.",
+ "outro_card": ["XEM TRỌN TRUYỆN", "Xe tự quẹo", "trên kênh", "BÁCH QUỶ DẠ HÀNH", "@BachQuyDaHanh2D"],
+ "long_url": "",
+ "spoiler_from": 365.0
+}
