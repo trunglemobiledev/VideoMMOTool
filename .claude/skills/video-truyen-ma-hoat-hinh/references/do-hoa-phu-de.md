@@ -100,6 +100,22 @@ set; nhân vật đặt theo `x%`, `scale` để có lớp trước/sau.
   máy **push-in chậm** (1.0 → 1.10-1.15) hoặc lia ngang rất nhẹ; đèn lập loè; khói hương bay,
   tiền vàng bay; mèo ngồi bất động chỉ động đuôi/mắt; cảnh bà nội cuối truyện push-in chậm tới
   cận mặt.
+- **Không để nhân vật đứng im (đo được):** 7/11 tập đầu có 100% cảnh không ai cử động tay hay hành
+  động, nên các tập nhìn giống hệt nhau. Mỗi cảnh hỏi: *nhân vật đang LÀM gì?* rồi đặt vào `plan.json`:
+
+  | Lời đọc | `arms` / `action` / `pose` |
+  |---|---|
+  | chỉ, dặn, cấm, tố cáo | `point`, `akimbo` |
+  | cầm đèn, chén, thư, áo | `hold` |
+  | sợ, giật mình, khóc | `face`, `up` + `tremble` |
+  | cúng, xin, thề | `pray`, `bow` |
+  | tới, bỏ đi, đuổi theo | `walk_in_left`, `walk_out_right`… |
+  | nghe kể, đồng ý, ăn cơm | `nod`, `pose: "sit"` |
+  | hồn ma | `float` |
+
+  Mức cần đạt: **≥ 35% cảnh có cử chỉ/hành động, không cỡ cảnh nào > 45%, sương ≤ 35% cảnh**.
+  `kiem_tra_plan.py` in ba số này và cảnh báo khi lệch. Mỗi phút có ít nhất một cảnh `wide` và một
+  cảnh `close`. Không đặt cùng một `set` + cùng vị trí nhân vật cho hai cảnh liền nhau.
 - **Cảnh sốc:** 1 khung chuyển sắc bất thường (trắng đen, tối sầm), máy giật nhẹ 1-2 px 2-3 khung,
   thêm ánh chớp; cắt ra cảnh tĩnh lặng ngay sau để nhấc cảm xúc.
 - **Nhịp vàng:** cảnh bình ~7-10 s; đoạn kể lời khai ~6-8 s; đoạn dọa/cao trào ~2-5 s; khoảng
@@ -107,7 +123,7 @@ set; nhân vật đặt theo `x%`, `scale` để có lớp trước/sau.
 
 ## 6. Chữ trên hình (bắt buộc giống mẫu + thương hiệu Bách Quỷ Dạ Hành)
 
-**Khối tiêu đề mở đầu (hiện ~1,3-5,6 s, đúng lúc narrator đọc tên truyện):** góc trái trên, cách
+**Khối tiêu đề mở đầu (hiện đúng lúc narrator đọc câu chào kênh, sau cảnh sốc):** góc trái trên, cách
 mép ~3-4% ngang / ~6-10% dọc, sinh tự động bằng `scripts/lam_tieu_de.py` (`titles.ass`):
 - Kicker nhỏ trên cùng: `BÁCH QUỶ DẠ HÀNH` — vàng nghệ `#ffd54f`, 15-16 px (720p), đậm, giãn chữ
   3-4 px.
@@ -213,11 +229,16 @@ dưới nếu tự vẽ overlay; engine mặc định 1 dòng.
       quá 2 dòng, chữ nằm trong vùng an toàn (cách đáy ≥ 4%).
 - [ ] Kiểm tra 3-5 khung liên tiếp ở cảnh có chuyển động: chữ karaoke sáng dần đúng nhịp, không
       nhảy giật; miệng khớp lúc speaker nói.
-- [ ] Tiêu đề + địa danh + kicker `BÁCH QUỶ DẠ HÀNH` hiện đúng giây đầu (~1,3-5,6 s), tắt
-      trước khi hết câu đọc tên truyện; watermark `BÁCH QUỶ DẠ HÀNH` góc phải trên suốt video,
+- [ ] Tiêu đề + địa danh + kicker `BÁCH QUỶ DẠ HÀNH` hiện đúng câu chào kênh, không đè lên
+      cảnh sốc; watermark `BÁCH QUỶ DẠ HÀNH` góc phải trên suốt video,
       không đè mặt nhân vật.
-- [ ] Đầu video narrator đọc tên kênh + tên truyện sắp kể (nhịp 0); cuối video sau CTA có cảm
+- [ ] Đầu video là cảnh sốc ≤ 10 s có chuyển động, rồi mới đọc tên kênh + tên truyện; cuối video sau CTA có cảm
       ơn + kêu gọi gửi truyện/video (email + bình luận) và vẫn hiện watermark kênh.
 - [ ] Cảnh kết CTA: chữ hỏi rõ 3 lựa chọn, nền tối giữ được không khí (như mắt mèo vàng trong
       phòng tối), không chèn banner rực rỡ.
 - [ ] Phát thử 1 đoạn có tiếng để chắc hình không lệch tiếng (miệng nói, chuyển cảnh trùng câu).
+- [ ] `kiem_tra_plan.py` không còn cảnh báo đứng im / lặp cỡ cảnh / nhiều sương.
+- [ ] `thumbnail-nho.png`: nhận ra vật chính và đọc được chữ ở cỡ 168×94.
+- [ ] Đã xuất `short.mp4` và `short2.mp4` 9:16 bằng `scripts/lam_short.py` (bố cục, chữ móc, thẻ cuối: xem
+      `references/short-video.md`); soi 5-6 khung: chữ móc ≤ 3 dòng, phụ đề không lệch chỗ, không
+      còn watermark bị cắt cụt, thẻ cuối rõ chữ.

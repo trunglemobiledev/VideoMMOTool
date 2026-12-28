@@ -1,9 +1,9 @@
 ---
 name: video-truyen-ma-hoat-hinh
-description: Công thức làm video "truyện ma hoạt hình 2D" cho kênh Bách Quỷ Dạ Hành (15-25 phút, ngang 16:9; học theo phong cách mẫu của kênh Bách Quỷ Dân Gian): đầu video đọc tên kênh + tên truyện sắp kể, mở bằng luật dân gian rồi kể vụ án tâm linh qua nhiều lời kể nhân chứng, lật mặt ở lời kể cuối, kết bằng câu hỏi cho khán giả, cảm ơn và kêu gọi gửi truyện/video; đồ họa vector phẳng tối, watermark BÁCH QUỶ DẠ HÀNH góc phải trên, phụ đề trắng karaoke có nhãn tên nhân vật màu vàng; giọng kể nam trầm + đổi giọng nữ cho chương của nhân chứng (Piper TTS cài sẵn trong data/piper), nhạc nền drone trầm rất khẽ và tiếng động rải rác. Dùng skill này khi người dùng muốn viết kịch bản, tạo giọng đọc, thiết kế âm thanh/hiệu ứng, làm phụ đề hay sản xuất video truyện ma hoạt hình 2D dạng nhiều góc nhìn; khi họ đưa một video mẫu kiểu này và nói "làm video giống vậy"; hoặc khi cần nối tiếp/hoàn thiện một series truyện ma dân gian. Không dùng cho truyện kể ngắn cắt dán giấy (video-cat-dan-giay) hay video giải thích khoa học/đời sống.
+description: Công thức làm video "truyện ma hoạt hình 2D" cho kênh Bách Quỷ Dạ Hành (15-25 phút, ngang 16:9; học theo phong cách mẫu của kênh Bách Quỷ Dân Gian): mở bằng cảnh sốc dưới 10 giây rồi mới chào kênh + tên truyện, vào truyện trước giây 40, luân phiên 4 kiểu kể (nhiều nhân chứng, một mạch, điều tra, hỏi đáp), lật mặt ở cuối, kết bằng câu hỏi cho khán giả, cảm ơn và kêu gọi gửi truyện/video; đồ họa vector phẳng tối, watermark BÁCH QUỶ DẠ HÀNH góc phải trên, phụ đề trắng karaoke có nhãn tên nhân vật màu vàng; giọng kể nam trầm + đổi giọng nữ cho chương của nhân chứng (Piper TTS cài sẵn trong data/piper), nhạc nền drone trầm rất khẽ và tiếng động rải rác; mỗi lần xuất video dài luôn kèm thumbnail tối đa 4 chữ và 2 short dọc 9:16 (kiểu A có câu hỏi móc, kiểu B vào thẳng cao trào), dừng trước khi lộ đáp án. Dùng skill này khi người dùng muốn viết kịch bản, tạo giọng đọc, thiết kế âm thanh/hiệu ứng, làm phụ đề, đặt tiêu đề, làm thumbnail, cắt short hay sản xuất video truyện ma hoạt hình 2D cho kênh này; khi họ đưa một video mẫu kiểu này và nói "làm video giống vậy"; hoặc khi cần nối tiếp/hoàn thiện một series truyện ma dân gian. Không dùng cho truyện kể ngắn cắt dán giấy (video-cat-dan-giay) hay video giải thích khoa học/đời sống.
 ---
 
-# Video truyện ma hoạt hình 2D — định dạng "nhiều lời kể + lật mặt"
+# Video truyện ma hoạt hình 2D — "tôi kể + lật mặt"
 
 Skill được đúc kết từ việc bóc một video mẫu 24 phút của kênh **Bách Quỷ Dân Gian**:
 *"Đêm canh xác ông nội, con mèo đen nhảy qua quan tài — Quỷ nhập tràng kỳ truyện"*
@@ -11,30 +11,32 @@ Skill được đúc kết từ việc bóc một video mẫu 24 phút của kê
 `references/phan-tich-video-mau.md`.
 
 > **Thương hiệu kênh áp dụng:** **BÁCH QUỶ DẠ HÀNH** (`assets/brand.json` — tên kênh, watermark,
-> email, mẫu câu mở/đóng). Mọi video mới đều: đầu video **đọc tên kênh + tên truyện sắp kể**;
+> email, mẫu câu mở/đóng). Mọi video mới đều: mở bằng **cảnh sốc ≤ 10 s**, rồi **đọc tên kênh + tên truyện**;
 > watermark `BÁCH QUỶ DẠ HÀNH` góc phải trên; cuối video **cảm ơn + kêu gọi khán giả gửi truyện /
 > video kỳ lạ** (email hoặc bình luận).
 
 ## ADN của format
 
-0. **Mở đầu: chào kênh + đọc tên truyện sắp kể (nhịp 0, ~10-14 giây):**
-   - Câu mở đầu do narrator đọc, trước khi vào luật dân gian: *"Bách Quỷ Dạ Hành. Hôm nay, chúng
-     tôi kể bạn nghe chuyện [Tên truyện]."* (biến thể: *"Chào bạn, đến với Bách Quỷ Dạ Hành. Đêm
-     nay là chuyện [Tên truyện]."*). Nghỉ 0,8-1,0 s rồi mới cắt sang luật/lore.
-   - Song song trên hình, 1,3-5,6 s đầu hiện khối tiêu đề góc trái trên gồm 3 dòng: kicker
-     `BÁCH QUỶ DẠ HÀNH` (vàng, nhỏ) → **tên truyện** (kem, lớn) → địa danh + năm (trắng, giãn
-     chữ). Sinh tự động bằng `scripts/lam_tieu_de.py` từ `assets/brand.json`.
+0. **Mở đầu: cảnh sốc → chào kênh → vào truyện (bắt buộc đúng thứ tự):**
+   - **0-10 s, cảnh sốc:** 1-2 câu, là khoảnh khắc đáng sợ nhất của truyện nhưng chưa giải thích
+     (*"Đêm đó, cái xác ngồi dậy. Nó đi ngang qua cả nhà, rồi đặt tay lên đầu tôi."*). Hình là đúng
+     cảnh đó, có chuyển động. Không chào hỏi, không luật dân gian trước câu này.
+   - **Chào kênh ~5 s:** *"Bách Quỷ Dạ Hành. Hôm nay, chúng tôi kể bạn nghe chuyện [Tên truyện]."*
+     Cùng lúc hiện khối tiêu đề góc trái trên: kicker `BÁCH QUỶ DẠ HÀNH` (vàng) → tên truyện (kem,
+     lớn) → địa danh + năm. `scripts/lam_tieu_de.py` tự bám mốc câu chào trong `timeline.json`.
+   - **Luật dân gian tối đa ~20 s**, rồi `{"chapter": ...}` đầu tiên **trước giây 40**.
+   - Lý do: 7 tập đầu vào truyện ở giây 44-113 và người xem chỉ ở lại dưới 20% video (25/12/2026).
    - **Watermark góc phải trên suốt video: `BÁCH QUỶ DẠ HÀNH`** (in hoa, trắng 55-65%, đậm).
 
-1. **Kiểu truyện: "Rashomon dân gian"** — một biến cố kỳ dị xảy ra trong một đêm, kể đi kể lại
-   qua 4-5 nhân chứng. Mỗi người chỉ giữ một mảnh; nguyên nhân và động cơ thật chỉ lộ ra ở
-   **lời kể cuối cùng** (thường là người lớn tuổi nhất / gần nhân vật chính nhất). Thủ phạm
-   không phải ma mà là người sống; con ma lại là một thế lực "có lý", có tình.
-2. **Mở màn 60 giây là luật:** câu đầu nêu tục lệ/luật dân gian có mùi thật ("Ở quê tôi, nhà nào
-   có người mất, việc đầu tiên người ta làm không phải là khóc, mà là nhốt mèo."), tả cái sợ
-   cụ thể, rồi kẹp ngay lời khai cá nhân: *"Năm tôi 12 tuổi, ông nội tôi mất… và ông tôi đã đứng
-   dậy."* Kết bằng lời hứa có nhiều lời kể: *"Tôi đã nghe đủ năm lời kể. Lời kể cuối cùng làm tôi
-   không ngủ được suốt một tuần."*
+1. **Kiểu kể: luân phiên 4 kiểu, không làm hai tập liền cùng kiểu** (ghi `"kieu_ke"` trong
+   `script.json`; chi tiết ở `references/kich-ban.md` mục 2b):
+   `4-loi-ke` (Rashomon dân gian, 4 nhân chứng) · `mot-mach` ("tôi" kể thẳng một mạch) ·
+   `dieu-tra` (lần theo một đồ vật) · `hoi-dap` (hai người đối chất). Điểm chung giữ nguyên: sự thật
+   chỉ lộ ở cuối, người có lỗi là người sống, con ma có lý và có tình.
+2. **Phần luật ngắn gọn:** sau câu chào, 1-2 câu tục lệ có mùi thật (*"Ở quê tôi, nhà nào có người
+   mất, việc đầu tiên người ta làm không phải là khóc, mà là nhốt mèo."*), rồi lời khai cá nhân
+   (*"Năm tôi mười hai tuổi, ông nội tôi mất."*) và vào truyện ngay. Chi tiết luật còn lại rải
+   vào thân truyện, đúng lúc nhân vật phạm phải.
 3. **Chắt chiu chi tiết quê miền Tây:** bộ ván, hũ rượu thuốc, một chân cơm cắm đôi đũa, áo bà ba,
    khăn rằn, cây mãng cầu, con mèo Mun, rượu thuốc ông uống mỗi tối, hai mẫu vườn. Một đồ vật
    "chứng" xuất hiện ở mở đầu thì trả lại ở cuối (chung rượu, con mèo, cái hũ).
@@ -57,7 +59,9 @@ Skill được đúc kết từ việc bóc một video mẫu 24 phút của kê
    (-21,3 LUFS, LRA 1,9 LU).
 7. **Hình ảnh:** hoạt hình vector phẳng kiểu cắt dán, viền đậm, nhân vật đầu tròn, mắt chấm,
    tay chân ngắn; ban ngày tươi, ban đêm nhà tối om chỉ có đèn dầu/đèn bàn thờ vàng ấm + vignette
-   nặng. ~150-190 cảnh trong 24 phút (≈ 8-9 giây/cảnh), cảnh bám câu/ý trong lời đọc; cắt dứt
+   nặng. **Nhân vật phải cử động:** ít nhất 35% cảnh có cử chỉ (`arms`: point/hold/face/up/pray/wave)
+   hoặc hành động (`action`: nod/tremble/bow/walk…), không để cả tập đứng thẳng buông tay. Không cỡ
+   cảnh nào quá 45%, sương không quá 35% số cảnh. ~150-190 cảnh trong 24 phút (≈ 8-9 giây/cảnh), cảnh bám câu/ý trong lời đọc; cắt dứt
    khoát, cận mặt nhân vật khi nói, cận đồ vật khi quan trọng. Mở đầu có tiêu đề + tỉnh/thành
    ở góc trái trên; watermark kênh góc phải trên; phụ đề chữ trắng đậm bo tròn, viền đen, đáy
    khung, sáng dần theo từng chữ (karaoke), tối đa 2 dòng.
@@ -71,18 +75,29 @@ Skill được đúc kết từ việc bóc một video mẫu 24 phút của kê
      cho Bách Quỷ Dạ Hành qua email steventran9697@gmail.com, hoặc để lại ở phần bình luận. Biết
      đâu chuyện của bạn sẽ là tập tiếp theo."*
    - Nhạc nền giữ nhẹ -19 dB và fade out 2-3 s cuối; hình có thể giữ cảnh tối bình yên + fade đen.
+9. **Hai short cho mỗi video dài** (`references/short-video.md`):
+   - **Kiểu A** (`short.json` → `short.mp4`, 45-59 s): câu hỏi móc trên **hình đang chuyển động** →
+     đoạn cao trào dở dang → thẻ cuối dẫn sang kênh. Đăng tối cùng ngày, sau video dài.
+   - **Kiểu B** (`short2.json` → `short2.mp4`, 25-30 s): **vào thẳng cao trào**, không câu hỏi đọc,
+     không lời kết; lấy đoạn khác kiểu A. Đăng trưa hôm sau.
+   - Cả hai không lộ lật mặt và phải gắn **"Video liên quan"** = video dài. So tỉ lệ "Ở lại xem" của
+     hai kiểu sau 14 ngày rồi giữ kiểu thắng.
+10. **Tiêu đề và thumbnail quyết định người ta có bấm hay không:** tiêu đề kể ở ngôi "tôi" + điều
+    không thể; thumbnail tối đa 4 chữ + một vật sáng rõ (mục "Mặc định của skill").
 
 ## Quy trình sản xuất
 
 Mỗi video là một thư mục `workspace/<ten-video>/` chứa `script.json`, `cues.json` (tuỳ chọn),
-`.build/`, `storyboard.json`, `video.mp4`. Luôn chạy Python trong `.venv` kèm `-X utf8`.
+`.build/`, `storyboard.json`, `video.mp4`, `thumbnail.jpg` và hai short: **`short.mp4` + `short2.mp4`**
+(kèm `short.json`, `short2.json`, `short-mo-ta.txt`, `short2-mo-ta.txt`). Luôn chạy Python trong `.venv` kèm `-X utf8`.
 
 1. **Chốt đề bài nhanh** (nếu thiếu mới hỏi, còn không tự quyết): 10-24 phút, 16:9, tiếng Việt,
    địa phương cụ thể (Đồng Tháp, Cần Giuộc–Long An, Sóc Trăng…), mốc thời gian (năm 1973,
-   thập niên 1970, hôm nay…), 4 lời kể. Ghi rõ bối cảnh lịch sử chỉ 1-2 câu trong lời mở.
-2. **Viết kịch bản** theo `references/kich-ban.md`: mở script bằng **nhịp 0** — narrator đọc
-   tên kênh + tên truyện sắp kể theo mẫu `assets/brand.json` (`"Bách Quỷ Dạ Hành. Hôm nay,
-   chúng tôi kể bạn nghe chuyện …"`, pause 0,9 s) rồi mới vào luật dân gian. Chọn cái sợ dân
+   thập niên 1970, hôm nay…), kiểu kể khác tập trước, tiêu đề và chữ thumbnail **chốt ngay lúc này**.
+   Có `kenh-bach-quy-da-hanh/lich-60-ngay.xlsx` thì lấy đề bài của ngày đó trong lịch. Ghi rõ bối cảnh lịch sử chỉ 1-2 câu trong lời mở.
+2. **Viết kịch bản** theo `references/kich-ban.md`: đoạn 1 = **cảnh sốc** (≤ 150 ký tự), đoạn 2 =
+   câu chào kênh theo mẫu `assets/brand.json` (pause 0,9 s), đoạn 3 = luật + lời khai (≤ 300 ký tự),
+   rồi `{"chapter": ...}` đầu tiên. Ghi `"kieu_ke"` và `"youtube_title"` vào `script.json`. Chọn cái sợ dân
    gian (quỷ nhập tràng, ma dấu tâm, ma da, ma giấu, bóng đè, cô hồn bến đò…), thiết kế đồ vật
    chứng, chia mục tiêu ký tự theo thời lượng (10 phút ≈ 9.700 ký tự; 15 phút ≈ 14.500; 24 phút
    ≈ 22.500 — đã tính ~150 ký tự mở/đóng), định rõ speaker từng đoạn: `narrator`, `co_tu`,
@@ -99,6 +114,10 @@ Mỗi video là một thư mục `workspace/<ten-video>/` chứa `script.json`, 
    Script cắt câu, tổng hợp từng câu (cache), chèn khoảng lặng 0,32 s / 0,55 s, sinh
    `.build/clips/`, `.build/narration.wav`, `.build/timeline.json` (mốc từng câu, từng đoạn,
    từng chương). Soát lỗi bằng Whisper (`references/giong-noi-piper.md` mục "Soát lỗi").
+   **Rồi soát phần mở, tiêu đề, kiểu kể; còn LỖI thì sửa kịch bản trước khi dựng hình:**
+   ```bash
+   $PY -X utf8 .claude/skills/video-truyen-ma-hoat-hinh/scripts/kiem_tra_kich_ban.py workspace/<ten-video>
+   ```
 4. **Thiết kế âm thanh** (`references/am-thanh.md`): chạy:
    ```bash
    $PY -X utf8 .claude/skills/video-truyen-ma-hoat-hinh/scripts/audio_design.py \
@@ -113,15 +132,32 @@ Mỗi video là một thư mục `workspace/<ten-video>/` chứa `script.json`, 
    - Sinh phụ đề karaoke từ `timeline.json` bằng `scripts/lam_phu_de.py` (chữ trắng sáng dần,
      nhãn tên vàng khi đoạn có `"label"`).
    - Sinh khối tiêu đề đầu video bằng `scripts/lam_tieu_de.py` (kicker `BÁCH QUỶ DẠ HÀNH` + tên
-     truyện + địa danh, hiện ~1,3-5,6 s đầu — đúng lúc narrator đọc tên chuyện).
+     truyện + địa danh, tự hiện đúng lúc narrator đọc câu chào, sau cảnh sốc).
    - Dựng từng cảnh vector phẳng 6-10 giây khớp mốc câu; ghép `mix.wav` với hình; burn
      `subs.ass` + `titles.ass` (fontsdir skill) rồi fade mở/đóng; xuất 1280×720 (hoặc 1920×1080),
-     30 fps, H.264/AAC, âm thanh dual-mono.
-6. **Soát trước khi giao:** chạy `scripts/kiem_tra_plan.py` trên `plan.json` (bắt lỗi `look` là
-   chuỗi làm mất 2 mắt nhân vật, thiếu cast/set, sai expr/pose…); xem contact-sheet ảnh thế (mỗi
+     30 fps, H.264/AAC, âm thanh dual-mono. **Giữ lại `.build/picture.mp4`** (hình chưa burn phụ
+     đề) — bước short cần nó.
+6. **Thumbnail + hai short — bắt buộc mỗi lần xuất video dài**:
+   ```bash
+   # thumbnail: ≤ 4 chữ, một vật chính; mở thumbnail-nho.png, không nhận ra vật thì đổi khung
+   $PY -X utf8 $S/scripts/lam_thumbnail.py workspace/<ten-video> --text "ĐỪNG MỞ|BUỒNG SAU" --at 186 --focus 0.6,0.5 --zoom 1.8
+   # short A: đọc 3 gợi ý, chọn đoạn tự hiểu được, viết lại hook_voice / hook_text / outro_voice
+   $PY -X utf8 $S/scripts/lam_short.py workspace/<ten-video> --goi-y
+   $PY -X utf8 $S/scripts/lam_short.py workspace/<ten-video>
+   # short B: vào thẳng cao trào, tự tránh đoạn của short A; viết lại hook_text
+   $PY -X utf8 $S/scripts/lam_short.py workspace/<ten-video> --kieu-b
+   $PY -X utf8 $S/scripts/lam_short.py workspace/<ten-video> --config workspace/<ten-video>/short2.json -o workspace/<ten-video>/short2.mp4
+   # video dài đã công khai: ghi link vào mô tả của cả hai short (không render lại)
+   $PY -X utf8 $S/scripts/lam_short.py workspace/<ten-video> --link https://youtu.be/XXXX
+   ```
+   Soi contact-sheet 5-6 khung mỗi short trước khi giao.
+7. **Soát trước khi giao:** chạy `scripts/kiem_tra_plan.py` trên `plan.json` (bắt lỗi `look` là
+   chuỗi làm mất 2 mắt nhân vật, thiếu cast/set, sai expr/pose…, và **cảnh báo nhân vật đứng im, một
+   cỡ cảnh lặp quá nhiều, quá nhiều sương** — sửa plan tới khi hết ba cảnh báo này); xem contact-sheet ảnh thế (mỗi
    1-2 phút/cảnh) **nhất là cận mặt từng nhân vật phải đủ 2 mắt**; nghe/kiểm lời đọc, đối chiếu
    mốc chương trong mô tả video, kiểm tra phụ đề không tràn 2 dòng, nhãn tên đúng người nói, nhạc
-   không lấn giọng. Báo đường dẫn file, thời lượng, những gì còn thiếu.
+   không lấn giọng; short ≤ 60 s, không lộ đáp án, thẻ cuối đọc rõ. Báo đường dẫn **cả
+   `video.mp4`, `thumbnail.jpg`, `short.mp4`, `short2.mp4`**, thời lượng, đoạn đã cắt làm short, những gì còn thiếu.
 
 ## Lệnh hay dùng
 
@@ -137,6 +173,13 @@ $PY -X utf8 $S/scripts/audio_design.py workspace/ten/.build --cues workspace/ten
 $PY -X utf8 $S/scripts/lam_phu_de.py workspace/ten/.build -o workspace/ten/.build/subs.ass
 # 3b) Khối tiêu đề đầu video (kicker BÁCH QUỶ DẠ HÀNH + tên truyện + địa danh)
 $PY -X utf8 $S/scripts/lam_tieu_de.py workspace/ten/.build --title "Dấu tay trên ngực" --location "CÂY DỪA, LONG HỒ, VĨNH LONG — NĂM 1983"
+# 3c) Short dọc 9:16 kéo khách: gợi ý đoạn + nháp short.json, rồi xuất short.mp4 + short-mo-ta.txt
+$PY -X utf8 $S/scripts/lam_short.py workspace/ten --goi-y      # nháp short A
+$PY -X utf8 $S/scripts/lam_short.py workspace/ten
+$PY -X utf8 $S/scripts/lam_short.py workspace/ten --kieu-b     # nháp short B (short2.json)
+$PY -X utf8 $S/scripts/lam_short.py workspace/ten --config workspace/ten/short2.json -o workspace/ten/short2.mp4
+# 3d) Soát phần mở + tiêu đề + kiểu kể (chạy ngay sau bước 1)
+$PY -X utf8 $S/scripts/kiem_tra_kich_ban.py workspace/ten
 # 4) Xem nhanh timeline (thời lượng, số câu, chương)
 $PY -X utf8 -c "import json;t=json.load(open('workspace/ten/.build/timeline.json',encoding='utf-8'));print(t['total_duration'],t['chapters'],t['counts'])"
 ```
@@ -166,14 +209,25 @@ chuyển chương).
 - **Phụ đề:** trắng đậm, viền đen 5-6 px + bóng mờ, đặt giữa đáy (đáy chữ ở ~88-91% chiều cao),
   tối đa 2 dòng, mỗi dòng ≤ 42 ký tự; chữ chưa đọc mờ 55-65%, chữ đang đọc trắng 100%; lời
   thoại thêm nhãn `| Tên nhân vật` màu vàng ngay trên và ngoặc kép; watermark tên kênh góc phải
-  trên; tiêu đề + tỉnh/thành hiện 1,5-5 s đầu.
+  trên; tiêu đề + tỉnh/thành hiện lúc đọc câu chào kênh.
 - **Thương hiệu Bách Quỷ Dạ Hành (mặc định):** watermark `BÁCH QUỶ DẠ HÀNH` góc phải trên suốt
-  video; đầu video narrator đọc *"Bách Quỷ Dạ Hành. Hôm nay, chúng tôi kể bạn nghe chuyện
-  [Tên truyện]."* và overlay kicker `BÁCH QUỶ DẠ HÀNH` + tên truyện + địa danh khoảng
-  1,3-5,6 s; cuối video sau câu hỏi CTA là *"Cảm ơn bạn đã nghe hết chuyện [Tên truyện]."* +
+  video; sau cảnh sốc mở đầu, narrator đọc *"Bách Quỷ Dạ Hành. Hôm nay, chúng tôi kể bạn nghe chuyện
+  [Tên truyện]."* và overlay kicker `BÁCH QUỶ DẠ HÀNH` + tên truyện + địa danh hiện đúng
+  lúc đó; cuối video sau câu hỏi CTA là *"Cảm ơn bạn đã nghe hết chuyện [Tên truyện]."* +
   kêu gọi gửi truyện/video về `steventran9697@gmail.com` hoặc bình luận. Toàn bộ mẫu câu, email,
   handle nằm trong `assets/brand.json`.
-- **Tiêu đề & mô tả:** tiêu đề `[Tình huống kỳ dị], [chi tiết chí mạng] - [Tên truyện/series]`;
+- **Short:** 1080×1920, 30 fps, ~-15 LUFS, câu hỏi rút gọn in hoa trên đầu khung, phụ đề karaoke 62 px
+  ≤ 24 ký tự/dòng, đoạn chính nằm trong 15-76% câu chuyện. Kiểu A 45-59 s, kiểu B 25-30 s.
+  Nhịp đăng: video dài 19:30 → short A 21:00 → short B 11:30 hôm sau (giờ là giả định, đổi khi Studio
+  có dữ liệu "Thời điểm khán giả xem YouTube").
+- **Nhịp kênh:** 1 video dài + 2 short mỗi ngày. Không làm 3 video dài mỗi ngày cùng một khuôn:
+  YouTube không cho kiếm tiền với cốt truyện theo khuôn lặp lại. Thiếu thời gian thì bớt video dài,
+  không bớt chất lượng hình và kịch bản.
+- **Thumbnail:** tối đa 4 chữ trong 2 dòng, một vật hoặc một gương mặt chiếm nửa khung còn lại, sáng
+  rõ khi thu nhỏ. Không dòng phụ, không sương phủ vật chính, không nhân vật đứng xa.
+- **Tiêu đề & mô tả:** tiêu đề ≤ 75 ký tự, ngôi "tôi": `[người thân/nghề của tôi] + [con số hoặc thói
+  quen] + [điều không thể]` (*"Ba tôi đóng hòm hai mươi năm, có một cái không ai đặt"*); bỏ đuôi
+  `| Truyện ma miền Tây | Hoạt hình 2D`, đưa từ khóa xuống mô tả và hashtag;
   mô tả 3 đoạn tóm tắt lừa được người đọc + danh sách CHƯƠNG có mốc thời gian + **1 dòng miễn
   trừ hư cấu ngắn, cỡ nhỏ cuối mô tả** (*"📌 Truyện hư cấu từ lời kể dân gian, thêm tình tiết
   cho hấp dẫn — không ám chỉ ai."* — không viết đoạn pháp lý dài dòng) + "nên nghe bằng tai
@@ -184,18 +238,23 @@ chuyển chương).
 | File | Nội dung |
 |---|---|
 | `references/phan-tich-video-mau.md` | Bảng đo video mẫu: chương, tốc độ đọc, khoảng lặng, giọng, âm thanh, nhịp cảnh |
-| `references/kich-ban.md` | Công thức nhịp 0 (đọc tên kênh + truyện) + 4 lời kể + mở màn + lật mặt + CTA + cảm ơn/kêu gọi gửi truyện; văn phong; biểu mẫu `script.json`; checklist |
+| `references/kich-ban.md` | Cảnh sốc + chào kênh + 4 kiểu kể + lật mặt + tiêu đề/thumbnail + CTA + cảm ơn/kêu gọi gửi truyện; văn phong; biểu mẫu `script.json`; checklist |
 | `references/giong-noi-piper.md` | Dàn giọng Piper đã cài, bảng vai, cách canh tốc độ, cách viết text cho TTS, soát lỗi |
 | `references/am-thanh.md` | Thiết kế nhạc nền/hiệu ứng, mức trộn, mẫu `cues.json`, quy ước âm lượng |
+| `references/thu-vien-am-thanh.md` | 34 nhạc nền/hiệu ứng CC0 tải sẵn trong `assets/sounds/`, chọn theo tình huống kịch tính, cách chèn bằng `cues.json`; đọc trước khi viết cues |
 | `references/do-hoa-phu-de.md` | Bộ màu, tạo hình nhân vật/bối cảnh, nhịp cảnh, phụ đề karaoke/nhãn tên, quy trình dựng hình |
+| `references/short-video.md` | Short dọc 9:16 kéo khách: cấu trúc móc → đoạn chính → thẻ cuối, cách chọn đoạn (không lộ lật mặt), viết chữ móc/câu kết, `short.json`, đăng short |
+| `scripts/lam_short.py` | Gợi ý 3 đoạn cuốn nhất (`--goi-y`), short B (`--kieu-b`), ghi link (`--link`); xuất short 1080×1920 + `*-mo-ta.txt` từ `picture.mp4` + `mix.wav` + `timeline.json` |
 | `scripts/piper_timeline.py` | Sinh lời đọc nhiều giọng + `timeline.json` từ `script.json` |
 | `scripts/audio_design.py` | Sinh nhạc nền drone + hiệu ứng tự sinh, trộn `mix.wav` |
 | `scripts/lam_phu_de.py` | Sinh `subs.ass` karaoke + nhãn tên vàng từ `timeline.json` |
-| `scripts/lam_tieu_de.py` | Sinh `titles.ass` khối tiêu đề đầu video: kicker BÁCH QUỶ DẠ HÀNH + tên truyện + địa danh, hiện ~1,3-5,6 s |
+| `scripts/lam_tieu_de.py` | Sinh `titles.ass` khối tiêu đề đầu video: kicker BÁCH QUỶ DẠ HÀNH + tên truyện + địa danh, tự bám câu chào kênh |
+| `scripts/kiem_tra_kich_ban.py` | Soát cảnh sốc ≤ 10 s, câu chào đứng sau, vào truyện trước giây 40, tiêu đề ngôi "tôi", kiểu kể không trùng tập trước |
+| `scripts/lam_thumbnail.py` | Thumbnail 1280×720: chặn quá 4 chữ, phóng to một vật chính, kèm ảnh thử cỡ điện thoại |
 | `assets/brand.json` | Nhận diện kênh **Bách Quỷ Dạ Hành**: tên kênh, watermark `BÁCH QUỶ DẠ HÀNH`, handle, email, mẫu câu mở (đọc tên kênh + truyện) và đóng (cảm ơn + kêu gọi đóng góp) |
 | `scripts/kiem_tra_plan.py` | Soát `plan.json` trước khi render: bắt lỗi `look` dạng chuỗi gây mất 2 mắt, thiếu cast/set, expr/pose/talk sai, cảnh báo watermark không phải BÁCH QUỶ DẠ HÀNH |
 | `assets/fonts/` | Font bo tròn đậm có dấu tiếng Việt: `BeVietnamPro-ExtraBold.ttf` (khuyên dùng), `Baloo2` |
-| `assets/example/script.json` | Ví dụ script 3 giọng (narrator mặc định `ngocngan3701` 0,98) có nhịp 0 đọc tên kênh + truyện và đuôi cảm ơn + kêu gọi gửi truyện (~89 giây, kèm đoạn có nhãn "Bà nội") |
+| `assets/example/script.json` | Ví dụ script 3 giọng (narrator mặc định `ngocngan3701` 0,98) có cảnh sốc, câu chào kênh và đuôi cảm ơn + kêu gọi gửi truyện (~95 giây, kèm đoạn có nhãn "Bà nội") |
 
 ## Ranh giới
 

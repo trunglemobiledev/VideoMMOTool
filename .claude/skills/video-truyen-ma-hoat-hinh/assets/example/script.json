@@ -1,5 +1,7 @@
 {
-  "title": "Quỷ nhập tràng - ví dụ ngắn",
+  "title": "Quỷ nhập tràng",
+  "youtube_title": "Đêm canh xác ông nội, tôi thấy ông ngồi dậy trước cả nhà",
+  "kieu_ke": "4-loi-ke",
   "voices": {
     "narrator": {"voice": "ngocngan3701", "length_scale": 0.98},
     "co_tu": {"voice": "mytam2", "length_scale": 1.11},
@@ -8,6 +10,7 @@
   "sentence_silence": 0.32,
   "paragraph_silence": 0.55,
   "segments": [
+    {"speaker": "narrator", "text": "Đêm đó, cái xác ngồi dậy. Nó đi ngang qua cả nhà, rồi đặt tay lên đầu tôi.", "pause": 0.8},
     {"speaker": "narrator", "text": "Bách Quỷ Dạ Hành. Hôm nay, chúng tôi kể bạn nghe chuyện Quỷ nhập tràng.", "pause": 0.9},
     {"speaker": "narrator", "text": "Ở quê tôi, nhà nào có người mất, việc đầu tiên người ta làm không phải là khóc, mà là nhốt mèo. Người già dặn, xác người chết chưa nhập quan tuyệt đối không được để mèo lại gần, nhất là mèo đen. Mèo đen mà nhảy qua xác, quỷ sẽ nhập vô."},
     {"speaker": "narrator", "text": "Năm tôi mười hai tuổi, ông nội tôi mất. Đêm canh xác, một con mèo đen nhảy qua người ông. Và ông tôi đã đứng dậy.", "pause": 0.9},

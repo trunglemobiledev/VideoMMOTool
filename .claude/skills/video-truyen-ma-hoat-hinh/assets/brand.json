@@ -6,8 +6,13 @@
   "title_kicker": "BÁCH QUỶ DẠ HÀNH",
   "opening_template": "Bách Quỷ Dạ Hành. Hôm nay, chúng tôi kể bạn nghe chuyện {title}.",
   "opening_template_alt": "Chào bạn, đến với Bách Quỷ Dạ Hành. Đêm nay là chuyện {title}.",
+  "opening_order": "cảnh sốc (≤ 10 s) → câu chào kênh → luật dân gian → vào truyện trước giây 40",
   "ending_thanks_template": "Cảm ơn bạn đã nghe hết chuyện {title}.",
   "ending_contribution_template": "Nếu bạn từng gặp chuyện kỳ lạ ở quê mình, hoặc có video, câu chuyện muốn gửi, hãy kể lại cho Bách Quỷ Dạ Hành qua email {email}, hoặc để lại ở phần bình luận. Biết đâu chuyện của bạn sẽ là tập tiếp theo.",
+  "short_hook_template": "Chuyện gì đã thật sự xảy ra trong đêm đó?",
+  "short_outro_template": "Chuyện gì đã xảy ra tiếp theo? Xem trọn chuyện {title} trên kênh Bách Quỷ Dạ Hành.",
+  "short_card_kicker": "XEM TRỌN TRUYỆN",
+  "short_hashtags": "#shorts #truyenma #truyenmadangian #bachquydahanh",
   "disclaimer": "Truyện hư cấu từ lời kể dân gian, thêm tình tiết cho hấp dẫn — không ám chỉ ai.",
   "disclaimer_short": "Hư cấu từ lời kể dân gian, thêm tình tiết cho hấp dẫn.",
   "description_note": "Mô tả kênh ≤ 1000 ký tự; xem mo-ta.txt từng video cho tiêu đề/mô tả/chương."

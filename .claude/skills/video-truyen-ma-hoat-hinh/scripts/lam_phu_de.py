@@ -88,8 +88,9 @@ def wrap_two_lines(text: str, width: int = 42) -> list[str]:
     return [" ".join(words[:mid]), " ".join(words[mid:])]
 
 
-def karaoke_line(text: str, dur: float, quoted: bool) -> str:
-    """Trả về nội dung ASS cho một mẩu phụ đề: chữ karaoke \\kf theo từng từ."""
+def karaoke_line(text: str, dur: float, quoted: bool, width: int = 42) -> str:
+    """Trả về nội dung ASS cho một mẩu phụ đề: chữ karaoke \\kf theo từng từ.
+    width = số ký tự tối đa mỗi dòng (42 cho video ngang, ~24 cho short dọc)."""
     words = text.split(" ")
     weights = [syllable_weight(w) for w in words]
     total = sum(weights) or 1.0
@@ -99,7 +100,7 @@ def karaoke_line(text: str, dur: float, quoted: bool) -> str:
     diff = cs_total - sum(cs)
     if cs:
         cs[-1] = max(1, cs[-1] + diff)
-    lines = wrap_two_lines(text, 42)
+    lines = wrap_two_lines(text, width)
     # căn thời gian theo ký tự để từ đầu dòng 2 nối tiếp dòng 1
     out_lines: list[str] = []
     for li, line in enumerate(lines):

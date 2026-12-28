@@ -14,6 +14,8 @@ import argparse
 import json
 from pathlib import Path
 
+from kiem_tra_kich_ban import greeting_segment
+
 
 def esc(s: str) -> str:
     return str(s).replace("{", "(").replace("}", ")").replace("\n", " ")
@@ -31,8 +33,8 @@ def main() -> int:
     ap.add_argument("--location", default="")
     ap.add_argument("--brand", type=Path, default=Path(__file__).resolve().parents[1] / "assets" / "brand.json")
     ap.add_argument("-o", "--out", type=Path, default=None)
-    ap.add_argument("--start", type=float, default=1.3)
-    ap.add_argument("--end", type=float, default=None, help="mặc định 5.6 s hoặc bám mốc câu đầu")
+    ap.add_argument("--start", type=float, default=None, help="mặc định bám câu chào kênh trong timeline.json")
+    ap.add_argument("--end", type=float, default=None, help="mặc định hết câu chào + 0.6 s")
     ap.add_argument("--width", type=int, default=1280)
     ap.add_argument("--height", type=int, default=720)
     ap.add_argument("--font", default="Be Vietnam Pro ExtraBold")
@@ -44,15 +46,20 @@ def main() -> int:
     if args.brand.exists():
         brand = json.loads(args.brand.read_text(encoding="utf-8"))
     kicker = brand.get("title_kicker") or brand.get("watermark") or "BÁCH QUỶ DẠ HÀNH"
-    end = args.end
-    if end is None:
+    # Khối tiêu đề hiện đúng lúc đọc câu chào kênh (sau cảnh sốc), không phải lúc nào cũng ở đầu video
+    start, end = args.start, args.end
+    if start is None or end is None:
+        s0, e0 = 1.3, 5.6
         try:
             tl = json.loads((build / "timeline.json").read_text(encoding="utf-8"))
-            # hết câu đọc tên truyện + nghỉ ~0.5 s, tối thiểu 4 s, tối đa 6.5 s
-            first_end = tl["segments"][0]["end"]
-            end = max(4.0, min(6.5, first_end + 0.6))
-        except Exception:  # noqa: BLE001
-            end = 5.6
+            g = greeting_segment(tl["segments"], brand.get("channel") or "Bách Quỷ Dạ Hành")
+            seg = tl["segments"][g or 0]
+            s0 = max(0.0, seg["start"]) + (0.2 if g else 1.3)
+            e0 = max(s0 + 2.7, min(s0 + 6.5, seg["end"] + 0.6))
+        except (OSError, KeyError, IndexError, ValueError):
+            print("! Khong doc duoc timeline.json — dung moc mac dinh 1.3-5.6 s.")
+        start = s0 if start is None else start
+        end = max(start + 2.0, e0) if end is None else end
 
     k = args.height / 720.0
     W, H = args.width, args.height
@@ -79,14 +86,14 @@ Style: Brand,{args.font},{fs_t},{CREAM},{CREAM},&H00000000,&H80000000,0,0,0,0,10
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 0,{ts(args.start)},{ts(end)},Brand,,0,0,0,,{{\\an7\\pos({x},{y_k})\\fs{fs_k}\\fsp3\\c{YELLOW}\\bord{bord_1}\\shad{sh}\\fad(350,450)}}{esc(kicker)}
-Dialogue: 0,{ts(args.start + 0.15)},{ts(end)},Brand,,0,0,0,,{{\\an7\\pos({x},{y_t})\\fs{fs_t}\\fsp0\\c{CREAM}\\bord{bord_2}\\shad{sh}\\fad(350,450)}}{esc(args.title)}
+Dialogue: 0,{ts(start)},{ts(end)},Brand,,0,0,0,,{{\\an7\\pos({x},{y_k})\\fs{fs_k}\\fsp3\\c{YELLOW}\\bord{bord_1}\\shad{sh}\\fad(350,450)}}{esc(kicker)}
+Dialogue: 0,{ts(start + 0.15)},{ts(end)},Brand,,0,0,0,,{{\\an7\\pos({x},{y_t})\\fs{fs_t}\\fsp0\\c{CREAM}\\bord{bord_2}\\shad{sh}\\fad(350,450)}}{esc(args.title)}
 """
     if args.location.strip():
-        ass += f"Dialogue: 0,{ts(args.start + 0.35)},{ts(end)},Brand,,0,0,0,,{{\\an7\\pos({x},{y_l})\\fs{fs_l}\\fsp4\\c{WHITE}\\bord{bord_3}\\shad{sh}\\fad(350,450)}}{esc(args.location)}\n"
+        ass += f"Dialogue: 0,{ts(start + 0.35)},{ts(end)},Brand,,0,0,0,,{{\\an7\\pos({x},{y_l})\\fs{fs_l}\\fsp4\\c{WHITE}\\bord{bord_3}\\shad{sh}\\fad(350,450)}}{esc(args.location)}\n"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(ass, encoding="utf-8-sig")
-    print(f"OK {out} | title='{args.title}' | kicker='{kicker}' | hien {args.start:.1f}-{end:.1f}s | {W}x{H}")
+    print(f"OK {out} | title='{args.title}' | kicker='{kicker}' | hien {start:.1f}-{end:.1f}s | {W}x{H}")
     return 0
 
 

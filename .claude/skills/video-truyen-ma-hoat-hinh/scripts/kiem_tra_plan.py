@@ -111,6 +111,25 @@ def check(plan_path: Path) -> int:
                     errors.append(f"{tag}: talk [{ta},{tb}] sai thứ tự")
                 if ta < a - 0.3 or tb > b + 0.3:
                     warns.append(f"{tag}: talk [{ta:.1f},{tb:.1f}] lấn ngoài cảnh [{a:.1f},{b:.1f}]")
+    # --- chống "nhân vật đứng im nhìn thẳng": đo cử chỉ, cỡ cảnh, sương
+    if scenes:
+        n = len(scenes)
+        moving = sum(any(a.get("arms", "auto") not in ("auto", "down") or a.get("action", "idle") != "idle"
+                         for a in s.get("actors") or []) for s in scenes) / n
+        cams: dict = {}
+        for s in scenes:
+            c = (s.get("camera") or {}).get("preset") or "static"
+            cams[c] = cams.get(c, 0) + 1
+        top, cnt = max(cams.items(), key=lambda kv: kv[1])
+        fog = sum("fog" in (s.get("fx") or []) for s in scenes) / n
+        print(f"nhịp hình: {moving:.0%} cảnh có cử chỉ/hành động | cỡ cảnh nhiều nhất '{top}' {cnt / n:.0%} | sương {fog:.0%}")
+        if moving < 0.35:
+            warns.insert(0, f"chỉ {moving:.0%} cảnh có cử chỉ/hành động (cần ≥ 35%): dùng arms point/hold/face/up/pray/wave/akimbo, "
+                            "action nod/tremble/bow/walk_*/float")
+        if cnt / n > 0.45:
+            warns.insert(0, f"{cnt / n:.0%} cảnh cùng cỡ '{top}' (nên ≤ 45%): xen wide, close, push_in, pan")
+        if fog > 0.35:
+            warns.insert(0, f"{fog:.0%} cảnh có sương (nên ≤ 35%): sương làm mờ nhân vật, chỉ dùng khi ma hiện/ngoài trời đêm")
     print(f"plan: {plan_path}")
     print(f"  {len(scenes)} cảnh, {n_actors} actor, {len(cast)} cast, {len(sets)} set, {total:.1f}s")
     if errors:

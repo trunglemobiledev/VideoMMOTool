@@ -39,7 +39,7 @@ Quy tắc xen giọng như video mẫu:
 - "Lời kể bà nội" → **nữ lớn tuổi**, cắt qua lại với narrator nam mỗi khi narrator hỏi/chen lời
   bình. Sau lời kể cuối, narrator nam đọc tổng kết + CTA + **lời cảm ơn và kêu gọi gửi truyện /
   video** theo `assets/brand.json`; có thể để bà nội buông 1 câu cuối trước phần CTA.
-- **Nhịp 0 đầu video:** narrator chính (mặc định `ngocngan3701`, `length_scale` 0,98) đọc câu mở *"Bách Quỷ Dạ Hành. Hôm nay, chúng tôi
+- **Đầu video:** cảnh sốc (≤ 10 s, đọc chậm, khô) rồi câu chào; narrator chính (mặc định `ngocngan3701`, `length_scale` 0,98) đọc câu mở *"Bách Quỷ Dạ Hành. Hôm nay, chúng tôi
   kể bạn nghe chuyện [Tên truyện]."* (hoặc mẫu alt trong `assets/brand.json`), rồi nghỉ ~0,9 s
   mới vào luật dân gian. Không đổi sang giọng nhân chứng ở câu chào/tên truyện.
 - Không lồng tiếng riêng cho từng câu thoại trong lời kể: ai đang kể thì giọng đó đọc thoại.
