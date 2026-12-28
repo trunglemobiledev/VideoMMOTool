@@ -41,7 +41,17 @@ def _place(parts, d):
 def _ex(d, k): return np.exp(-_t(d) * k)
 
 
+def _keu(f, d, lo=700, hi=3400, amp=1.0):  # một âm gà kêu: răng cưa theo cao độ f (danh sách mốc), lọc cho ra tiếng cổ họng
+    n = int(d * SR); k = np.linspace(0, 1, n); p = np.interp(k, np.linspace(0, 1, len(f)), f) * (1 + .012 * np.sin(2 * np.pi * 27 * k * d))
+    x = signal.sawtooth(2 * np.pi * np.cumsum(p) / SR); y = _bp(x, lo, hi) + .35 * _bp(x, 300, 900) + .06 * _bp(_n(d, 77), 1500, 5000)
+    return _norm(y * np.minimum(1, k * d * 45) * np.minimum(1, (1 - k) * d * 18)) * amp
+
+
 SFX = {
+    "chip": lambda: _pan(_place([(a, _sweep(f, f * .66, .085, .7) * np.hanning(int(.085 * SR))) for a, f in ((0, 4700), (.15, 4950), (.36, 4600), (.5, 5000))], .65)),
+    "cuc": lambda: _pan(_place([(a, _keu([430, 330, 240], d, 350, 1700, g)) for a, d, g in ((0, .08, .8), (.2, .08, .8), (.4, .16, 1))], .65)),
+    "gay": lambda: _pan(_place([(0, _keu([430, 560, 540], .17, amp=.7)), (.22, _keu([600, 690, 660], .17, amp=.85)), (.44, _keu([690, 860, 820], .26, amp=1)), (.76, _keu([800, 880, 850, 700, 480], .85, amp=.95))], 1.7)),
+    "nut": lambda: _pan(_place([(a, _bp(_n(.05, 60 + i), 1500, 7500) * _ex(.05, 85) * g) for i, (a, g) in enumerate(((0, 1), (.05, .6), (.12, .9), (.2, .5), (.24, .8)))], .32)),
     "vut": lambda: _whoosh(.45, seed=2), "vut_nhe": lambda: _whoosh(.6, 200, 1500, 3, .6, -.6) * .7, "vut_nhanh": lambda: _whoosh(.26, 500, 5200, 4, -1, 1),
     "bung": lambda: _pan(_sweep(280, 900, .11, .6) * _ex(.11, 18)), "bup": lambda: _pan(_sweep(620, 190, .16, .5) * _ex(.16, 14)),
     "ding": lambda: _pan(_tone(1568, 1.1, 4.5, (1, .4, .2)) + .5 * _tone(2093, 1.1, 5)), "dung": lambda: _pan(_place([(0, _tone(988, .5, 7)), (.11, _tone(1319, .8, 5))], .95)),

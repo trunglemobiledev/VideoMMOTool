@@ -317,7 +317,10 @@ class May:
                 self._ok(f.read_bytes(), {".html": "text/html", ".js": "text/javascript", ".ttf": "font/ttf"}.get(f.suffix, "application/octet-stream"))
             def do_POST(self):
                 b = self.rfile.read(int(self.headers["Content-Length"])); k, f = self.path[1:].split("?f="); me.sink[k].put(int(f), b); self._ok()
-        self.s = type("S", (ThreadingHTTPServer,), {"request_queue_size": 128, "daemon_threads": True})(("127.0.0.1", 0), H);  # hàng đợi mặc định 5 làm rớt file khi nhiều trang mở cùng lúc
+        S = type("S", (ThreadingHTTPServer,), {"request_queue_size": 128, "daemon_threads": True}); bo = []
+        while (v := S(("127.0.0.1", 0), H)).server_port < 10100: bo.append(v)  # Chromium chặn vài cổng thấp (4045, 6000, 10080...)
+        for x in bo: x.server_close()
+        self.s = v;  # hàng đợi mặc định 5 làm rớt file khi nhiều trang mở cùng lúc
         self.url = f"http://127.0.0.1:{self.s.server_port}"; threading.Thread(target=self.s.serve_forever, daemon=True).start()
 
 
