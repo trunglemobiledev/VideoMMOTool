@@ -1,0 +1,29 @@
+{
+  "_ghi_chu": "Tên kênh đã chốt là ร้อยผีราตรี. Handle và email có thể cập nhật ở đây trước khi đăng. Trong lời đọc tiếng Thái, dùng tên kênh bằng chữ Thái và dùng 'อีเมลใต้คลิป' khi nhắc đến email. Địa chỉ email hiện bằng chữ trong mô tả hoặc trên thẻ cuối.",
+  "language": "th",
+  "channel": "ร้อยผีราตรี",
+  "channel_latin": "Roi Phee Ratree",
+  "watermark": "ร้อยผีราตรี",
+  "handle": "",
+  "email": "steventran9697@gmail.com",
+  "title_kicker": "ร้อยผีราตรี",
+  "opening_channel": "ร้อยผีราตรี คืนนี้ เรามีเรื่องหลอนมาเล่าให้คุณฟัง",
+  "opening_template": "ร้อยผีราตรี คืนนี้ เราจะเล่าเรื่อง {title} ให้คุณฟัง",
+  "opening_template_alt": "สวัสดีครับ ยินดีต้อนรับสู่ร้อยผีราตรี คืนนี้ คือเรื่อง {title}",
+  "ending_thanks_template": "ขอบคุณที่ฟังเรื่อง {title} จนจบนะครับ",
+  "ending_contribution_template": "ถ้าคุณเคยเจอเรื่องแปลกๆ ที่บ้านเกิดของคุณ หรือมีคลิป มีเรื่องเล่าอยากส่งมา เล่าให้ร้อยผีราตรีฟังได้ ทางอีเมลที่อยู่ใต้คลิป หรือทิ้งไว้ในช่องคอมเมนต์ บางทีเรื่องของคุณ อาจเป็นตอนต่อไปก็ได้",
+  "ending_card": ["ส่งเรื่องเล่าของคุณ", "{email}", "หรือทิ้งไว้ในช่องคอมเมนต์"],
+  "cta_question_template": "ถ้าคุณเป็น{role} คุณจะทำอย่างไร {choices} ทิ้งคำตอบไว้ในช่องคอมเมนต์นะครับ",
+  "short_hook_template": "คืนนั้น เกิดอะไรขึ้นกันแน่?",
+  "short_outro_template": "แล้วเกิดอะไรขึ้นต่อ? ฟังเรื่อง {title} แบบเต็มๆ ได้ที่ช่องร้อยผีราตรี",
+  "short_card_kicker": "ดูเรื่องเต็ม",
+  "short_card_on_channel": "ที่ช่อง",
+  "short_hashtags": "#shorts #เรื่องผี #เรื่องเล่าผี #ผีไทย #เรื่องหลอน #ร้อยผีราตรี",
+  "disclaimer": "เรื่องแต่งจากเรื่องเล่าพื้นบ้าน เสริมเนื้อหาเพื่ออรรถรส ไม่ได้พาดพิงบุคคลหรือสถานที่ใด",
+  "disclaimer_short": "เรื่องแต่งจากเรื่องเล่าพื้นบ้าน",
+  "description_lines": {
+    "chapters": "⏱ ตอน",
+    "headphones": "🎧 ฟังด้วยหูฟัง ตอนกลางคืน จะได้อรรถรสที่สุด",
+    "subscribe": "กดติดตามช่อง แล้วส่งเรื่องเล่าของคุณมาได้ที่ {email}"
+  }
+}

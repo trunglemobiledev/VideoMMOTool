@@ -31,7 +31,7 @@
   };
   HV.EXPRS = ["neutral", "happy", "sad", "angry", "scared", "surprised", "worried", "crying", "sleepy", "smirk"];
   HV.HAIRS = ["short", "spiky", "side", "bun", "long", "braid", "bob", "bald", "khan", "non", "topknot"];
-  HV.TOPS = ["shirt", "ao_ba_ba", "ao_dai", "robe", "dress", "tshirt", "sweater", "plaid", "vest"];
+  HV.TOPS = ["shirt", "ao_ba_ba", "ao_dai", "robe", "dress", "tshirt", "sweater", "plaid", "vest", "thai_blouse", "pha_sin"];
   HV.EXTRAS = ["beard", "long_beard", "mustache", "glasses", "stubble", "wrinkles", "blush", "freckles", "scar", "earrings", "ghost"];
 
   HV.defaultSpec = function (s) {
@@ -224,6 +224,15 @@
     if (s.top === "dress" && !g.sit) {
       over += `<path d="M${-w / 2},${-hip + 4} L${-w * 0.68},${-hip * 0.4} Q0,${-hip * 0.32} ${w * 0.68},${-hip * 0.4} L${w / 2},${-hip + 4} Z" fill="${cd}" ${OUT}/>`;
     }
+    if (s.top === "pha_sin") {
+      // ผ้าถุง: tube skirt in bottom_color with woven hem band + folded waistband; blouse sits on top
+      const hem = HV.shade(b, 0.3), topY = -hip - 8, botY = g.sit ? -6 : -8;
+      const k = g.sit ? 0.06 : 0.16;
+      over += `<path d="M${-w / 2 - 4},${topY} L${w / 2 + 4},${topY} L${w / 2 + 12 + w * k},${botY} L${-w / 2 - 12 - w * k},${botY} Z" fill="${b}" ${OUT}/>`;
+      over += `<rect x="${-w / 2 - 8 - w * k * 0.75}" y="${botY - 22}" width="${w + 16 + w * k * 1.5}" height="12" fill="${hem}" opacity=".9"/>` +
+        `<rect x="${-w / 2 - 5 - w * k * 0.3}" y="${botY - 44}" width="${w + 10 + w * k * 0.6}" height="5" fill="${hem}" opacity=".6"/>`;
+      over += `<rect x="${-w / 2 - 4}" y="${topY - 4}" width="${w + 8}" height="16" rx="5" fill="${HV.shade(b, -0.25)}" ${OUT}/>`;
+    }
     const torsoSvg = `<path d="${torsoPath(-w / 2, w / 2, top, torsoEnd, flare)}" fill="${c}" ${OUT}/>` +
       `<path d="M${w * 0.18},${top + 6} L${w / 2 - 6},${top + 10} L${w / 2 + flare - 4},${torsoEnd - 3} L${w * 0.18},${torsoEnd - 3} Z" fill="#000" opacity=".08"/>`;
     // details
@@ -263,6 +272,16 @@
         break;
       case "dress":
         torsoExtra = `<path d="M-14,${neckY} Q0,${neckY + 16} 14,${neckY}" stroke="${cd}" stroke-width="3" fill="none"/>`;
+        break;
+      case "thai_blouse":
+        // เสื้อคอกลม + สไบเฉียง (sash from left shoulder to right hip) + row of front buttons
+        torsoExtra = `<path d="M-13,${neckY} Q0,${neckY + 15} 13,${neckY}" stroke="${HV.shade(c, 0.35)}" stroke-width="4" fill="none"/>` +
+          `<path d="M${-w * 0.34},${neckY + 6} L${w * 0.38},${torsoEnd - 30} L${w * 0.42},${torsoEnd - 4} L${w * 0.2},${torsoEnd - 4} L${-w * 0.42},${neckY + 26} Z" fill="${HV.shade(c, 0.32)}" ${OUT}/>` +
+          [0, 1, 2, 3].map((i) => `<circle cx="0" cy="${neckY + 26 + i * 30}" r="3" fill="${cd}"/>`).join("");
+        break;
+      case "pha_sin":
+        torsoExtra = `<path d="M-13,${neckY} Q0,${neckY + 14} 13,${neckY}" stroke="${cd}" stroke-width="3" fill="none"/>` +
+          `<path d="M0,${neckY + 18} L0,${torsoEnd - 4}" stroke="${cd}" stroke-width="2.5"/>`;
         break;
     }
     // arms

@@ -1,0 +1,90 @@
+{
+  "engine": "piper-tts 1.9.2 (onnxruntime CPU) + tltk + unicode-rbnf (bộ đọc âm tiếng Thái của tsync2)",
+  "dir": "D:\\AI\\VideoMMO\\data\\piper-th",
+  "license_warning": "TẤT CẢ giọng Thái dưới đây chỉ được dùng PHI THƯƠNG MẠI (CC BY-NC / CC BY-NC-SA). Kênh YouTube bật kiếm tiền được xem là dùng thương mại. Các giọng mms_* được tác giả huấn luyện từ tiếng ghi âm của Play.ht.",
+  "note": "f0 và độ khớp Whisper đo trên cùng 1 đoạn mở màn truyện ma (~330 ký tự). Tốc độ tính theo âm tiết/giây khi đang nói (không tính khoảng lặng). Muốn đọc chậm/nhanh hơn thì tăng/giảm length_scale ~5% mỗi lần. Giọng MMS: hạ noise_scale 0,4 / noise_w 0,5 (mặc định model 0,667 / 0,8) giúp đọc rõ hơn — đã đo.",
+  "voices": {
+    "mms_male_narrator": {
+      "file": "th_TH-mms_male_narrator-medium.onnx",
+      "gender": "nam",
+      "f0_hz": 127,
+      "sample_rate": 16000,
+      "length_scale": 1.05,
+      "whisper_match": 0.75,
+      "role": "NGƯỜI KỂ CHÍNH mặc định — nam trầm ấm, giọng nam rõ nhất hiện có (Whisper ~0,83/câu khó với noise 0,4/0,5, length_scale 1,05); đọc mở đầu, dẫn chuyện, nhân chứng nam, CTA, cảm ơn",
+      "phoneme_type": "text (từng ký tự; KHÔNG có ๆ và hầu hết chữ số — script tự khai triển)",
+      "source": "tranhuyluyen/piper-voices-thai (chuyển từ VIZINTZOR/MMS-TTS-THAI-MALE-NARRATOR)",
+      "license": "CC BY-NC 4.0",
+      "noise_scale": 0.4,
+      "noise_w": 0.5
+    },
+    "tsync2": {
+      "file": "th_TH-tsync2-medium.onnx",
+      "gender": "nữ",
+      "f0_hz": 243,
+      "sample_rate": 22050,
+      "length_scale": 0.95,
+      "whisper_match": 0.91,
+      "role": "Nữ RÕ NHẤT (Whisper 0,97/câu) — nhân chứng nữ trung niên ở length_scale 0,95; bà/ยาย lớn tuổi để 1,08; làm narrator nếu ưu tiên nghe rõ hơn giọng nam",
+      "phoneme_type": "thai (Piper chính thức, đọc âm bằng TLTK; tự đọc số và ๆ)",
+      "source": "rhasspy/piper-voices th_TH-tsync2-medium (NECTEC TSync2)",
+      "license": "CC BY-NC-SA 3.0"
+    },
+    "mms_male": {
+      "file": "th_TH-mms_male-medium.onnx",
+      "gender": "nam",
+      "f0_hz": 118,
+      "sample_rate": 22050,
+      "length_scale": 1.0,
+      "whisper_match": 0.52,
+      "role": "Nam dự phòng — đọc sai nhiều chữ hơn; chỉ dùng cho câu thoại ngắn của nhân vật nam phụ nếu muốn tách giọng",
+      "phoneme_type": "text",
+      "source": "tranhuyluyen/piper-voices-thai (VIZINTZOR/MMS-TTS-THAI-MALEV1)",
+      "license": "CC BY-NC 4.0",
+      "noise_scale": 0.4,
+      "noise_w": 0.5
+    },
+    "mms_male_v2": {
+      "file": "th_TH-mms_male_v2-medium.onnx",
+      "gender": "nam",
+      "f0_hz": 118,
+      "sample_rate": 16000,
+      "length_scale": 1.0,
+      "whisper_match": 0.42,
+      "role": "Không khuyên dùng — đọc nhanh, sai nhiều",
+      "phoneme_type": "text",
+      "source": "tranhuyluyen/piper-voices-thai (VIZINTZOR/MMS-TTS-THAI-MALEV2)",
+      "license": "CC BY-NC 4.0",
+      "noise_scale": 0.4,
+      "noise_w": 0.5
+    },
+    "mms_female": {
+      "file": "th_TH-mms_female-medium.onnx",
+      "gender": "nữ",
+      "f0_hz": 220,
+      "sample_rate": 22050,
+      "length_scale": 1.0,
+      "whisper_match": 0.48,
+      "role": "Nữ dự phòng — khi cần 2 giọng nữ khác nhau trong 1 truyện (câu ngắn)",
+      "phoneme_type": "text",
+      "source": "tranhuyluyen/piper-voices-thai (VIZINTZOR/MMS-TTS-THAI-FEMALEV2)",
+      "license": "CC BY-NC 4.0",
+      "noise_scale": 0.4,
+      "noise_w": 0.5
+    },
+    "mms_female_v1": {
+      "file": "th_TH-mms_female_v1-medium.onnx",
+      "gender": "nữ",
+      "f0_hz": 216,
+      "sample_rate": 16000,
+      "length_scale": 1.0,
+      "whisper_match": 0.53,
+      "role": "Nữ dự phòng thứ hai",
+      "phoneme_type": "text",
+      "source": "tranhuyluyen/piper-voices-thai (VIZINTZOR/MMS-TTS-THAI-FEMALEV1)",
+      "license": "CC BY-NC 4.0",
+      "noise_scale": 0.4,
+      "noise_w": 0.5
+    }
+  }
+}
