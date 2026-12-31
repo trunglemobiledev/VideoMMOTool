@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hoạt hình bán hàng · rối 2D"
+  short_description: "Viết, diễn, dựng clip hài dọc có sản phẩm, ra thẳng MP4"
+  default_prompt: "Dùng $video-hoat-hinh-ban-hang để viết và dựng một clip hoạt hình hài dọc cho sản phẩm của tôi: câu mở gây tò mò, đạo cụ xuất hiện hai lần, hộp thật, lời hứa có nguồn, ra file MP4."

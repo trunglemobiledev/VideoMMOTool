@@ -1,0 +1,13 @@
+<!doctype html><meta charset=utf8><title>phim</title>
+<style>@font-face{font-family:BeViet;font-weight:800;src:url(/skill/assets/fonts/BeVietnamPro-ExtraBold.ttf)}@font-face{font-family:Baloo;font-weight:100 900;src:url(/skill/assets/fonts/Baloo2-VariableFont_wght.ttf)}body{margin:0;background:#111}canvas{height:100vh}</style>
+<canvas id=v></canvas><script>window.PHIM=null;window.MOC={}</script>
+<script src=/skill/assets/dong-co/loi.js></script><script src=/skill/assets/dong-co/nhan_vat.js></script><script src=/skill/assets/dong-co/boi_canh.js></script><script src=/skill/assets/dong-co/dao_cu.js></script><script src=/skill/assets/dong-co/phim.js></script><script src=/skill/assets/dong-co/mieng.js></script>
+<script src=/du-an/phim.js></script>
+<script>
+const v=document.getElementById('v');
+async function mo_phim(moc,tl){ if(moc)MOC=moc; TL.v=tl; await document.fonts.load('800 40px BeViet','Ạ'); await document.fonts.load('800 40px Baloo','Ạ');
+ const T=new Set(); const q=o=>{ if(!o||typeof o!=='object')return; for(const [k,x] of Object.entries(o)){ if(typeof x==='string'&&/\.(png|jpe?g|webp|svg)$/i.test(x))T.add(x); else q(x);} }; q(PHIM);
+ await Promise.all([...T].map(async t=>{const a=new Image(); a.src='/du-an/'+t; await a.decode().catch(()=>{throw Error('Không mở được ảnh '+t)}); ANH[t]=a;}));
+ return napPhim(); }
+const anh=(i,q=.95)=>{veKhung(i,v); return v.toDataURL('image/jpeg',q).split(',')[1];};
+</script>

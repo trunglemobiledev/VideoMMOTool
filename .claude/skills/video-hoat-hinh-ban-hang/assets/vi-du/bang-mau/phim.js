@@ -1,0 +1,12 @@
+// Bảng mẫu: chạy qua mọi bối cảnh, đạo cụ, hiệu ứng, chuyển cảnh, tư thế, nét mặt.
+// python -X utf8 scripts/dung_phim.py xem <bản sao của thư mục này> --moi 4
+const TAY_ = Object.keys(TAY), MAT_ = Object.keys(MAT), DAO = ['am', 'tuyp', 'chai', 'dien_thoai', 'goi', 'binh_ruou', 'long_ban', 'quat_nan', 'ban_chai', 'chum', 'ly_nuoc', 'tam_bang', 'ga', 'cuu', 'rao'];
+const bo = ['san_lang', 'pho', 'bep', 'ngu', 'ban_cong', 'giai_thich', 'nha_thuoc', 'dong_co', 'tron'], vao = ['cat', 'doi_den', 'chop', 'bong_bong', 'xoay', 'lao_qua', 'mo_ra', 'thu_vao', 'co_ve', 'nhoe', 'quat_len', 'quat_xuong'];
+const nguoi = ['ty', 'man', 'ba', 'bac', 'bao'];
+window.PHIM = { canh: [
+  ...bo.map((b, i) => ({ id: 'bo_' + b, dai: 2.1, bo: b, gio: [[0, 'ngay'], [.7, 'chieu'], [1.4, 'dem']], vao: { kieu: vao[i], mau: vao[i] === 'bong_bong' ? '#ffd84a' : undefined }, may: 'dung', nv: { [nguoi[i % 5]]: { x: 540, y: 1800, co: 1.05 } }, nhan: [[0, b, { den: 'cuối' }]] })),
+  ...[0, 1, 2].map(k => ({ id: 'vat_' + k, dai: 1.6, bo: 'tron', bo_q: { mau: '#cfe6ff' }, vao: vao[9 + k], may: 'dung', vat: DAO.slice(k * 5, k * 5 + 5).map((v, j) => ({ ve: v, x: 200 + (j % 3) * 340, y: 860 + Math.floor(j / 3) * 520, so: 1, chu: 'BẢNG|CHỮ' })), nhan: [[0, DAO.slice(k * 5, k * 5 + 5).join(' · '), { co: 34, den: 'cuối', mau: 'trang' }]] })),
+  ...[0, 1, 2].map(k => ({ id: 'hu_' + k, dai: 1.6, bo: 'giai_thich', bo_q: { mau: '#5b6fd0' }, may: 'dung', hu: [['bui', 'loe', 'tia', 'no'], ['mo_hoi', 'lua', 'tim', 'zzz', 'dau_hoi'], ['manh', 'la', 'vong', 'mui_ten', 'toc_do', 'toi', 'nut']][k].map((h, j) => [.1, h, { x: 280 + (j % 2) * 480, y: 760 + Math.floor(j / 2) * 380, dai: 1.4, r: h === 'tia' ? 300 : undefined }]) })),
+  { id: 'may', dai: 3.2, bo: 'pho', gio: 'chieu', may: [{ kieu: 'chong_mat', luc: .1, diem: [540, 900] }, { t: 1.2, z: 1.3, x: 540, y: 960, zn: 1.3 }, { kieu: 'nghieng', luc: 1.8 }], nv: { bao: { x: 540, y: 1800 } } },
+  ...[...Array(Math.ceil(TAY_.length / 6))].map((_, k) => ({ id: 'tay_' + k, dai: 1.2, bo: 'tron', bo_q: { mau: '#ffe6b8' }, may: 'dung', nv: Object.fromEntries(TAY_.slice(k * 6, k * 6 + 6).map((a, j) => [`n${k}${j}`, { la: nguoi[j % 5], x: 200 + (j % 3) * 340, y: 1060 + Math.floor(j / 3) * 720, co: .62, lam: [[0, { tay: [a, 'buong'], mat: MAT_[(k * 6 + j) % MAT_.length] }]] }])), nhan: TAY_.slice(k * 6, k * 6 + 6).map((a, j) => [0, a, { x: 200 + (j % 3) * 340, y: 1100 + Math.floor(j / 3) * 720 - (j > 2 ? 280 : 0) - (j < 3 ? 0 : 0), co: 32, den: 'cuối', mau: 'trang', xoay: 0 }]) })),
+] };
